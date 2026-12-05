@@ -59,7 +59,7 @@
     var(--surface);
 }
 
-.ai-empty { margin: auto; max-width: 820px; text-align: center; padding: 1rem 0; }
+.ai-empty { margin: 0 auto; max-width: 820px; width: 100%; text-align: center; padding: 0.75rem 0 1.25rem; }
 
 .ai-empty__mark {
   display: inline-flex;

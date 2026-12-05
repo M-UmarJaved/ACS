@@ -4,7 +4,6 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import About from './pages/About';
-import Faculty from './pages/Faculty';
 import Facilities from './pages/Facilities';
 import Contact from './pages/Contact';
 import Login from './pages/Login';
@@ -30,8 +29,6 @@ function App() {
                 return <Home setCurrentPage={setCurrentPage} />;
             case 'about':
                 return <About setCurrentPage={setCurrentPage} />;
-            case 'faculty':
-                return <Faculty />;
             case 'facilities':
                 return <Facilities />;
             case 'contact':

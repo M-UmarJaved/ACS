@@ -867,7 +867,7 @@ const FeeTab = ({
                     </div>
                     
                     {bulkGridMonth ? (
-                        <div style={{ overflow: 'auto' }}>
+                        <div className="sticky-col-table" style={{ overflowX: 'auto', overflowY: 'auto' }}>
                             <table style={{ minWidth: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                                 <thead>
                                     <tr style={{ borderBottom: '2px solid #F3F1EC', background: 'white' }}>
@@ -1043,7 +1043,7 @@ const FeeTab = ({
                     </div>
 
                     {/* Table */}
-                    <div style={{ flex: 1, overflowY: 'auto' }}>
+                    <div className="sticky-col-table" style={{ flex: 1, overflowX: 'auto', overflowY: 'auto' }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                             <thead style={{ position: 'sticky', top: 0, background: 'white', zIndex: 10 }}>
                                 <tr>

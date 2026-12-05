@@ -5,7 +5,6 @@ import { useSchoolData } from '../context/SchoolDataContext';
 const LINKS = [
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About the school' },
-    { id: 'faculty', label: 'Faculty' },
     { id: 'facilities', label: 'Campus & labs' },
     { id: 'blog', label: 'News & notices' },
     { id: 'contact', label: 'Admissions' },

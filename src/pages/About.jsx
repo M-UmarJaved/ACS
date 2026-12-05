@@ -128,7 +128,7 @@ const About = () => {
                             </h2>
                             <p style={{ fontSize: '0.94rem', lineHeight: 1.8, color: '#5C574F', margin: 0 }}>
                                 {schoolData?.about?.history ||
-                                    'Established to bring quality secondary and higher secondary education directly to families along Jhang Road and Gojra Road in Painsra, ACS Higher Secondary School & College combines dedicated subject faculty, modern laboratories, and structured assessment tracking.'}
+                                    'Established to bring quality secondary and higher secondary education directly to families along Jhang Road and Gojra Road in Painsra, ACS Higher Secondary School & College combines modern laboratories, and structured assessment tracking.'}
                             </p>
                         </div>
 

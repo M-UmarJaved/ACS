@@ -5,7 +5,6 @@ import { useSchoolData } from '../context/SchoolDataContext';
 const NAV_ITEMS = [
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About' },
-    { id: 'faculty', label: 'Faculty' },
     { id: 'facilities', label: 'Campus' },
     { id: 'blog', label: 'News' },
     { id: 'contact', label: 'Admissions' }

@@ -31,6 +31,7 @@ import WarehouseTab from '../admin/tabs/WarehouseTab';
 import BIAnalyticsTab from '../admin/tabs/BIAnalyticsTab';
 import AIAgentTab from '../admin/tabs/AIAgentTab';
 import PowerBITab from '../admin/tabs/PowerBITab';
+import DashboardSidebar from '../components/DashboardSidebar';
 
 const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
     const {
@@ -177,6 +178,16 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
     // ── Confirm Modal State ──
     const [confirmModal, setConfirmModal] = useState({ open: false, title: '', message: '', onConfirm: null, danger: true });
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+        try { return localStorage.getItem('acs_sidebar_collapsed') === 'true'; } catch { return false; }
+    });
+    const toggleSidebarCollapsed = () => {
+        setSidebarCollapsed((prev) => {
+            const next = !prev;
+            try { localStorage.setItem('acs_sidebar_collapsed', String(next)); } catch {}
+            return next;
+        });
+    };
     const openConfirm = (title, message, onConfirm, danger = true) => setConfirmModal({ open: true, title, message, onConfirm, danger });
     const closeConfirm = () => setConfirmModal({ open: false, title: '', message: '', onConfirm: null, danger: true });
 
@@ -4647,7 +4658,7 @@ ${sectionsHTML}
             {/* ── Change Admin Password Modal ── */}
             {showChangePwd && (
                 <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-                    <div className="card animate-fade-in" style={{ maxWidth: '420px', width: '100%', padding: '2rem', borderTop: '4px solid #6E9580' }}>
+                    <div className="card animate-fade-in" style={{ maxWidth: '420px', width: '100%', maxHeight: 'calc(100vh - 2rem)', overflowY: 'auto', padding: '1.75rem', borderTop: '4px solid #6E9580' }}>
                         <div style={{ fontWeight: 800, fontSize: '1.2rem', color: '#2E2B27', marginBottom: '0.25rem' }}>Change Admin Credentials</div>
                         <p style={{ color: '#7A746A', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Update the admin username and password stored in the database.</p>
                         <div style={{ marginBottom: '1rem' }}>
@@ -4722,62 +4733,32 @@ ${sectionsHTML}
                 </div>
             )}
 
-            {/* ── MOBILE OVERLAY ── */}
-            <div className={`sidebar-overlay ${isSidebarOpen ? 'open' : ''}`} onClick={() => setIsSidebarOpen(false)}></div>
-
-            {/* ── SIDEBAR ── */}
-            <aside className={`dashboard-sidebar admin-side ${isSidebarOpen ? 'open' : ''}`}>
-                <div className="admin-side__brand">
-                    <span className="admin-side__crest">
-                        <img src="/logo.png" alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                    </span>
-                    <span className="admin-side__brand-text">
-                        <strong>ACS School &amp; College</strong>
-                        <small>Administration</small>
-                    </span>
-                    <button className="mobile-menu-btn admin-side__close" onClick={() => setIsSidebarOpen(false)} aria-label="Close menu">
-                        <X size={20} />
-                    </button>
-                </div>
-
-                <nav className="admin-side__nav">
-                    <button
-                        onClick={() => { setActiveTab('dashboard'); setIsSidebarOpen(false); }}
-                        className={`admin-side__link ${activeTab === 'dashboard' ? 'is-active' : ''}`}
-                    >
-                        <Home size={18} strokeWidth={1.8} /> <span>Dashboard</span>
-                    </button>
-
-                    {ADMIN_CATEGORIES.map((category) => (
-                        <React.Fragment key={category}>
-                            <div className="admin-side__group">{category}</div>
-                            {adminTabs.filter((t) => t.category === category).map((tab) => (
-                                <button
-                                    key={tab.id}
-                                    onClick={() => { setActiveTab(tab.id); setIsSidebarOpen(false); }}
-                                    className={`admin-side__link ${activeTab === tab.id ? 'is-active' : ''}`}
-                                >
-                                    <tab.icon size={18} strokeWidth={1.8} />
-                                    <span>{tab.label}</span>
-                                    {tab.badge && <em className="admin-side__badge">{tab.badge}</em>}
-                                </button>
-                            ))}
-                        </React.Fragment>
-                    ))}
-                </nav>
-
-                <div className="admin-side__footer">
-                    <button onClick={() => setCurrentPage('home')} className="admin-side__link admin-side__link--muted">
-                        <Globe size={17} strokeWidth={1.8} /> <span>View website</span>
-                    </button>
-                    <button onClick={() => { setNewAdminUser(adminCredentials.username || ''); setShowChangePwd(true); }} className="admin-side__link admin-side__link--muted">
-                        <Lock size={17} strokeWidth={1.8} /> <span>Change password</span>
-                    </button>
-                    <button onClick={handleLogout} className="admin-side__link admin-side__link--danger">
-                        <LogOut size={17} strokeWidth={1.8} /> <span>Sign out</span>
-                    </button>
-                </div>
-            </aside>
+            {/* ── SHARED SIDEBAR ── */}
+            <DashboardSidebar
+                brandSubtitle="Administration"
+                groups={[
+                    {
+                        items: [{ id: 'dashboard', label: 'Dashboard', icon: Home }]
+                    },
+                    ...ADMIN_CATEGORIES.map((category) => ({
+                        label: category,
+                        items: adminTabs
+                            .filter((t) => t.category === category)
+                            .map((t) => ({ id: t.id, label: t.label, icon: t.icon, badge: t.badge }))
+                    }))
+                ]}
+                activeId={activeTab}
+                onSelect={(id) => { setActiveTab(id); setIsSidebarOpen(false); }}
+                footerActions={[
+                    { id: 'website', label: 'View website', icon: Globe, onClick: () => setCurrentPage('home') },
+                    { id: 'password', label: 'Change password', icon: Lock, onClick: () => { setNewAdminUser(adminCredentials.username || ''); setShowChangePwd(true); } },
+                    { id: 'logout', label: 'Sign out', icon: LogOut, onClick: handleLogout, tone: 'danger' }
+                ]}
+                open={isSidebarOpen}
+                onClose={() => setIsSidebarOpen(false)}
+                collapsed={sidebarCollapsed}
+                onToggleCollapse={toggleSidebarCollapsed}
+            />
 
             {/* ── MAIN CONTENT ── */}
             <main className="dashboard-main admin-main">

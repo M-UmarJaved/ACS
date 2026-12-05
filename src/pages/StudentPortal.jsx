@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { calcGrade, getBaseClass, canonicalSubjectName } from '../admin/utils/gradeUtils';
+import DashboardSidebar from '../components/DashboardSidebar';
 
 /* ───────────────────────── helpers ───────────────────────── */
 
@@ -110,6 +111,16 @@ const StudentPortal = ({ student, setIsLoggedIn, setIsAdmin, setIsDeveloper, set
         : (Array.isArray(TERMS) ? TERMS : []));
     const [selectedTerm, setSelectedTerm] = useState(classTerms[0] || '');
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+        try { return localStorage.getItem('acs_sidebar_collapsed') === 'true'; } catch { return false; }
+    });
+    const toggleSidebarCollapsed = () => {
+        setSidebarCollapsed((prev) => {
+            const next = !prev;
+            try { localStorage.setItem('acs_sidebar_collapsed', String(next)); } catch {}
+            return next;
+        });
+    };
 
     const handleLogout = () => {
         setIsLoggedIn(false);
@@ -268,45 +279,36 @@ const StudentPortal = ({ student, setIsLoggedIn, setIsAdmin, setIsDeveloper, set
 
     return (
         <div className="dashboard-container">
-            <div className={`sidebar-overlay ${isSidebarOpen ? 'open' : ''}`} onClick={() => setIsSidebarOpen(false)} />
-
-            {/* ── Sidebar ── */}
-            <aside className={`dashboard-sidebar admin-side ${isSidebarOpen ? 'open' : ''}`}>
-                <div className="admin-side__brand">
-                    <span className="admin-side__crest">
-                        <img src="/logo.png" alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                    </span>
-                    <span className="admin-side__brand-text">
-                        <strong>ACS School &amp; College</strong>
-                        <small>Student portal</small>
-                    </span>
-                    <button className="mobile-menu-btn admin-side__close" onClick={() => setIsSidebarOpen(false)} aria-label="Close menu"><X size={20} /></button>
-                </div>
-
-                <div className="side-profile">
-                    <span className="side-profile__avatar">
-                        {(rawStudent.photo || rawStudent.image) ? <img src={rawStudent.photo || rawStudent.image} alt="" /> : initials}
-                    </span>
-                    <span className="side-profile__text">
-                        <strong>{displayName}</strong>
-                        <small>{rawStudent.grade} · {rawStudent.id}</small>
-                    </span>
-                </div>
-
-                <nav className="admin-side__nav">
-                    {tabs.map((t) => (
-                        <button key={t.id} onClick={() => go(t.id)} className={`admin-side__link ${activeTab === t.id ? 'is-active' : ''}`}>
-                            <t.icon size={18} strokeWidth={1.8} /> <span>{t.label}</span>
-                            {t.id === 'fees' && dueMonths.length > 0 && <em className="admin-side__badge admin-side__badge--alert">{dueMonths.length}</em>}
-                        </button>
-                    ))}
-                </nav>
-
-                <div className="admin-side__footer">
-                    <button onClick={() => setCurrentPage('home')} className="admin-side__link admin-side__link--muted"><Globe size={17} strokeWidth={1.8} /> <span>School website</span></button>
-                    <button onClick={handleLogout} className="admin-side__link admin-side__link--danger"><LogOut size={17} strokeWidth={1.8} /> <span>Sign out</span></button>
-                </div>
-            </aside>
+            <DashboardSidebar
+                brandSubtitle="Student portal"
+                profile={{
+                    initials,
+                    name: displayName,
+                    meta: `${rawStudent.grade} · ${rawStudent.id}`,
+                    photo: rawStudent.photo || rawStudent.image || null
+                }}
+                groups={[
+                    {
+                        items: tabs.map((t) => ({
+                            id: t.id,
+                            label: t.label,
+                            icon: t.icon,
+                            badge: t.id === 'fees' && dueMonths.length > 0 ? dueMonths.length : undefined,
+                            badgeTone: t.id === 'fees' && dueMonths.length > 0 ? 'alert' : undefined
+                        }))
+                    }
+                ]}
+                activeId={activeTab}
+                onSelect={go}
+                footerActions={[
+                    { id: 'website', label: 'School website', icon: Globe, onClick: () => setCurrentPage('home') },
+                    { id: 'logout', label: 'Sign out', icon: LogOut, onClick: handleLogout, tone: 'danger' }
+                ]}
+                open={isSidebarOpen}
+                onClose={() => setIsSidebarOpen(false)}
+                collapsed={sidebarCollapsed}
+                onToggleCollapse={toggleSidebarCollapsed}
+            />
 
             {/* ── Main ── */}
             <main className="dashboard-main admin-main">

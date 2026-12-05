@@ -781,10 +781,10 @@ const AttendanceTab = ({
     const isMonthMode = printMode === 'monthly-class' || printMode === 'student-monthly';
 
     return (
-        <div className="animate-fade-in" style={{ display: 'flex', height: 'calc(100vh - 200px)', minHeight: '600px', background: 'white', borderRadius: '16px', overflow: 'hidden', border: '1px solid #F3F1EC', position: 'relative' }}>
+        <div className="animate-fade-in split-tree-layout" style={{ display: 'flex', height: 'calc(100vh - 200px)', minHeight: '600px', background: 'white', borderRadius: '16px', overflow: 'hidden', border: '1px solid #F3F1EC', position: 'relative' }}>
 
             {/* Left Sidebar - Class Selection */}
-            <div style={{
+            <div className={`split-tree-sidebar ${isSidebarOpen ? '' : 'is-closed'}`} style={{
                 width: isSidebarOpen ? '270px' : '0px',
                 flexShrink: 0,
                 background: '#FAF9F6',

@@ -182,7 +182,9 @@ export default function AIAgentTab({ dataWarehouse, biSummary, showToast }) {
   const inputRef = useRef(null);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    if (messages.length > 0 || isThinking) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
   }, [messages, isThinking]);
 
   const hasGroqKey = Boolean(apiKeyInput && apiKeyInput.trim().length > 10);

@@ -100,10 +100,10 @@ const Login = ({ setIsLoggedIn, setIsAdmin, setIsDeveloper, setCurrentPage, setL
                                 <small>Painsra · Faisalabad</small>
                             </span>
                         </div>
-                        <h2 className="auth__headline">One place for students, teachers and administration.</h2>
+                        <h2 className="auth__headline">One place for students, parents and administration.</h2>
                         <ul className="auth__points">
                             <li><CheckCircle2 size={17} /> Results, attendance and fee status for parents</li>
-                            <li><CheckCircle2 size={17} /> Gradebook, admissions and fee ledger for staff</li>
+                            <li><CheckCircle2 size={17} /> Gradebook, admissions and fee ledger for the office</li>
                             <li><CheckCircle2 size={17} /> Data warehouse, analytics and AI assistant</li>
                         </ul>
                     </div>

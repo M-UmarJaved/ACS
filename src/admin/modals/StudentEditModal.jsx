@@ -180,14 +180,16 @@ const StudentEditModal = ({
             <div style={{
                 background: 'white', borderRadius: '16px',
                 width: '100%', maxWidth: '860px',
+                maxHeight: 'calc(100vh - 2rem)',
+                display: 'flex', flexDirection: 'column',
                 boxShadow: '0 25px 60px rgba(0,0,0,0.25)',
-                overflow: 'hidden', marginBottom: '2rem'
+                overflow: 'hidden'
             }}>
                 {/* ── Header ── */}
-                <div style={{ background: 'linear-gradient(135deg, #2F5C4A, #6E9580)', color: 'white', padding: '1.5rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                        <h2 style={{ margin: 0, fontWeight: 800, fontSize: '1.3rem' }}>Edit: {editStudentData.name}</h2>
-                        <p style={{ margin: '0.25rem 0 0', opacity: 0.8, fontSize: '0.85rem' }}>
+                <div style={{ background: 'linear-gradient(135deg, #2F5C4A, #6E9580)', color: 'white', padding: '1.25rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0, gap: '0.75rem' }}>
+                    <div style={{ minWidth: 0 }}>
+                        <h2 style={{ margin: 0, fontWeight: 800, fontSize: '1.25rem', overflowWrap: 'anywhere' }}>Edit: {editStudentData.name}</h2>
+                        <p style={{ margin: '0.25rem 0 0', opacity: 0.85, fontSize: '0.85rem' }}>
                             ID: {editStudentData.id} • Class: {originalClass}
                             {isClassChanged && (
                                 <span style={{ background: 'rgba(255,255,255,0.2)', borderRadius: '6px', padding: '0.1rem 0.5rem', marginLeft: '0.5rem', fontSize: '0.8rem' }}>
@@ -197,12 +199,13 @@ const StudentEditModal = ({
                         </p>
                     </div>
                     <button onClick={onClose}
-                        style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', borderRadius: '8px', padding: '0.4rem 0.75rem', cursor: 'pointer', fontSize: '1.1rem', fontWeight: 700 }}>
+                        aria-label="Close modal"
+                        style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', borderRadius: '8px', padding: '0.4rem 0.75rem', cursor: 'pointer', fontSize: '1.1rem', fontWeight: 700, flexShrink: 0 }}>
                         ✕
                     </button>
                 </div>
 
-                <div style={{ padding: '2rem' }}>
+                <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
 
                     {/* ── Class Change Warning Banner ── */}
                     {classChangeWarning && (

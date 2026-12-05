@@ -1154,7 +1154,7 @@ const GradebookTab = ({
                                             </div>
 
                                             {/* Track Table */}
-                                            <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '60vh', borderBottom: '1px solid #F3F1EC' }}>
+                                            <div className="sticky-col-table" style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '60vh', borderBottom: '1px solid #F3F1EC' }}>
                                                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: `${280 + grpSubjects.length * 110}px` }}>
                                                     <thead>
                                                         <tr style={{ background: '#2E2B27', color: 'white' }}>

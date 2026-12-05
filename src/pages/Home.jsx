@@ -7,7 +7,6 @@ import {
     Sprout,
     ShieldCheck,
     LineChart,
-    Users,
     CalendarDays,
     Quote,
     MapPin,
@@ -47,7 +46,7 @@ const PILLARS = [
     {
         icon: ShieldCheck,
         title: 'Disciplined, caring campus',
-        text: 'Small classes, attentive teachers and a safe environment where every child is known by name.'
+        text: 'Small classes and a safe, well-run environment where every child is known by name.'
     },
     {
         icon: LineChart,
@@ -55,9 +54,9 @@ const PILLARS = [
         text: 'Parents follow attendance, results and fee status online through the student portal.'
     },
     {
-        icon: Users,
-        title: 'Experienced faculty',
-        text: 'Subject specialists who prepare students for BISE examinations and beyond.'
+        icon: FlaskConical,
+        title: 'Modern laboratories',
+        text: 'Science and computer labs where students learn through hands-on practical work for BISE examinations.'
     }
 ];
 
@@ -75,14 +74,15 @@ const Home = ({ setCurrentPage }) => {
     useReveal(schoolData?.announcements?.length);
 
     const totalStudents = biSummary?.kpis?.totalStudents || schoolData?.students?.length || 0;
-    const facultyCount = schoolData?.faculty?.length || 0;
+    const { CLASSES } = useSchoolData();
+    const classCount = (CLASSES || []).length;
     const passRate = biSummary?.kpis?.overallPassRate;
     const attendance = biSummary?.kpis?.overallAttendancePct;
 
     // Show a dash until real figures have loaded (avoids flashing placeholder numbers)
     const stats = [
         { value: !loading && totalStudents ? totalStudents.toLocaleString() : '—', label: 'Students enrolled' },
-        { value: !loading && facultyCount ? facultyCount : '—', label: 'Teaching staff' },
+        { value: !loading && classCount ? classCount : '—', label: 'Classes offered' },
         { value: !loading && passRate ? `${passRate}%` : '—', label: 'Exam pass rate' },
         { value: !loading && attendance ? `${attendance}%` : '—', label: 'Average attendance' }
     ];
@@ -182,7 +182,7 @@ const Home = ({ setCurrentPage }) => {
                         </h2>
                         <p className="section-lead" style={{ marginTop: '1rem' }}>
                             We combine traditional discipline with modern tools, so parents always know how their
-                            child is doing and teachers can act early when support is needed.
+                            child is doing and the school can act early when support is needed.
                         </p>
                         <button className="btn btn-outline" style={{ marginTop: '1.75rem' }} onClick={() => go('about')}>
                             Learn about our school <ArrowRight size={16} />

@@ -151,3 +151,58 @@
 .admin-content .panel__title, .admin-content .kpi__value { color: var(--forest-950); }
 .admin-content .md-h2, .admin-content .ai-empty__title { color: var(--forest-950); }
 .admin-content .md-h3 { color: var(--ink); }
+
+/* ---------- Responsive split tree (Attendance & Report Cards) ---------- */
+@media (max-width: 1024px) {
+  .split-tree-layout {
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    max-width: 100% !important;
+  }
+  .split-tree-layout > * {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .split-tree-sidebar {
+    width: 100% !important;
+    max-height: 270px;
+    border-right: none !important;
+    border-bottom: 1px solid var(--line) !important;
+  }
+  .split-tree-sidebar.is-closed {
+    max-height: 0 !important;
+    border-bottom: none !important;
+    overflow: hidden !important;
+  }
+  .split-tree-sidebar > div {
+    min-width: 0 !important;
+  }
+  .split-tree-layout > button {
+    width: 100% !important;
+    height: 30px !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    margin: 0 !important;
+    align-self: stretch !important;
+  }
+}
+
+/* ---------- Sticky first column for wide tables (Gradebook & Fees) ---------- */
+.sticky-col-table {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.sticky-col-table th:first-child,
+.sticky-col-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface);
+  box-shadow: 2px 0 6px -4px rgba(30, 28, 25, 0.14);
+}
+.sticky-col-table thead th:first-child {
+  z-index: 12;
+  background: var(--paper) !important;
+}

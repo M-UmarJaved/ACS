@@ -618,7 +618,7 @@ select.form-input {
   display: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 899px) {
   .dashboard-container {
     flex-direction: column;
   }
