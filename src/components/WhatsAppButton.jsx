@@ -16,7 +16,7 @@ const WhatsAppButton = () => {
                 right: '30px',
                 width: '60px',
                 height: '60px',
-                backgroundColor: '#25D366',
+                backgroundColor: '#57A077',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',

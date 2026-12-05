@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS Higher Secondary School &amp; College — Enterprise ERP, Data Warehouse &amp; AI Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-stage: #0b1120;
+      --slide-bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --brand: #1e3a8a;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --violet: #6d28d9;
+      --violet-soft: #f5f3ff;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-stage);
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Viewport wrapper that centers the fixed 1280x720 16:9 canvas */
+    .deck-viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck-stage {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: center center;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--slide-bg);
+    }
+
+    /* Slide Base */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      background: var(--slide-bg);
+      padding: 36px 56px 28px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(22px);
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .slide.prev {
+      transform: translateX(-22px);
+    }
+
+    /* Subtle top accent bar */
+    .slide::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--brand) 0%, var(--blue) 55%, var(--emerald) 100%);
+    }
+
+    /* Slide Header */
+    .slide-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .brand-mark {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .slide-header {
+      margin-bottom: 18px;
+    }
+
+    .slide-title {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .slide-subtitle {
+      margin-top: 5px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    /* Slide Footer */
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 14px;
+    }
+
+    .slide-num {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* Utility Layout Classes */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      height: 100%;
+    }
+
+    .grid-2-asym {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .card-white {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); }
+    .badge-slate { background: var(--surface-alt); color: var(--ink-secondary); }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Slide 1 Specific */
+    .problem-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .problem-item {
+      display: flex;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--rose);
+      border-radius: 8px;
+    }
+
+    .problem-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rose);
+      background: var(--rose-soft);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--brand);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    /* Slide 2 Specific */
+    .fact-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .fact-pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+
+    .fact-pill-name {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--brand);
+    }
+
+    .fact-pill-desc {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    /* Slide 3 Specific */
+    .dim-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .dim-chip {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 9px;
+    }
+
+    .sql-trace-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    .sql-kw { color: #60a5fa; font-weight: 600; }
+    .sql-fn { color: #34d399; }
+    .sql-meta { color: #94a3b8; font-size: 10px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+
+    /* Slide 4 Specific */
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pillar-top-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .pillar-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .pillar-list li {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      line-height: 1.38;
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .pillar-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    /* Slide 5 Specific */
+    .impact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .impact-metric {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .impact-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 3px;
+    }
+
+    .impact-sub {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      line-height: 1.38;
+    }
+
+    /* Floating Minimal Navigation HUD */
+    .hud {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 999px;
+      z-index: 100;
+      color: #f8fafc;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.25s ease;
+    }
+
+    .hud-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .hud-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .hud-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 4px;
+    }
+
+    .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0;
+    }
+
+    .hud-dot.active {
+      width: 22px;
+      background: #3b82f6;
+    }
+
+    .hud-counter {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #94a3b8;
+      padding: 0 4px;
+      user-select: none;
+    }
+
+    .hud-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Print / PDF Export Optimization */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 1280px;
+        height: auto;
+        background: #ffffff;
+        overflow: visible;
+      }
+      .hud { display: none !important; }
+      .deck-viewport {
+        display: block;
+        width: 1280px;
+        height: auto;
+        overflow: visible;
+      }
+      .deck-stage {
+        width: 1280px;
+        height: auto;
+        transform: none !important;
+        box-shadow: none;
+        border-radius: 0;
+        overflow: visible;
+      }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <div class="deck-stage" id="deckStage">
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 1: TITLE & MAIN PROBLEM STATEMENT                               -->
+      <!-- ===================================================================== -->
+      <section class="slide active" data-slide="1">
+        <div>
+          <div class="slide-top-meta">
+            <span class="eyebrow"><span class="eyebrow-dot"></span>01 / Problem Statement &amp; Vision</span>
+            <span class="brand-mark">ACS Higher Secondary School &amp; College • Enterprise ERP &amp; DW</span>
+          </div>
+          <div class="slide-header">
+            <h1 class="slide-title">Solving Fragmented School Data &amp; Blind Decision-Making</h1>
+            <p class="slide-subtitle">Transforming disconnected registers and spreadsheets into an auditable, AI-ready Enterprise School Management &amp; Data Warehouse platform.</p>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-asym">
+            <!-- Left: Core Problems -->
+            <div style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div class="problem-stack">
+                <div class="problem-item">
+                  <div class="problem-num">01</div>
+                  <div>
+                    <div class="card-title">Departmental Silos &amp; Manual Overhead</div>
+                    <p class="card-desc">Admissions, BISE Faisalabad exam marks, monthly fee ledgers, and daily attendance live in isolated registers/Excel sheets — causing duplicate serials and slow manual reporting.</p>
+                  </div>
+                </div>
+                <div class="problem-item">
+                  <div class="problem-num">02</div>
+                  <div>
+                    <div class="card-title">Data Integrity &amp; Audit Trail Gaps</div>
+                    <p class="card-desc">Inconsistent NADRA CNIC/B-Form formats and zero historical versioning mean class promotions, track changes (e.g., Bio → ICS), and scholarship edits overwrite vital history.</p>
+                  </div>
+                </div>
+                <div class="problem-item">
+                  <div class="problem-num">03</div>
+                  <div>
+                    <div class="card-title">The Cross-Departmental "At-Risk" Blind Spot</div>
+                    <p class="card-desc">Leadership cannot correlate falling grades, chronic absenteeism, and mounting fee arrears early — turning preventable student dropouts and fee defaults into late surprises.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stat-strip">
+                <div class="stat-box">
+                  <div class="stat-val">4 → 1</div>
+                  <div class="stat-lbl">OLTP Silos Unified into One Cloud Core</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-val">16</div>
+                  <div class="stat-lbl">BISE Classes &amp; Subject Tracks Modeled</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-val">360°</div>
+                  <div class="stat-lbl">Cross-Fact Early Warning Coverage</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Minimal SVG Problem -> Solution Shift Diagram -->
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; padding:18px 20px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <span class="card-title" style="margin:0;">Operational Paradigm Shift</span>
+                <span class="badge badge-rose">Legacy Gap vs. ACS Platform</span>
+              </div>
+
+              <svg viewBox="0 0 500 410" width="100%" height="100%" style="max-height:395px;">
+                <defs>
+                  <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+                  </marker>
+                  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+                  </marker>
+                  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                  </marker>
+                </defs>
+
+                <!-- TOP ZONE: LEGACY SILOS -->
+                <rect x="6" y="6" width="488" height="170" rx="10" fill="#fff5f5" stroke="#fecaca" stroke-width="1.2" />
+                <text x="20" y="27" font-size="10.5" font-weight="700" fill="#dc2626" letter-spacing="0.06em">LEGACY STATE — DISCONNECTED SILOS</text>
+
+                <!-- 4 Silo Boxes -->
+                <rect x="20" y="40" width="105" height="44" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1.2" />
+                <text x="72" y="59" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Admissions</text>
+                <text x="72" y="74" text-anchor="middle" font-size="9.5" fill="#64748b">Paper Forms</text>
+
+                <rect x="137" y="40" width="105" height="44" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1.2" />
+                <text x="189" y="59" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Exam Marks</text>
+                <text x="189" y="74" text-anchor="middle" font-size="9.5" fill="#64748b">Isolated Excel</text>
+
+                <rect x="254" y="40" width="105" height="44" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1.2" />
+                <text x="306" y="59" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Fee Ledgers</text>
+                <text x="306" y="74" text-anchor="middle" font-size="9.5" fill="#64748b">Manual Challans</text>
+
+                <rect x="371" y="40" width="108" height="44" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1.2" />
+                <text x="425" y="59" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Attendance</text>
+                <text x="425" y="74" text-anchor="middle" font-size="9.5" fill="#64748b">Daily Registers</text>
+
+                <!-- Broken dashed connectors -->
+                <line x1="72" y1="84" x2="180" y2="118" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-red)" />
+                <line x1="189" y1="84" x2="230" y2="118" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-red)" />
+                <line x1="306" y1="84" x2="270" y2="118" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-red)" />
+                <line x1="425" y1="84" x2="320" y2="118" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-red)" />
+
+                <rect x="105" y="122" width="290" height="40" rx="7" fill="#fee2e2" stroke="#f87171" stroke-width="1.2" />
+                <text x="250" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">Manual Reconciliation Bottleneck</text>
+                <text x="250" y="153" text-anchor="middle" font-size="9.5" fill="#b91c1c">3–5 Day Report Lag • No Audit Trail • Late Risk Detection</text>
+
+                <!-- TRANSITION ARROW -->
+                <line x1="250" y1="180" x2="250" y2="210" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-blue)" />
+                <rect x="165" y="185" width="170" height="20" rx="10" fill="#1e3a8a" />
+                <text x="250" y="198.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" letter-spacing="0.04em">OUR SOLUTION ARCHITECTURE</text>
+
+                <!-- BOTTOM ZONE: ACS UNIFIED PLATFORM -->
+                <rect x="6" y="216" width="488" height="186" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.2" />
+                <text x="20" y="237" font-size="10.5" font-weight="700" fill="#059669" letter-spacing="0.06em">ACS TARGET STATE — UNIFIED ERP + HYBRID DW + AI</text>
+
+                <!-- Unified Core Box -->
+                <rect x="24" y="250" width="452" height="44" rx="7" fill="#1e3a8a" />
+                <text x="250" y="269" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Neon Serverless PostgreSQL + 3-Tier Hybrid Data Warehouse</text>
+                <text x="250" y="284" text-anchor="middle" font-size="9.5" fill="#bfdbfe">Bronze Raw Lake  →  Silver Data Vault 2.0 (Hash Keys)  →  Gold Kimball Star Schema</text>
+
+                <!-- Arrows down to 3 Value Pillars -->
+                <line x1="100" y1="294" x2="100" y2="324" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-green)" />
+                <line x1="250" y1="294" x2="250" y2="324" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-green)" />
+                <line x1="400" y1="294" x2="400" y2="324" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-green)" />
+
+                <rect x="24" y="328" width="142" height="58" rx="7" fill="#ffffff" stroke="#86efac" stroke-width="1.2" />
+                <text x="95" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Live School ERP</text>
+                <text x="95" y="363" text-anchor="middle" font-size="9.5" fill="#475569">Validated Admissions,</text>
+                <text x="95" y="376" text-anchor="middle" font-size="9.5" fill="#475569">Fees, Marks &amp; Portals</text>
+
+                <rect x="179" y="328" width="142" height="58" rx="7" fill="#ffffff" stroke="#86efac" stroke-width="1.2" />
+                <text x="250" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">OLAP &amp; Risk 360°</text>
+                <text x="250" y="363" text-anchor="middle" font-size="9.5" fill="#475569">Sub-second Slice &amp; Dice,</text>
+                <text x="250" y="376" text-anchor="middle" font-size="9.5" fill="#475569">Early Dropout Alerts</text>
+
+                <rect x="334" y="328" width="142" height="58" rx="7" fill="#ffffff" stroke="#86efac" stroke-width="1.2" />
+                <text x="405" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Groq AI Analyst</text>
+                <text x="405" y="363" text-anchor="middle" font-size="9.5" fill="#475569">Natural-Language BI</text>
+                <text x="405" y="376" text-anchor="middle" font-size="9.5" fill="#475569">with Live SQL Traces</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>ACS Higher Secondary School &amp; College, Painsra (Faisalabad) • BISE Faisalabad Curriculum</span>
+          <span class="slide-num">01 / 05</span>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 2: METHODOLOGY — 3-TIER HYBRID DATA WAREHOUSE                   -->
+      <!-- ===================================================================== -->
+      <section class="slide" data-slide="2">
+        <div>
+          <div class="slide-top-meta">
+            <span class="eyebrow"><span class="eyebrow-dot"></span>02 / Methodology — Data Engineering</span>
+            <span class="brand-mark">Medallion Lakehouse + Data Vault 2.0 + Kimball Star Schema</span>
+          </div>
+          <div class="slide-header">
+            <h1 class="slide-title">3-Tier Hybrid Enterprise Data Warehouse Architecture</h1>
+            <p class="slide-subtitle">Automated ETL/ELT pipeline (<span class="mono" style="font-size:12.5px;">dwEngine.js</span> + <span class="mono" style="font-size:12.5px;">supabase_dw_complete.sql</span>) balancing zero-loss ingestion, strict auditability, and sub-second OLAP speed.</p>
+          </div>
+        </div>
+
+        <div class="slide-body" style="gap:18px;">
+          <!-- Top: Full-Width Medallion Architecture Flow SVG -->
+          <div class="card" style="padding:14px 18px;">
+            <svg viewBox="0 0 1130 228" width="100%" height="218">
+              <defs>
+                <marker id="flow-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                </marker>
+              </defs>
+
+              <!-- STAGE 0: OLTP SOURCES -->
+              <rect x="4" y="10" width="218" height="208" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+              <rect x="4" y="10" width="218" height="32" rx="10" fill="#0f172a" />
+              <rect x="4" y="30" width="218" height="12" fill="#0f172a" />
+              <text x="113" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.05em">4 OLTP SOURCE DOMAINS</text>
+
+              <rect x="18" y="54" width="190" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="30" y="74" font-size="11" font-weight="600" fill="#0f172a">1. Admissions &amp; CRM</text>
+
+              <rect x="18" y="94" width="190" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="30" y="114" font-size="11" font-weight="600" fill="#0f172a">2. Exam Gradebook</text>
+
+              <rect x="18" y="134" width="190" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="30" y="154" font-size="11" font-weight="600" fill="#0f172a">3. Finance &amp; Fee Billing</text>
+
+              <rect x="18" y="174" width="190" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="30" y="194" font-size="11" font-weight="600" fill="#0f172a">4. HR, Faculty &amp; Attendance</text>
+
+              <!-- Arrow 0 -> 1 -->
+              <line x1="226" y1="114" x2="262" y2="114" stroke="#64748b" stroke-width="2" marker-end="url(#flow-arr)" />
+              <text x="244" y="104" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">JSONB</text>
+
+              <!-- STAGE 1: BRONZE LAYER -->
+              <rect x="268" y="10" width="236" height="208" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4" />
+              <rect x="268" y="10" width="236" height="32" rx="10" fill="#b45309" />
+              <rect x="268" y="30" width="236" height="12" fill="#b45309" />
+              <text x="386" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.05em">BRONZE — RAW DATA LAKE</text>
+
+              <text x="282" y="62" font-size="10.5" font-weight="700" fill="#92400e">Schema-on-Read Staging Zone</text>
+              <text x="282" y="78" font-size="10" fill="#78350f">• Immutable append-only raw payloads</text>
+              <text x="282" y="93" font-size="10" fill="#78350f">• Zero data loss + full disaster replay</text>
+
+              <rect x="282" y="106" width="208" height="98" rx="7" fill="#ffffff" stroke="#fde68a" />
+              <text x="292" y="124" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#92400e">dw_bronze_admissions_raw</text>
+              <text x="292" y="144" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#92400e">dw_bronze_academics_raw</text>
+              <text x="292" y="164" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#92400e">dw_bronze_finance_raw</text>
+              <text x="292" y="184" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#92400e">dw_bronze_operations_raw</text>
+
+              <!-- Arrow 1 -> 2 -->
+              <line x1="508" y1="114" x2="544" y2="114" stroke="#64748b" stroke-width="2" marker-end="url(#flow-arr)" />
+              <text x="526" y="104" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">HASH</text>
+
+              <!-- STAGE 2: SILVER LAYER -->
+              <rect x="550" y="10" width="262" height="208" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
+              <rect x="550" y="10" width="262" height="32" rx="10" fill="#1d4ed8" />
+              <rect x="550" y="30" width="262" height="12" fill="#1d4ed8" />
+              <text x="681" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.05em">SILVER — DATA VAULT 2.0</text>
+
+              <text x="564" y="62" font-size="10.5" font-weight="700" fill="#1e3a8a">Auditable Enterprise Integration Core</text>
+              <text x="564" y="78" font-size="10" fill="#1e40af">• 128-bit MD5/FNV Hash Keys &amp; hash_diff</text>
+              <text x="564" y="93" font-size="10" fill="#1e40af">• Full lineage via load_dts + rec_src</text>
+
+              <rect x="564" y="106" width="74" height="98" rx="7" fill="#ffffff" stroke="#bfdbfe" />
+              <text x="601" y="128" text-anchor="middle" font-size="20" font-weight="800" fill="#1d4ed8">5</text>
+              <text x="601" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">HUBS</text>
+              <text x="601" y="160" text-anchor="middle" font-size="8.5" fill="#64748b">Student, Class,</text>
+              <text x="601" y="172" text-anchor="middle" font-size="8.5" fill="#64748b">Subject, Staff,</text>
+              <text x="601" y="184" text-anchor="middle" font-size="8.5" fill="#64748b">Fee Invoice</text>
+
+              <rect x="644" y="106" width="74" height="98" rx="7" fill="#ffffff" stroke="#bfdbfe" />
+              <text x="681" y="128" text-anchor="middle" font-size="20" font-weight="800" fill="#1d4ed8">4</text>
+              <text x="681" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">LINKS</text>
+              <text x="681" y="160" text-anchor="middle" font-size="8.5" fill="#64748b">Enroll, Exam,</text>
+              <text x="681" y="172" text-anchor="middle" font-size="8.5" fill="#64748b">Fee Billing,</text>
+              <text x="681" y="184" text-anchor="middle" font-size="8.5" fill="#64748b">Attendance</text>
+
+              <rect x="724" y="106" width="74" height="98" rx="7" fill="#ffffff" stroke="#bfdbfe" />
+              <text x="761" y="128" text-anchor="middle" font-size="20" font-weight="800" fill="#1d4ed8">5</text>
+              <text x="761" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">SATS</text>
+              <text x="761" y="160" text-anchor="middle" font-size="8.5" fill="#64748b">Demographics,</text>
+              <text x="761" y="172" text-anchor="middle" font-size="8.5" fill="#64748b">Track, Marks,</text>
+              <text x="761" y="184" text-anchor="middle" font-size="8.5" fill="#64748b">Fees, Daily Att</text>
+
+              <!-- Arrow 2 -> 3 -->
+              <line x1="816" y1="114" x2="852" y2="114" stroke="#64748b" stroke-width="2" marker-end="url(#flow-arr)" />
+              <text x="834" y="104" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">SCD2</text>
+
+              <!-- STAGE 3: GOLD LAYER -->
+              <rect x="858" y="10" width="268" height="208" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4" />
+              <rect x="858" y="10" width="268" height="32" rx="10" fill="#047857" />
+              <rect x="858" y="30" width="268" height="12" fill="#047857" />
+              <text x="992" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.05em">GOLD — KIMBALL STAR SCHEMA</text>
+
+              <text x="872" y="62" font-size="10.5" font-weight="700" fill="#065f46">OLAP &amp; AI Consumption Mart</text>
+              <text x="872" y="78" font-size="10" fill="#047857">• 1-hop joins for BI &amp; Text-to-SQL speed</text>
+              <text x="872" y="93" font-size="10" fill="#047857">• SCD Type 2 preserves student history</text>
+
+              <rect x="872" y="106" width="116" height="98" rx="7" fill="#ffffff" stroke="#a7f3d0" />
+              <text x="930" y="128" text-anchor="middle" font-size="20" font-weight="800" fill="#059669">5</text>
+              <text x="930" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">DIMENSIONS</text>
+              <text x="930" y="160" text-anchor="middle" font-size="8.5" fill="#64748b">Date, Student (SCD2),</text>
+              <text x="930" y="172" text-anchor="middle" font-size="8.5" fill="#64748b">Class/Track, Subject,</text>
+              <text x="930" y="184" text-anchor="middle" font-size="8.5" fill="#64748b">Faculty</text>
+
+              <rect x="996" y="106" width="116" height="98" rx="7" fill="#ffffff" stroke="#a7f3d0" />
+              <text x="1054" y="128" text-anchor="middle" font-size="20" font-weight="800" fill="#059669">5</text>
+              <text x="1054" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">FACT TABLES</text>
+              <text x="1054" y="160" text-anchor="middle" font-size="8.5" fill="#64748b">Exams, Fee Ledger,</text>
+              <text x="1054" y="172" text-anchor="middle" font-size="8.5" fill="#64748b">Attendance, Funnel,</text>
+              <text x="1054" y="184" text-anchor="middle" font-size="8.5" fill="#64748b">Monthly P&amp;L</text>
+            </svg>
+          </div>
+
+          <!-- Bottom: Architecture Evaluation Bar Chart + 5 Gold Fact Tables -->
+          <div class="grid-2" style="height:auto;">
+            <!-- Left: Bar Chart comparing Architecture Scores -->
+            <div class="card-white">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <span class="card-title" style="margin:0;">Architecture Evaluation Benchmark</span>
+                <span class="badge badge-emerald">Selected: 98 / 100</span>
+              </div>
+              <svg viewBox="0 0 510 176" width="100%" height="164">
+                <!-- Bar 1: 3-Tier Hybrid -->
+                <text x="0" y="20" font-size="11.5" font-weight="700" fill="#0f172a">3-Tier Hybrid (Selected)</text>
+                <rect x="180" y="7" width="280" height="18" rx="5" fill="#f1f5f9" />
+                <rect x="180" y="7" width="274" height="18" rx="5" fill="#059669" />
+                <text x="468" y="20" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#059669">98</text>
+                <text x="180" y="36" font-size="9.5" fill="#64748b">Full auditability + replayability + sub-second BI &amp; AI SQL</text>
+
+                <!-- Bar 2: Kimball Only -->
+                <text x="0" y="64" font-size="11.5" font-weight="600" fill="#334155">Kimball Star Schema Only</text>
+                <rect x="180" y="51" width="280" height="18" rx="5" fill="#f1f5f9" />
+                <rect x="180" y="51" width="255" height="18" rx="5" fill="#d97706" />
+                <text x="468" y="64" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#b45309">91</text>
+                <text x="180" y="80" font-size="9.5" fill="#64748b">Fast OLAP, but brittle when upstream OLTP schemas evolve</text>
+
+                <!-- Bar 3: Data Vault Only -->
+                <text x="0" y="108" font-size="11.5" font-weight="600" fill="#334155">Data Vault 2.0 Only</text>
+                <rect x="180" y="95" width="280" height="18" rx="5" fill="#f1f5f9" />
+                <rect x="180" y="95" width="249" height="18" rx="5" fill="#2563eb" />
+                <text x="468" y="108" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#2563eb">89</text>
+                <text x="180" y="124" font-size="9.5" fill="#64748b">100% auditable, but heavy multi-way joins slow direct BI</text>
+
+                <!-- Bar 4: Pure Data Lake -->
+                <text x="0" y="152" font-size="11.5" font-weight="600" fill="#334155">Pure Data Lake Only</text>
+                <rect x="180" y="139" width="280" height="18" rx="5" fill="#f1f5f9" />
+                <rect x="180" y="139" width="218" height="18" rx="5" fill="#64748b" />
+                <text x="468" y="152" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#475569">78</text>
+                <text x="180" y="168" font-size="9.5" fill="#64748b">Zero-loss capture, but risks "Data Swamp" without Silver/Gold</text>
+              </svg>
+            </div>
+
+            <!-- Right: Gold Layer Fact Grain Breakdown -->
+            <div class="card-white">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                <span class="card-title" style="margin:0;">Gold Kimball Star Schema — 5 Fact Tables</span>
+                <span class="badge badge-blue">Indexed on Neon PG</span>
+              </div>
+              <div class="fact-list">
+                <div class="fact-pill">
+                  <div class="fact-pill-name">dw_fact_academic_performance</div>
+                  <div class="fact-pill-desc">Marks, GPA, pass &amp; distinction flags per subject/term</div>
+                </div>
+                <div class="fact-pill">
+                  <div class="fact-pill-name">dw_fact_fee_ledger</div>
+                  <div class="fact-pill-desc">Billed, scholarships, collected, arrears &amp; defaulter flag</div>
+                </div>
+                <div class="fact-pill">
+                  <div class="fact-pill-name">dw_fact_daily_attendance</div>
+                  <div class="fact-pill-desc">Daily present, absent, late &amp; leave grain per student</div>
+                </div>
+                <div class="fact-pill">
+                  <div class="fact-pill-name">dw_fact_admissions_funnel</div>
+                  <div class="fact-pill-desc">Walk-in inquiries, fee quotes &amp; enrollment conversion</div>
+                </div>
+                <div class="fact-pill" style="grid-column: span 2;">
+                  <div class="fact-pill-name">dw_fact_institutional_pnl</div>
+                  <div class="fact-pill-desc">Monthly consolidated revenue vs. payroll, utilities &amp; ops expenses → Net Operating Margin %</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Source: src/warehouse/dwEngine.js &amp; supabase_dw_complete.sql (3-Tier Medallion ETL Pipeline)</span>
+          <span class="slide-num">02 / 05</span>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 3: OLAP INTELLIGENCE & AGENTIC AI (GROQ)                        -->
+      <!-- ===================================================================== -->
+      <section class="slide" data-slide="3">
+        <div>
+          <div class="slide-top-meta">
+            <span class="eyebrow"><span class="eyebrow-dot"></span>03 / Decision Intelligence — OLAP &amp; Agentic AI</span>
+            <span class="brand-mark">Student 360° Cube + Groq Llama 3.3 70B</span>
+          </div>
+          <div class="slide-header">
+            <h1 class="slide-title">Proactive Risk Scoring, OLAP Cubes &amp; Agentic AI Analyst</h1>
+            <p class="slide-subtitle">Cross-fact joins over the Gold Star Schema power instant Slice &amp; Dice analytics and natural-language executive Q&amp;A with transparent SQL telemetry.</p>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <!-- Left: Student 360 Risk Scoring Donut & OLAP Dimensions -->
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                  <span class="card-title" style="margin:0;">Student 360° Early-Warning Risk Model</span>
+                  <span class="badge badge-rose">Cross-Fact Join</span>
+                </div>
+
+                <!-- SVG Donut Chart + Factor Weights -->
+                <div style="display:flex; align-items:center; gap:20px; background:#ffffff; border:1px solid var(--border); border-radius:9px; padding:14px 16px;">
+                  <svg viewBox="0 0 150 150" width="138" height="138" style="flex-shrink:0;">
+                    <!-- Circumference of r=54 is 339.29 -->
+                    <circle cx="75" cy="75" r="54" fill="none" stroke="#f1f5f9" stroke-width="20" />
+                    <!-- Academics: 45% -> 152.7 -->
+                    <circle cx="75" cy="75" r="54" fill="none" stroke="#dc2626" stroke-width="20"
+                            stroke-dasharray="152.7 339.3" stroke-dashoffset="0" transform="rotate(-90 75 75)" />
+                    <!-- Attendance: 30% -> 101.8 -->
+                    <circle cx="75" cy="75" r="54" fill="none" stroke="#d97706" stroke-width="20"
+                            stroke-dasharray="101.8 339.3" stroke-dashoffset="-152.7" transform="rotate(-90 75 75)" />
+                    <!-- Finance/Arrears: 25% -> 84.8 -->
+                    <circle cx="75" cy="75" r="54" fill="none" stroke="#2563eb" stroke-width="20"
+                            stroke-dasharray="84.8 339.3" stroke-dashoffset="-254.5" transform="rotate(-90 75 75)" />
+                    <text x="75" y="71" text-anchor="middle" font-size="18" font-weight="800" fill="#0f172a">0–100</text>
+                    <text x="75" y="86" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">RISK SCORE</text>
+                  </svg>
+
+                  <div style="display:flex; flex-direction:column; gap:9px; flex:1;">
+                    <div style="display:flex; align-items:flex-start; gap:8px;">
+                      <span style="width:10px; height:10px; border-radius:3px; background:#dc2626; margin-top:4px; flex-shrink:0;"></span>
+                      <div>
+                        <div style="font-size:12px; font-weight:700; color:#0f172a;">Academic Deficit (+45 pts &amp; +15/fail)</div>
+                        <div style="font-size:11px; color:#64748b;">Exam Avg &lt; 50% (or &lt; 62% borderline) &amp; failing subjects</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:flex-start; gap:8px;">
+                      <span style="width:10px; height:10px; border-radius:3px; background:#d97706; margin-top:4px; flex-shrink:0;"></span>
+                      <div>
+                        <div style="font-size:12px; font-weight:700; color:#0f172a;">Chronic Absenteeism (+30 pts)</div>
+                        <div style="font-size:11px; color:#64748b;">Attendance &lt; 75% (or &lt; 82% warning threshold)</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:flex-start; gap:8px;">
+                      <span style="width:10px; height:10px; border-radius:3px; background:#2563eb; margin-top:4px; flex-shrink:0;"></span>
+                      <div>
+                        <div style="font-size:12px; font-weight:700; color:#0f172a;">Financial Arrears Risk (+25 pts)</div>
+                        <div style="font-size:11px; color:#64748b;">Unpaid balance &gt; RS 8,000 across billing months</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Risk Tier Scale Bar -->
+                <div style="margin-top:14px;">
+                  <div style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:6px;">Automated Intervention Classification Tiers</div>
+                  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;">
+                    <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:7px 9px; text-align:center;">
+                      <div style="font-size:11.5px; font-weight:800; color:#dc2626;">Critical</div>
+                      <div class="mono" style="font-size:10px; color:#991b1b;">Score ≥ 60</div>
+                    </div>
+                    <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:7px 9px; text-align:center;">
+                      <div style="font-size:11.5px; font-weight:800; color:#d97706;">High</div>
+                      <div class="mono" style="font-size:10px; color:#92400e;">Score 35–59</div>
+                    </div>
+                    <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:7px 9px; text-align:center;">
+                      <div style="font-size:11.5px; font-weight:800; color:#2563eb;">Moderate</div>
+                      <div class="mono" style="font-size:10px; color:#1e40af;">Score 18–34</div>
+                    </div>
+                    <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:6px; padding:7px 9px; text-align:center;">
+                      <div style="font-size:11.5px; font-weight:800; color:#059669;">On Track</div>
+                      <div class="mono" style="font-size:10px; color:#065f46;">Score &lt; 18</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Explainable Alert Example -->
+                <div style="margin-top:12px; background:#ffffff; border:1px solid var(--border); border-left:3px solid #d97706; border-radius:7px; padding:9px 12px;">
+                  <div style="font-size:10.5px; font-weight:700; color:#92400e; text-transform:uppercase; letter-spacing:0.04em;">Explainable Alert Output Example</div>
+                  <div style="font-size:11.5px; color:#334155; margin-top:2px;">"Low Academic Avg (44%) • Failing in Physics, Math • Chronic Absenteeism (71%) • Arrears RS 11,500"</div>
+                </div>
+              </div>
+
+              <!-- OLAP Slice & Dice Dimensions -->
+              <div style="padding-top:12px; border-top:1px solid var(--border); margin-top:12px;">
+                <div style="font-size:11.5px; font-weight:700; color:#334155;">OLAP Multi-Dimensional Slice, Dice &amp; Roll-Up Axes (<span class="mono" style="font-size:10.5px;">olapEngine.js</span>)</div>
+                <div class="dim-chips">
+                  <span class="dim-chip">Section (Primary → Inter)</span>
+                  <span class="dim-chip">Base Class</span>
+                  <span class="dim-chip">BISE Track (Bio / Comp / Pre-Med / ICS)</span>
+                  <span class="dim-chip">Gender</span>
+                  <span class="dim-chip">Locality Catchment</span>
+                  <span class="dim-chip">Risk Tier</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Agentic AI RAG / OLAP Loop -->
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                  <span class="card-title" style="margin:0;">Tool-Augmented Agentic AI BI Loop</span>
+                  <span class="badge badge-violet">Groq • Llama 3.3 70B</span>
+                </div>
+
+                <!-- Agentic Loop SVG Diagram -->
+                <svg viewBox="0 0 510 245" width="100%" height="236">
+                  <defs>
+                    <marker id="ai-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+                    </marker>
+                  </defs>
+
+                  <!-- Step 1: Natural Language Prompt -->
+                  <rect x="8" y="6" width="494" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+                  <rect x="18" y="16" width="24" height="24" rx="6" fill="#eff6ff" />
+                  <text x="30" y="32" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">1</text>
+                  <text x="52" y="25" font-size="11.5" font-weight="700" fill="#0f172a">Executive Natural-Language Prompt</text>
+                  <text x="52" y="40" font-size="10" fill="#64748b">"Which Matric/Inter students are at CRITICAL risk &amp; what are their fee arrears?"</text>
+
+                  <line x1="255" y1="50" x2="255" y2="66" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#ai-arr)" />
+
+                  <!-- Step 2: Autonomous Tool Router -->
+                  <rect x="8" y="70" width="494" height="50" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.3" />
+                  <rect x="18" y="83" width="24" height="24" rx="6" fill="#6d28d9" />
+                  <text x="30" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">2</text>
+                  <text x="52" y="91" font-size="11.5" font-weight="700" fill="#4c1d95">Autonomous Warehouse Tool Router (groqAgentEngine.js)</text>
+                  <text x="52" y="107" font-size="10" fill="#5b21b6">Detects intent → invokes Gold Executive KPIs, Student 360° Cube, P&amp;L, or Silver Vault Lineage</text>
+
+                  <line x1="135" y1="120" x2="135" y2="136" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#ai-arr)" />
+                  <line x1="375" y1="120" x2="375" y2="136" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#ai-arr)" />
+
+                  <!-- Step 3a & 3b: Grounded Warehouse Tools -->
+                  <rect x="8" y="140" width="240" height="40" rx="7" fill="#ecfdf5" stroke="#6ee7b7" />
+                  <text x="128" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">Gold Star Schema Tools</text>
+                  <text x="128" y="172" text-anchor="middle" font-size="9.5" fill="#047857">KPIs • OLAP Cube • P&amp;L • At-Risk 360°</text>
+
+                  <rect x="262" y="140" width="240" height="40" rx="7" fill="#eff6ff" stroke="#93c5fd" />
+                  <text x="382" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Silver Data Vault Lineage</text>
+                  <text x="382" y="172" text-anchor="middle" font-size="9.5" fill="#1d4ed8">Hub Keys • Satellites • Audit History</text>
+
+                  <line x1="135" y1="180" x2="210" y2="196" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#ai-arr)" />
+                  <line x1="375" y1="180" x2="300" y2="196" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#ai-arr)" />
+
+                  <!-- Step 4: Grounded Synthesis -->
+                  <rect x="8" y="199" width="494" height="42" rx="8" fill="#1e3a8a" />
+                  <text x="255" y="217" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3. Groq LLM Synthesis (llama-3.3-70b-versatile • 8b Fallback)</text>
+                  <text x="255" y="232" text-anchor="middle" font-size="9.5" fill="#bfdbfe">Zero-Hallucination Briefing + Inline Bar Charts / Data Tables + Auditable SQL Trace</text>
+                </svg>
+              </div>
+
+              <!-- Agentic Engine Highlights Strip -->
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px;">
+                <div style="background:#ffffff; border:1px solid var(--border); border-radius:7px; padding:8px 10px;">
+                  <div class="mono" style="font-size:13px; font-weight:800; color:#4f46e5;">4–7 ms</div>
+                  <div style="font-size:10.5px; color:#64748b;">Warehouse Tool Latency</div>
+                </div>
+                <div style="background:#ffffff; border:1px solid var(--border); border-radius:7px; padding:8px 10px;">
+                  <div class="mono" style="font-size:13px; font-weight:800; color:#059669;">0% Drift</div>
+                  <div style="font-size:10.5px; color:#64748b;">Grounded Fact-Only Numbers</div>
+                </div>
+                <div style="background:#ffffff; border:1px solid var(--border); border-radius:7px; padding:8px 10px;">
+                  <div class="mono" style="font-size:13px; font-weight:800; color:#1e3a8a;">Auto UI</div>
+                  <div style="font-size:10.5px; color:#64748b;">Dynamic Charts &amp; Tables</div>
+                </div>
+              </div>
+
+              <!-- Live SQL Telemetry Mockup -->
+              <div class="sql-trace-box" style="margin-top:8px;">
+                <div class="sql-meta">
+                  <span>TOOL TRACE: query_at_risk_student_360_cube</span>
+                  <span style="color:#34d399;">Layer: Gold OLAP • Latency: 7ms</span>
+                </div>
+                <div>
+                  <span class="sql-kw">SELECT</span> s.student_id, s.full_name, <span class="sql-fn">AVG</span>(e.percentage), <span class="sql-fn">SUM</span>(f.outstanding_arrears)<br/>
+                  <span class="sql-kw">FROM</span> dw_dim_student s <span class="sql-kw">JOIN</span> dw_fact_academic_performance e <span class="sql-kw">USING</span>(student_sk)<br/>
+                  <span class="sql-kw">JOIN</span> dw_fact_fee_ledger f <span class="sql-kw">USING</span>(student_sk) <span class="sql-kw">ORDER BY</span> risk_score <span class="sql-kw">DESC LIMIT</span> 10;
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Source: src/warehouse/olapEngine.js &amp; src/warehouse/groqAgentEngine.js</span>
+          <span class="slide-num">03 / 05</span>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 4: SOLUTION DELIVERY — UNIFIED FULL-STACK PLATFORM              -->
+      <!-- ===================================================================== -->
+      <section class="slide" data-slide="4">
+        <div>
+          <div class="slide-top-meta">
+            <span class="eyebrow"><span class="eyebrow-dot"></span>04 / Solution Delivery — User Experience</span>
+            <span class="brand-mark">4 Role-Based Portals • 16 Admin Modules • React 18 + Vite 4</span>
+          </div>
+          <div class="slide-header">
+            <h1 class="slide-title">Delivering the Solution Across 4 Role-Based Digital Portals</h1>
+            <p class="slide-subtitle">A single responsive web application serving prospective families, students/parents, school administrators, and system governance — with zero-latency switching.</p>
+          </div>
+        </div>
+
+        <div class="slide-body" style="gap:18px;">
+          <!-- Top: 4 Role-Based Delivery Pillars -->
+          <div class="grid-4">
+            <div class="pillar-card">
+              <div class="pillar-top-accent" style="background:#2563eb;"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="badge badge-blue">Public Audience</span>
+                <span class="mono" style="font-size:10px; color:#64748b;">6 Pages</span>
+              </div>
+              <div class="card-title" style="margin:2px 0 0;">Institutional Website</div>
+              <ul class="pillar-list">
+                <li>Home, About, Faculty, Facilities &amp; Blog</li>
+                <li>Live walk-in &amp; web inquiry capture into CRM</li>
+                <li>One-tap WhatsApp quick connect &amp; EmailJS</li>
+                <li>Mobile-first custom CSS variable theme</li>
+              </ul>
+            </div>
+
+            <div class="pillar-card">
+              <div class="pillar-top-accent" style="background:#059669;"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="badge badge-emerald">Students &amp; Parents</span>
+                <span class="mono" style="font-size:10px; color:#64748b;">Portal</span>
+              </div>
+              <div class="card-title" style="margin:2px 0 0;">Student Portal</div>
+              <ul class="pillar-list">
+                <li>Interactive dark-mode Attendance Calendar</li>
+                <li>Term-by-term marks, grades &amp; trend deltas</li>
+                <li>Transparent fee challan &amp; payment history</li>
+                <li>Authenticated ID-based personal dashboard</li>
+              </ul>
+            </div>
+
+            <div class="pillar-card" style="background:#f8fafc; border-color:#93c5fd;">
+              <div class="pillar-top-accent" style="background:#1e3a8a;"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="badge badge-blue">Administration</span>
+                <span class="mono" style="font-size:10px; color:#1e3a8a; font-weight:700;">16 Tabs</span>
+              </div>
+              <div class="card-title" style="margin:2px 0 0;">Admin ERP &amp; BI Suite</div>
+              <ul class="pillar-list">
+                <li>Admissions w/ CNIC &amp; Phone regex masking</li>
+                <li>BISE Gradebook, Attendance &amp; Fee Ledger</li>
+                <li>Excel (<span class="mono" style="font-size:10px;">xlsx</span>) import/export &amp; PDF printing</li>
+                <li>Built-in DW Explorer, OLAP BI &amp; Groq AI</li>
+              </ul>
+            </div>
+
+            <div class="pillar-card">
+              <div class="pillar-top-accent" style="background:#6d28d9;"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="badge badge-violet">System Governance</span>
+                <span class="mono" style="font-size:10px; color:#64748b;">Control</span>
+              </div>
+              <div class="card-title" style="margin:2px 0 0;">Developer Panel</div>
+              <ul class="pillar-list">
+                <li>Global school metadata, mission &amp; contacts</li>
+                <li>Faculty &amp; campus facilities directory control</li>
+                <li>Live institution-wide health &amp; fee overview</li>
+                <li>Strict role separation (Dev / Admin / Student)</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Bottom: 16-Module Admin ERP Composition Chart & Safeguards -->
+          <div class="card-white" style="padding:16px 20px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+              <span class="card-title" style="margin:0;">Admin Command Center — 16 Modular Tabs Architecture</span>
+              <span class="badge badge-slate">Direct Imports • 0ms Tab Switching</span>
+            </div>
+
+            <!-- Horizontal Segmented Bar Chart (16 modules total) -->
+            <svg viewBox="0 0 1120 118" width="100%" height="114">
+              <!-- Proportional Stacked Bar: 5 (31.25%), 4 (25%), 3 (18.75%), 4 (25%) of 1120 -->
+              <!-- Segment 1: Academic Ops (5/16 = 350px) -->
+              <rect x="0" y="6" width="346" height="32" rx="6" fill="#1e3a8a" />
+              <text x="173" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Academic &amp; Student Ops (5)</text>
+
+              <!-- Segment 2: Finance & Reports (4/16 = 280px) -->
+              <rect x="352" y="6" width="276" height="32" rx="6" fill="#059669" />
+              <text x="490" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Finance &amp; Reporting (4)</text>
+
+              <!-- Segment 3: DW, BI & AI (3/16 = 210px) -->
+              <rect x="634" y="6" width="206" height="32" rx="6" fill="#6d28d9" />
+              <text x="737" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">DW, OLAP BI &amp; AI (3)</text>
+
+              <!-- Segment 4: CMS & Comms (4/16 = 280px) -->
+              <rect x="846" y="6" width="274" height="32" rx="6" fill="#475569" />
+              <text x="983" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Public CMS &amp; Comms (4)</text>
+
+              <!-- Detailed module lists directly underneath each bar segment -->
+              <text x="4" y="60" font-size="11" font-weight="700" fill="#1e3a8a">Core Operational Workflows</text>
+              <text x="4" y="77" font-size="10.5" fill="#475569">• Admissions (CNIC/Phone Masking)</text>
+              <text x="4" y="93" font-size="10.5" fill="#475569">• Gradebook &amp; Academic Settings</text>
+              <text x="4" y="109" font-size="10.5" fill="#475569">• Daily Attendance &amp; Class Lists</text>
+
+              <text x="356" y="60" font-size="11" font-weight="700" fill="#059669">Financial Integrity &amp; Exports</text>
+              <text x="356" y="77" font-size="10.5" fill="#475569">• Fee Ledger &amp; Installment Tracking</text>
+              <text x="356" y="93" font-size="10.5" fill="#475569">• Institutional Expenses Management</text>
+              <text x="356" y="109" font-size="10.5" fill="#475569">• Bulk Reports, Excel &amp; Puppeteer PDFs</text>
+
+              <text x="638" y="60" font-size="11" font-weight="700" fill="#6d28d9">Executive Intelligence</text>
+              <text x="638" y="77" font-size="10.5" fill="#475569">• Data Warehouse &amp; Lineage Tracer</text>
+              <text x="638" y="93" font-size="10.5" fill="#475569">• OLAP BI Analytics &amp; P&amp;L Cube</text>
+              <text x="638" y="109" font-size="10.5" fill="#475569">• Groq AI Conversational Analyst</text>
+
+              <text x="850" y="60" font-size="11" font-weight="700" fill="#334155">Campus Outreach</text>
+              <text x="850" y="77" font-size="10.5" fill="#475569">• School Announcements Feed</text>
+              <text x="850" y="93" font-size="10.5" fill="#475569">• Faculty &amp; Facilities Managers</text>
+              <text x="850" y="109" font-size="10.5" fill="#475569">• Institutional Blog Publisher</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Source: src/App.jsx, src/pages/AdminPortal.jsx, StudentPortal.jsx &amp; src/admin/tabs/*</span>
+          <span class="slide-num">04 / 05</span>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 5: CLOUD ARCHITECTURE, TECH STACK & MEASURABLE IMPACT           -->
+      <!-- ===================================================================== -->
+      <section class="slide" data-slide="5">
+        <div>
+          <div class="slide-top-meta">
+            <span class="eyebrow"><span class="eyebrow-dot"></span>05 / System Architecture &amp; Impact</span>
+            <span class="brand-mark">Serverless Cloud Stack • Production Ready</span>
+          </div>
+          <div class="slide-header">
+            <h1 class="slide-title">Cloud-Native Architecture, Engineering Stack &amp; Impact</h1>
+            <p class="slide-subtitle">Engineered for zero-maintenance serverless deployment, dual-database portability, automated backups, and immediate institutional ROI.</p>
+          </div>
+        </div>
+
+        <div class="slide-body" style="gap:18px;">
+          <!-- Top: End-to-End System Architecture Diagram (SVG) -->
+          <div class="card" style="padding:14px 18px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+              <span class="card-title" style="margin:0;">End-to-End Serverless System Architecture</span>
+              <div style="display:flex; gap:6px;">
+                <span class="badge badge-blue">React 18 + Vite 4</span>
+                <span class="badge badge-emerald">Neon Serverless PG</span>
+                <span class="badge badge-violet">Groq LLM API</span>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 1130 210" width="100%" height="202">
+              <defs>
+                <marker id="sys-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+                </marker>
+                <marker id="sys-arr-both" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+                </marker>
+              </defs>
+
+              <!-- Tier 1: Presentation / Client -->
+              <rect x="6" y="10" width="236" height="188" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4" />
+              <text x="124" y="32" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a" letter-spacing="0.04em">CLIENT PRESENTATION</text>
+              <rect x="20" y="46" width="208" height="36" rx="6" fill="#eff6ff" />
+              <text x="124" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">React 18 + Vite 4 SPA</text>
+              <text x="124" y="76" text-anchor="middle" font-size="9.5" fill="#475569">Custom CSS Vars • Lucide • Context</text>
+
+              <rect x="20" y="92" width="208" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="124" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">4 Role-Based Portals</text>
+              <text x="124" y="124" text-anchor="middle" font-size="9.5" fill="#64748b">Public • Student • Admin • Developer</text>
+
+              <rect x="20" y="144" width="208" height="40" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="124" y="162" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Client Safeguards</text>
+              <text x="124" y="176" text-anchor="middle" font-size="9.5" fill="#64748b">Regex CNIC/Phone • ErrorBoundary</text>
+
+              <!-- Connector 1 <-> 2 -->
+              <line x1="246" y1="104" x2="288" y2="104" stroke="#2563eb" stroke-width="2" marker-start="url(#sys-arr-both)" marker-end="url(#sys-arr-both)" />
+
+              <!-- Tier 2: Data & Persistence Adapter -->
+              <rect x="294" y="10" width="256" height="188" rx="10" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4" />
+              <text x="422" y="32" text-anchor="middle" font-size="11" font-weight="800" fill="#047857" letter-spacing="0.04em">DUAL CLOUD DATABASE</text>
+
+              <rect x="308" y="46" width="228" height="44" rx="6" fill="#ecfdf5" />
+              <text x="422" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Neon Serverless PostgreSQL</text>
+              <text x="422" y="80" text-anchor="middle" font-size="9.5" fill="#047857">@neondatabase/serverless HTTP Driver</text>
+
+              <rect x="308" y="98" width="228" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="422" y="116" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">PostgREST Adapter (neonClient.js)</text>
+              <text x="422" y="130" text-anchor="middle" font-size="9.5" fill="#64748b">Seamless Supabase Cloud Fallback</text>
+
+              <rect x="308" y="148" width="228" height="36" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="422" y="170" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">JSONB + Unique/Check Constraints</text>
+
+              <!-- Connector 2 -> 3 -->
+              <line x1="554" y1="104" x2="596" y2="104" stroke="#2563eb" stroke-width="2" marker-end="url(#sys-arr)" />
+
+              <!-- Tier 3: Intelligence Engine -->
+              <rect x="602" y="10" width="260" height="188" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.4" />
+              <text x="732" y="32" text-anchor="middle" font-size="11" font-weight="800" fill="#5b21b6" letter-spacing="0.04em">INTELLIGENCE &amp; AI ENGINE</text>
+
+              <rect x="616" y="46" width="232" height="40" rx="6" fill="#f5f3ff" />
+              <text x="732" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4c1d95">Medallion ETL (dwEngine.js)</text>
+              <text x="732" y="78" text-anchor="middle" font-size="9.5" fill="#6d28d9">Bronze Lake → Silver DV2 → Gold Star</text>
+
+              <rect x="616" y="94" width="232" height="40" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="732" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">OLAP Engine (olapEngine.js)</text>
+              <text x="732" y="126" text-anchor="middle" font-size="9.5" fill="#64748b">Student 360° • Risk Score • P&amp;L Cube</text>
+
+              <rect x="616" y="142" width="232" height="42" rx="6" fill="#1e3a8a" />
+              <text x="732" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">Groq AI Agent (Llama 3.3 70B)</text>
+              <text x="732" y="174" text-anchor="middle" font-size="9.5" fill="#bfdbfe">Tool-Augmented RAG + SQL Traces</text>
+
+              <!-- Connector 3 -> 4 -->
+              <line x1="866" y1="104" x2="908" y2="104" stroke="#2563eb" stroke-width="2" marker-end="url(#sys-arr)" />
+
+              <!-- Tier 4: Deployment & Operations -->
+              <rect x="914" y="10" width="210" height="188" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
+              <text x="1019" y="32" text-anchor="middle" font-size="11" font-weight="800" fill="#334155" letter-spacing="0.04em">OPS &amp; DEPLOYMENT</text>
+
+              <rect x="928" y="46" width="182" height="40" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="1019" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Vercel / Netlify CDN</text>
+              <text x="1019" y="78" text-anchor="middle" font-size="9.5" fill="#64748b">Auto HTTPS • Global Edge</text>
+
+              <rect x="928" y="94" width="182" height="40" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="1019" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Automated Backups</text>
+              <text x="1019" y="126" text-anchor="middle" font-size="9.5" fill="#64748b">daily_backup.bat + Node CLI</text>
+
+              <rect x="928" y="142" width="182" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+              <text x="1019" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Export &amp; Seeding</text>
+              <text x="1019" y="174" text-anchor="middle" font-size="9.5" fill="#64748b">Excel • Puppeteer PDF • Seeder</text>
+            </svg>
+          </div>
+
+          <!-- Bottom: 4 Quantified Business Impact Cards -->
+          <div class="grid-4">
+            <div class="impact-card">
+              <div class="impact-metric" style="color:#1e3a8a;">&lt; 10ms</div>
+              <div class="impact-title">Instant Executive Reporting</div>
+              <div class="impact-sub">Replaces 3–5 days of manual Excel compilation with sub-second OLAP cubes and AI-generated briefings.</div>
+            </div>
+            <div class="impact-card">
+              <div class="impact-metric" style="color:#059669;">100%</div>
+              <div class="impact-title">Full Historical Auditability</div>
+              <div class="impact-sub">Data Vault 2.0 hash keys and Kimball SCD Type 2 preserve every exam term, fee installment, and track shift.</div>
+            </div>
+            <div class="impact-card">
+              <div class="impact-metric" style="color:#dc2626;">Proactive</div>
+              <div class="impact-title">Early Dropout Prevention</div>
+              <div class="impact-sub">Student 360° risk scoring surfaces critical academic, attendance, and fee arrears alerts before board exams.</div>
+            </div>
+            <div class="impact-card">
+              <div class="impact-metric" style="color:#6d28d9;">Zero Lock-in</div>
+              <div class="impact-title">Serverless Portability</div>
+              <div class="impact-sub">Custom PostgREST adapter seamlessly runs on Neon Serverless PostgreSQL or Supabase with automated daily backups.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>ACS Higher Secondary School &amp; College • Thank You &amp; Questions</span>
+          <span class="slide-num">05 / 05</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Minimal Floating Presentation HUD -->
+  <nav class="hud" aria-label="Slide controls">
+    <button class="hud-btn" id="prevBtn" title="Previous Slide (Left Arrow)" aria-label="Previous Slide">&#8592;</button>
+    <div class="hud-dots" id="hudDots"></div>
+    <button class="hud-btn" id="nextBtn" title="Next Slide (Right Arrow / Space)" aria-label="Next Slide">&#8594;</button>
+    <span class="hud-sep"></span>
+    <span class="hud-counter" id="hudCounter">01 / 05</span>
+    <span class="hud-sep"></span>
+    <button class="hud-btn" id="fsBtn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">&#x26F6;</button>
+    <button class="hud-btn" id="printBtn" title="Print / Save as PDF (P)" aria-label="Print or Save as PDF">&#x2399;</button>
+  </nav>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('deckStage');
+      const dotsContainer = document.getElementById('hudDots');
+      const counter = document.getElementById('hudCounter');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const fsBtn = document.getElementById('fsBtn');
+      const printBtn = document.getElementById('printBtn');
+
+      let current = 0;
+
+      // Build navigation dots
+      slides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'hud-dot' + (idx === 0 ? ' active' : '');
+        dot.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+        dot.addEventListener('click', () => goTo(idx));
+        dotsContainer.appendChild(dot);
+      });
+
+      const dots = Array.from(dotsContainer.querySelectorAll('.hud-dot'));
+
+      function goTo(index) {
+        if (index < 0 || index >= slides.length || index === current) return;
+        const prevIdx = current;
+        current = index;
+
+        slides.forEach((s, i) => {
+          s.classList.remove('active', 'prev');
+          if (i === current) {
+            s.classList.add('active');
+          } else if (i < current) {
+            s.classList.add('prev');
+          }
+        });
+
+        dots.forEach((d, i) => d.classList.toggle('active', i === current));
+        counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      }
+
+      function next() { goTo(Math.min(slides.length - 1, current + 1)); }
+      function prev() { goTo(Math.max(0, current - 1)); }
+
+      // Responsive 16:9 Stage Scaling
+      function fitStage() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const padX = vw < 900 ? 12 : 36;
+        const padY = vh < 600 ? 48 : 72;
+        const scale = Math.min((vw - padX) / 1280, (vh - padY) / 720);
+        stage.style.transform = `scale(${Math.max(0.2, scale)})`;
+      }
+
+      window.addEventListener('resize', fitStage);
+      fitStage();
+
+      // Controls
+      prevBtn.addEventListener('click', prev);
+      nextBtn.addEventListener('click', next);
+      printBtn.addEventListener('click', () => window.print());
+      fsBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+
+      // Keyboard navigation
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          next();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          prev();
+        } else if (e.key === 'f' || e.key === 'F') {
+          fsBtn.click();
+        } else if (e.key === 'p' || e.key === 'P') {
+          e.preventDefault();
+          window.print();
+        } else if (e.key >= '1' && e.key <= String(slides.length)) {
+          goTo(Number(e.key) - 1);
+        }
+      });
+
+      // Touch swipe navigation
+      let touchStartX = 0;
+      window.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      window.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (dx < -45) next();
+        else if (dx > 45) prev();
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

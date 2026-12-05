@@ -270,6 +270,8 @@ export function generatePakistaniSchoolDataset(seed = 20261017) {
 
         for (let i = 0; i < count; i++) {
             const isFirstDemoStudent = globalStudentCounter === 1;
+            const effectiveClass = isFirstDemoStudent ? '1st Year' : cls;
+            const currentFeeDef = isFirstDemoStudent ? DEFAULT_CLASS_FEE_MAP['1st Year'] : feeDef;
             const gender = isFirstDemoStudent ? 'Male' : (rand() < 0.54 ? 'Male' : 'Female');
             const surname = pick(FAMILY_SURNAMES);
             const firstName = gender === 'Male' ? pick(MALE_FIRST_NAMES) : pick(FEMALE_FIRST_NAMES);
@@ -285,7 +287,10 @@ export function generatePakistaniSchoolDataset(seed = 20261017) {
             // Assign Track & Sub-Track
             let subjectTrack = '';
             let subTrack = '';
-            if (cls === '9th' || cls === '10th') {
+            if (isFirstDemoStudent) {
+                subjectTrack = 'Pre-Medical';
+                subTrack = '';
+            } else if (cls === '9th' || cls === '10th') {
                 const r = rand();
                 if (r < 0.48) subjectTrack = 'Biology';
                 else if (r < 0.82) subjectTrack = 'Computer';
@@ -322,8 +327,8 @@ export function generatePakistaniSchoolDataset(seed = 20261017) {
             const locality = pick(FAISALABAD_LOCALITIES);
             const houseGroup = pick(HOUSE_GROUPS);
 
-            // DOB based on class
-            const classAgeOffset = Math.max(4, allClasses.indexOf(cls) + 4);
+            // DOB based on class (demo student is 17-year-old 1st Year Intermediate)
+            const classAgeOffset = isFirstDemoStudent ? 17 : Math.max(4, allClasses.indexOf(cls) + 4);
             const birthYear = 2026 - classAgeOffset;
             const birthMonth = String(randInt(1, 12)).padStart(2, '0');
             const birthDay = String(randInt(1, 28)).padStart(2, '0');
@@ -357,7 +362,9 @@ export function generatePakistaniSchoolDataset(seed = 20261017) {
             const attPct = Number(((presentCnt / schoolDates.length) * 100).toFixed(1));
 
             // 2. Generate Multi-Term Academic Results
-            const studentSubjects = getSubjectsForStudent(cls, subjectTrack, subTrack);
+            const studentSubjects = isFirstDemoStudent
+                ? getSubjectsForStudent('1st Year', 'Pre-Medical', '')
+                : getSubjectsForStudent(cls, subjectTrack, subTrack);
 
             // Subject difficulty modifier (Chemistry, Physics, Math slightly harder)
             const getSubModifier = (sub) => {
@@ -371,7 +378,7 @@ export function generatePakistaniSchoolDataset(seed = 20261017) {
 
             const buildTermResults = (termName, termShift = 0) => {
                 return studentSubjects.map((sub) => {
-                    const maxMarks = getSubjectMaxMarks(cls, sub);
+                    const maxMarks = getSubjectMaxMarks(effectiveClass, sub);
                     const subMod = getSubModifier(sub);
                     const noise = (rand() - 0.5) * 0.14;
                     const rawRatio = Math.min(0.98, Math.max(0.28, baseAbility + subMod + termShift + noise));
@@ -414,23 +421,23 @@ export function generatePakistaniSchoolDataset(seed = 20261017) {
 
             // 3. Generate 6-Month Fee History & Transactions
             const hasMeritScholarship = baseAbility >= 0.88 && rand() < 0.45;
-            const discountAmt = hasMeritScholarship ? Math.round(feeDef.tuitionFee * 0.25) : 0;
-            // Financial reliability profile
-            const paymentReliability = isFirstDemoStudent ? 0.95 : (0.55 + rand() * 0.45);
+            const discountAmt = hasMeritScholarship ? Math.round(currentFeeDef.tuitionFee * 0.25) : 0;
+            // Financial reliability profile (demo student STU001 is fully paid and in good standing)
+            const paymentReliability = isFirstDemoStudent ? 0.99 : (0.55 + rand() * 0.45);
 
             const studentFeeHistory = [];
 
             billingMonths.forEach((mLabel, mIdx) => {
                 const isAdmissionMonth = mIdx === 0 && rand() < 0.28;
                 const isExamMonth = mLabel === 'June 2026' || mLabel === 'October 2026';
-                const tuition = feeDef.tuitionFee;
-                const lab = feeDef.labFee;
-                const exam = isExamMonth ? feeDef.examFee : 0;
-                const admFee = isAdmissionMonth ? feeDef.admissionFee : 0;
+                const tuition = currentFeeDef.tuitionFee;
+                const lab = currentFeeDef.labFee;
+                const exam = isExamMonth ? currentFeeDef.examFee : 0;
+                const admFee = isAdmissionMonth ? currentFeeDef.admissionFee : 0;
 
                 // Older months have higher chance of being paid; latest month (Oct 2026) has more pending/partial
                 const recencyFactor = mIdx === 5 ? -0.22 : mIdx === 4 ? -0.10 : +0.12;
-                const payScore = paymentReliability + recencyFactor + (rand() - 0.5) * 0.2;
+                const payScore = isFirstDemoStudent ? 0.99 : (paymentReliability + recencyFactor + (rand() - 0.5) * 0.2);
 
                 let status = 'paid';
                 let lateFine = 0;
@@ -442,7 +449,7 @@ export function generatePakistaniSchoolDataset(seed = 20261017) {
 
                 if (payScore >= 0.58) {
                     status = 'paid';
-                    if (rand() < 0.15) {
+                    if (rand() < 0.15 && !isFirstDemoStudent) {
                         lateFine = 200;
                         paidOn = `2026-${String(mIdx + 5).padStart(2, '0')}-${String(randInt(15, 25)).padStart(2, '0')}`;
                     }
@@ -464,7 +471,8 @@ export function generatePakistaniSchoolDataset(seed = 20261017) {
                     status = 'partial';
                     lateFine = 200;
                     const finalNet = netBeforeFine + lateFine;
-                    paidAmount = Math.round((finalNet * randInt(40, 70)) / 1000) * 100;
+                    const partialRatio = randInt(45, 75) / 100;
+                    paidAmount = Math.min(finalNet - 200, Math.max(500, Math.round((finalNet * partialRatio) / 100) * 100));
                     paidOn = `2026-${String(mIdx + 5).padStart(2, '0')}-${String(randInt(11, 22)).padStart(2, '0')}`;
                     txs.push({ amount: paidAmount, date: paidOn, note: 'Partial Installment Received' });
                 } else {
@@ -531,7 +539,8 @@ export function generatePakistaniSchoolDataset(seed = 20261017) {
                 photo: '',
                 fatherName,
                 gender,
-                monthlyFee: String(feeDef.tuitionFee - discountAmt),
+                monthlyFee: String(currentFeeDef.tuitionFee - discountAmt),
+                feeStatus: isFirstDemoStudent ? 'paid' : (studentFeeHistory.some(f => f.status === 'unpaid' || f.status === 'partial') ? 'unpaid' : 'paid'),
                 feeHistory: studentFeeHistory,
                 fee_history: studentFeeHistory,
                 results: currentResults,
@@ -695,7 +704,7 @@ export function generatePakistaniSchoolDataset(seed = 20261017) {
 
     const testimonials = [
         { id: 1, name: 'Chaudhry Muhammad Tariq Cheema', role: 'Parent of 1st Year Pre-Medical Student', text: 'The discipline, daily attendance tracking, and regular test series at ACS Painsra transformed my son’s academic focus.', rating: 5 },
-        { id: 2, name: 'Dr.Ayesha Noor', role: 'ACS Alumna (King Edward Medical University)', text: 'My foundation in F.Sc Pre-Medical at ACS gave me the conceptual clarity needed to clear MDCAT on my first attempt.', rating: 5 },
+        { id: 2, name: 'Dr. Ayesha Noor', role: 'ACS Alumna (King Edward Medical University)', text: 'My foundation in F.Sc Pre-Medical at ACS gave me the conceptual clarity needed to clear MDCAT on my first attempt.', rating: 5 },
         { id: 3, name: 'Malik Zafar Iqbal', role: 'Parent of 9th & 6th Class Students', text: 'Transparent fee challans, instant online result cards, and caring teachers make ACS the finest institution on Jhang Road.', rating: 5 }
     ];
 

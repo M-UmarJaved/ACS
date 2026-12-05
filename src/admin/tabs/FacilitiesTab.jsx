@@ -21,10 +21,10 @@ const FacilitiesTab = ({
                 </h3>
                 <div className="grid grid-cols-2" style={{ gap: '2rem' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                        <div style={{ width: '100%', height: '200px', borderRadius: '12px', overflow: 'hidden', background: '#f1f5f9', border: '2px dashed #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <div style={{ width: '100%', height: '200px', borderRadius: '12px', overflow: 'hidden', background: '#FAF9F6', border: '2px dashed #E7E3DA', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             {tempFacility?.image
                                 ? <img src={tempFacility.image} alt="Facility" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                : <Camera size={40} color="#94a3b8" />}
+                                : <Camera size={40} color="#A8A196" />}
                         </div>
                         <button onClick={() => facilityFileRef.current.click()} className="btn btn-sm" style={{ background: 'var(--color-primary)', color: 'white' }}>Upload Photo</button>
                     </div>
@@ -43,7 +43,7 @@ const FacilitiesTab = ({
                         </div>
                         <div className="flex gap-2" style={{ marginTop: '1rem' }}>
                             <button onClick={saveFacility} className="btn btn-success" style={{ flex: 1 }}><Save size={18} /> Save Facility</button>
-                            <button onClick={() => { setEditingFacilityId(null); setTempFacility(null); }} className="btn" style={{ background: '#f1f5f9', color: '#64748b' }}>Cancel</button>
+                            <button onClick={() => { setEditingFacilityId(null); setTempFacility(null); }} className="btn" style={{ background: '#FAF9F6', color: '#7A746A' }}>Cancel</button>
                         </div>
                     </div>
                 </div>
@@ -53,17 +53,17 @@ const FacilitiesTab = ({
         <div className="grid grid-cols-3" style={{ gap: '1.5rem' }}>
             {(schoolData.facilities || []).map(fac => (
                 <div key={fac.id} className="card" style={{ padding: 0, overflow: 'hidden' }}>
-                    <div style={{ height: '160px', width: '100%', position: 'relative' }}>
-                        <img src={fac.image} alt={fac.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <div style={{ height: '160px', width: '100%', position: 'relative', background: 'linear-gradient(150deg, var(--forest-100), var(--brass-50))' }}>
+                        {fac.image && <img src={fac.image} alt={fac.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                         <div style={{ position: 'absolute', top: '10px', right: '10px', display: 'flex', gap: '5px' }}>
-                            <button onClick={() => { setEditingFacilityId(fac.id); setTempFacility(fac); }} className="btn btn-sm btn-icon" style={{ background: 'white', color: '#2563eb', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}><Edit3 size={14} /></button>
-                            <button onClick={() => deleteFacility(fac.id)} className="btn btn-sm btn-icon" style={{ background: 'white', color: '#dc2626', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}><Trash2 size={14} /></button>
+                            <button onClick={() => { setEditingFacilityId(fac.id); setTempFacility(fac); }} className="btn btn-sm btn-icon" style={{ background: 'white', color: '#6E9580', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}><Edit3 size={14} /></button>
+                            <button onClick={() => deleteFacility(fac.id)} className="btn btn-sm btn-icon" style={{ background: 'white', color: '#B4463C', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}><Trash2 size={14} /></button>
                         </div>
                     </div>
                     <div style={{ padding: '1.25rem' }}>
                         <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-primary)', textTransform: 'uppercase', marginBottom: '0.25rem' }}>{fac.category}</div>
                         <div style={{ fontWeight: 700, fontSize: '1.1rem', marginBottom: '0.5rem' }}>{fac.name}</div>
-                        <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0 }}>{fac.description}</p>
+                        <p style={{ fontSize: '0.85rem', color: '#7A746A', margin: 0 }}>{fac.description}</p>
                     </div>
                 </div>
             ))}

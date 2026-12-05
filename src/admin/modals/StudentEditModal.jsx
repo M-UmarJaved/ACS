@@ -162,9 +162,9 @@ const StudentEditModal = ({
         const updated = students.map(s => s.id === editingStudentId ? editStudentData : s);
         await setStudents(updated);
         if (isClassChanged && classChangeWarning) {
-            showSaveMessage(`✅ ${editStudentData.name} transferred from ${classChangeWarning.from} → ${classChangeWarning.to}! Serial: ${classChangeWarning.newSerial || 'unchanged'}`);
+            showSaveMessage(`${editStudentData.name} transferred from ${classChangeWarning.from} → ${classChangeWarning.to}! Serial: ${classChangeWarning.newSerial || 'unchanged'}`);
         } else {
-            showSaveMessage(`✅ ${editStudentData.name} updated successfully!`);
+            showSaveMessage(`${editStudentData.name} updated successfully!`);
         }
         onClose();
     };
@@ -172,7 +172,7 @@ const StudentEditModal = ({
     return (
         <div style={{
             position: 'fixed', inset: 0, zIndex: 9999,
-            background: 'rgba(15,23,42,0.55)',
+            background: 'rgba(30, 28, 25,0.55)',
             backdropFilter: 'blur(4px)',
             display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
             overflowY: 'auto', padding: '2rem 1rem'
@@ -184,9 +184,9 @@ const StudentEditModal = ({
                 overflow: 'hidden', marginBottom: '2rem'
             }}>
                 {/* ── Header ── */}
-                <div style={{ background: 'linear-gradient(135deg, #1e3a5f, #2563eb)', color: 'white', padding: '1.5rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ background: 'linear-gradient(135deg, #2F5C4A, #6E9580)', color: 'white', padding: '1.5rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                        <h2 style={{ margin: 0, fontWeight: 800, fontSize: '1.3rem' }}>✏️ Edit: {editStudentData.name}</h2>
+                        <h2 style={{ margin: 0, fontWeight: 800, fontSize: '1.3rem' }}>Edit: {editStudentData.name}</h2>
                         <p style={{ margin: '0.25rem 0 0', opacity: 0.8, fontSize: '0.85rem' }}>
                             ID: {editStudentData.id} • Class: {originalClass}
                             {isClassChanged && (
@@ -206,13 +206,13 @@ const StudentEditModal = ({
 
                     {/* ── Class Change Warning Banner ── */}
                     {classChangeWarning && (
-                        <div style={{ background: '#fffbeb', border: '1.5px solid #f59e0b', borderRadius: '10px', padding: '1rem 1.25rem', marginBottom: '1.5rem', display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-                            <AlertTriangle size={20} color="#d97706" style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+                        <div style={{ background: '#FAF5EC', border: '1.5px solid #A9844F', borderRadius: '10px', padding: '1rem 1.25rem', marginBottom: '1.5rem', display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
+                            <AlertTriangle size={20} color="#8C6A3D" style={{ flexShrink: 0, marginTop: '0.1rem' }} />
                             <div>
-                                <div style={{ fontWeight: 700, color: '#92400e', marginBottom: '0.25rem' }}>
+                                <div style={{ fontWeight: 700, color: '#6F5332', marginBottom: '0.25rem' }}>
                                     Class Transfer: {classChangeWarning.from} → {classChangeWarning.to}
                                 </div>
-                                <div style={{ fontSize: '0.85rem', color: '#78350f', lineHeight: 1.6 }}>
+                                <div style={{ fontSize: '0.85rem', color: '#57422A', lineHeight: 1.6 }}>
                                     • Serial number will change to <strong>{classChangeWarning.newSerial || 'unassigned'}</strong> (globally unique)<br />
                                     • Results will be reset with <strong>{classChangeWarning.subjectCount}</strong> subject(s) from {classChangeWarning.to}<br />
                                     • Previous results will be preserved in the archive
@@ -222,12 +222,12 @@ const StudentEditModal = ({
                     )}
 
                     {/* ── Photo + Class ── */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '2rem', marginBottom: '2rem', paddingBottom: '1.5rem', borderBottom: '1px solid #f1f5f9' }}>
+                    <div className="resp-grid-1-2" style={{ gap: '1.5rem', marginBottom: '2rem', paddingBottom: '1.5rem', borderBottom: '1px solid #FAF9F6' }}>
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
-                            <div style={{ width: '120px', height: '140px', background: '#f8fafc', border: '2px dashed #cbd5e1', borderRadius: '8px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <div style={{ width: '120px', height: '140px', background: '#FAF9F6', border: '2px dashed #E7E3DA', borderRadius: '8px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                 {(editStudentData.photo || editStudentData.image)
                                     ? <img src={editStudentData.photo || editStudentData.image} alt={editStudentData.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                    : <Camera size={32} color="#94a3b8" />}
+                                    : <Camera size={32} color="#A8A196" />}
                             </div>
                             <button onClick={() => photoRef.current?.click()}
                                 className="btn btn-sm" style={{ background: 'var(--color-primary)', color: 'white', fontSize: '0.8rem' }}>
@@ -235,7 +235,7 @@ const StudentEditModal = ({
                             </button>
                             {(editStudentData.photo || editStudentData.image) && (
                                 <button onClick={() => setEditStudentData(p => ({ ...p, photo: '', image: '' }))}
-                                    style={{ background: 'none', border: 'none', color: '#dc2626', fontSize: '0.78rem', cursor: 'pointer' }}>
+                                    style={{ background: 'none', border: 'none', color: '#B4463C', fontSize: '0.78rem', cursor: 'pointer' }}>
                                     Remove photo
                                 </button>
                             )}
@@ -246,16 +246,16 @@ const StudentEditModal = ({
                             {/* Class selector */}
                             <div>
                                 <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                                    <ArrowRightLeft size={14} color="#7c3aed" /> Base Class
+                                    <ArrowRightLeft size={14} color="#997399" /> Base Class
                                 </label>
                                 <select className="form-input" value={editStudentData.grade || ''}
                                     onChange={e => handleClassChange(e.target.value)}
-                                    style={{ borderColor: isClassChanged ? '#f59e0b' : undefined, fontWeight: isClassChanged ? 700 : undefined }}>
+                                    style={{ borderColor: isClassChanged ? '#A9844F' : undefined, fontWeight: isClassChanged ? 700 : undefined }}>
                                     {sectionClasses.map(c => <option key={c} value={c}>{c}{c === originalClass ? ' (current)' : ''}</option>)}
                                 </select>
                                 {isClassChanged && (
-                                    <div style={{ fontSize: '0.75rem', color: '#d97706', marginTop: '0.25rem', fontWeight: 600 }}>
-                                        ⚠️ Changing class will reset subjects and auto-assign a new serial
+                                    <div style={{ fontSize: '0.75rem', color: '#8C6A3D', marginTop: '0.25rem', fontWeight: 600 }}>
+                                        Changing class will reset subjects and auto-assign a new serial
                                     </div>
                                 )}
                             </div>
@@ -312,13 +312,13 @@ const StudentEditModal = ({
                                 <select className="form-input" value={editStudentData.status || 'active'}
                                     onChange={e => setEditStudentData(p => ({ ...p, status: e.target.value }))}
                                     style={{
-                                        color: editStudentData.status === 'graduated' ? '#15803d' : editStudentData.status === 'left' ? '#dc2626' : '#1e3a8a',
+                                        color: editStudentData.status === 'graduated' ? '#2F6E4E' : editStudentData.status === 'left' ? '#B4463C' : '#4A7561',
                                         fontWeight: 700,
-                                        borderColor: editStudentData.status !== 'active' ? '#cbd5e1' : undefined
+                                        borderColor: editStudentData.status !== 'active' ? '#E7E3DA' : undefined
                                     }}>
-                                    <option value="active">🟢 Active Student</option>
-                                    <option value="graduated">🎓 Graduated (Passed Out)</option>
-                                    <option value="left">🔴 Left College (Dropped / Left)</option>
+                                    <option value="active">Active Student</option>
+                                    <option value="graduated">Graduated (Passed Out)</option>
+                                    <option value="left">Left College (Dropped / Left)</option>
                                 </select>
                             </div>
 
@@ -332,7 +332,7 @@ const StudentEditModal = ({
                                     }}>
                                     <option value="">Default (No Group)</option>
                                     {(CLASS_GROUPS?.[editStudentData.grade] || CLASS_GROUPS?.[getBaseClass(editStudentData.grade)] || ['Quaid', 'Iqbal']).map(g => (
-                                        <option key={g} value={g}>🏆 {g}</option>
+                                        <option key={g} value={g}>{g}</option>
                                     ))}
                                 </select>
                             </div>
@@ -343,10 +343,10 @@ const StudentEditModal = ({
                                 <input className="form-input" placeholder="Unique serial number"
                                     value={editStudentData.serialNumber || editStudentData.serial_number || ''}
                                     readOnly={isClassChanged}
-                                    style={{ background: isClassChanged ? '#f1f5f9' : undefined, color: isClassChanged ? '#7c3aed' : undefined, fontWeight: isClassChanged ? 700 : undefined }}
+                                    style={{ background: isClassChanged ? '#FAF9F6' : undefined, color: isClassChanged ? '#997399' : undefined, fontWeight: isClassChanged ? 700 : undefined }}
                                     onChange={e => !isClassChanged && setEditStudentData(p => ({ ...p, serialNumber: e.target.value, serial_number: e.target.value }))} />
                                 {isClassChanged && (
-                                    <div style={{ fontSize: '0.75rem', color: '#7c3aed', marginTop: '0.2rem' }}>
+                                    <div style={{ fontSize: '0.75rem', color: '#997399', marginTop: '0.2rem' }}>
                                         Auto-assigned for the new class
                                     </div>
                                 )}
@@ -405,7 +405,7 @@ const StudentEditModal = ({
                     </div>
 
                     {/* ── Health & Medical ── */}
-                    <div style={{ marginBottom: '2rem', background: '#f8fafc', borderRadius: '10px', padding: '1.25rem' }}>
+                    <div style={{ marginBottom: '2rem', background: '#FAF9F6', borderRadius: '10px', padding: '1.25rem' }}>
                         <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <Award size={16} /> Health &amp; Medical
                         </h3>
@@ -489,12 +489,12 @@ const StudentEditModal = ({
                     </div>
 
                     {/* ── Actions ── */}
-                    <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
+                    <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', paddingTop: '1rem', borderTop: '1px solid #FAF9F6' }}>
                         <button onClick={onClose}
-                            className="btn" style={{ background: '#f1f5f9', color: '#64748b', padding: '0.6rem 1.5rem' }}>
+                            className="btn" style={{ background: '#FAF9F6', color: '#7A746A', padding: '0.6rem 1.5rem' }}>
                             Cancel
                         </button>
-                        <button className="btn btn-primary" style={{ padding: '0.6rem 2rem', fontWeight: 700, background: isClassChanged ? '#d97706' : undefined, borderColor: isClassChanged ? '#d97706' : undefined }}
+                        <button className="btn btn-primary" style={{ padding: '0.6rem 2rem', fontWeight: 700, background: isClassChanged ? '#8C6A3D' : undefined, borderColor: isClassChanged ? '#8C6A3D' : undefined }}
                             onClick={handleSave}>
                             {isClassChanged
                                 ? <><ArrowRightLeft size={16} /> Transfer &amp; Save</>

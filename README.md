@@ -148,16 +148,24 @@ Edit `src/data/schoolData.js` to customize:
 - Mission and vision
 - Statistics
 
-### Change Colors
+### Design system ("Ivory, Forest & Brass")
 
-Edit CSS variables in `index.css`:
+All design tokens live at the top of `index.css`:
 ```css
 :root {
-  --color-primary: #1e3a8a;
-  --color-secondary: #0ea5e9;
-  /* ... more colors */
+  --paper: #F7F5EF;        /* page background */
+  --forest-800: #1F3D33;   /* primary */
+  --brass-500: #A9844F;    /* accent */
+  --ink: #1E1C19;          /* text */
+  --font-display: 'Fraunces', serif;  /* headings */
+  --font-sans: 'Inter', sans-serif;   /* UI text */
 }
 ```
+Component styles are split into `src/styles/site.css` (public website and login), `src/styles/admin.css` (admin workspace) and `src/styles/assistant.css` (AI assistant). The minimum font size anywhere in the UI is 12px.
+
+### Data warehouse & Power BI
+
+The Gold layer is a Kimball star schema that Power BI and Microsoft Fabric can read directly. See [`powerbi/README.md`](powerbi/README.md) for the live PostgreSQL connection, Excel/CSV export, model relationships and DAX measures. In the app: **Admin → Insights → Power BI & Export**.
 
 ### Add More Pages
 
@@ -172,7 +180,7 @@ Edit CSS variables in `index.css`:
 - **Build Tool**: Vite 4
 - **Styling**: Vanilla CSS with CSS Variables
 - **Icons**: Lucide React
-- **Fonts**: Google Fonts (Inter)
+- **Fonts**: Google Fonts (Fraunces, Inter, JetBrains Mono)
 
 ## 📸 Screenshots
 

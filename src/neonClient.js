@@ -1,4 +1,5 @@
 import { neon } from '@neondatabase/serverless';
+import { isWriteBlocked } from './dataMode.js';
 
 export const NEON_DATABASE_URL =
     (typeof import.meta !== 'undefined' && import.meta.env?.VITE_DATABASE_URL) ||
@@ -12,6 +13,35 @@ export const neonSql = NEON_DATABASE_URL
       };
 
 const VALID_IDENT = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+
+// The Neon driver returns DATE/TIMESTAMP columns as JS Date objects. The UI expects
+// strings (and React cannot render a Date), so convert them once here:
+// plain dates -> 'YYYY-MM-DD', timestamps -> ISO 8601.
+function normalizeValue(v) {
+    if (!(v instanceof Date)) return v;
+    if (Number.isNaN(v.getTime())) return null;
+    // DATE columns arrive as UTC midnight — check in UTC so the user's timezone can't shift the day
+    const isMidnight = v.getUTCHours() === 0 && v.getUTCMinutes() === 0 && v.getUTCSeconds() === 0 && v.getUTCMilliseconds() === 0;
+    if (isMidnight) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${v.getUTCFullYear()}-${pad(v.getUTCMonth() + 1)}-${pad(v.getUTCDate())}`;
+    }
+    return v.toISOString();
+}
+
+function normalizeRow(row) {
+    if (!row || typeof row !== 'object') return row;
+    const out = {};
+    for (const [k, v] of Object.entries(row)) out[k] = normalizeValue(v);
+    return out;
+}
+
+// Tables whose text primary key has no database default: generate one for new rows.
+// (Existing rows keep their id — upserts never overwrite the primary key.)
+const ID_GENERATORS = {
+    fee_records: (row) =>
+        `feerec-${row.student_id}-${String(row.month || 'month').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+};
 
 function quoteIdent(name) {
     if (!VALID_IDENT.test(name)) {
@@ -214,7 +244,12 @@ class NeonQueryBuilder {
         try {
             if (this.action === 'select') {
                 const params = [];
-                let sql = `SELECT * FROM ${tableIdent}`;
+                // Honour an explicit column list (e.g. select('id, name')) to keep responses small
+                const requested = String(this.columns || '*').split(',').map((c) => c.trim()).filter(Boolean);
+                const projection = requested.length > 0 && !requested.includes('*') && requested.every((c) => VALID_IDENT.test(c))
+                    ? requested.map(quoteIdent).join(', ')
+                    : '*';
+                let sql = `SELECT ${projection} FROM ${tableIdent}`;
                 sql += this._buildWhere(params);
                 if (this.orderBy && VALID_IDENT.test(this.orderBy.col)) {
                     sql += ` ORDER BY ${quoteIdent(this.orderBy.col)} ${this.orderBy.ascending ? 'ASC' : 'DESC'}`;
@@ -225,20 +260,34 @@ class NeonQueryBuilder {
                 if (this.offsetCount !== null && this.offsetCount !== undefined) {
                     sql += ` OFFSET ${Number(this.offsetCount)}`;
                 }
-                const rows = await neonSql.query(sql, params);
+                const rows = (await neonSql.query(sql, params)).map(normalizeRow);
                 if (this.isSingle) {
                     return { data: rows[0] || null, error: null };
                 }
                 return { data: rows, error: null };
             }
 
+            // Demo mode: never write demo data into the real database
+            if (this.action !== 'select' && isWriteBlocked()) {
+                const echo = this.action === 'delete' ? [] : (Array.isArray(this.payload) ? this.payload : [this.payload || {}]);
+                return { data: this.isSingle ? echo[0] || null : echo, error: null };
+            }
+
             if (this.action === 'insert' || this.action === 'upsert') {
-                const rows = this.payload || [];
+                const makeId = ID_GENERATORS[this.table];
+                const rows = (this.payload || []).map((row) =>
+                    makeId && (row.id === undefined || row.id === null || row.id === '') ? { id: makeId(row), ...row } : row
+                );
                 if (rows.length === 0) return { data: [], error: null };
 
                 const allCols = Object.keys(rows[0]).filter((c) => VALID_IDENT.test(c));
                 const colList = allCols.map(quoteIdent).join(', ');
-                const pk = this.upsertOpts?.onConflict || TABLE_PRIMARY_KEYS[this.table] || 'id';
+                // Conflict target may be one column ('id') or several ('student_id, month')
+                const conflictCols = String(this.upsertOpts?.onConflict || TABLE_PRIMARY_KEYS[this.table] || 'id')
+                    .split(',')
+                    .map((c) => c.trim())
+                    .filter(Boolean);
+                const conflictValid = conflictCols.length > 0 && conflictCols.every((c) => VALID_IDENT.test(c));
 
                 // Execute in batches of 50 rows for fast serverless HTTP roundtrips
                 const batchSize = 50;
@@ -256,20 +305,23 @@ class NeonQueryBuilder {
                     });
 
                     let sql = `INSERT INTO ${tableIdent} (${colList}) VALUES ${valueGroups.join(', ')}`;
-                    if (this.action === 'upsert' && pk && VALID_IDENT.test(pk)) {
-                        const updateCols = allCols.filter((c) => c !== pk);
+                    if (this.action === 'upsert' && conflictValid) {
+                        const target = conflictCols.map(quoteIdent).join(', ');
+                        // Never rewrite the primary key of an existing row (other tables reference it)
+                        const pkCol = TABLE_PRIMARY_KEYS[this.table] || 'id';
+                        const updateCols = allCols.filter((c) => !conflictCols.includes(c) && c !== pkCol);
                         if (updateCols.length > 0) {
                             const updateSet = updateCols
                                 .map((c) => `${quoteIdent(c)} = EXCLUDED.${quoteIdent(c)}`)
                                 .join(', ');
-                            sql += ` ON CONFLICT (${quoteIdent(pk)}) DO UPDATE SET ${updateSet}`;
+                            sql += ` ON CONFLICT (${target}) DO UPDATE SET ${updateSet}`;
                         } else {
-                            sql += ` ON CONFLICT (${quoteIdent(pk)}) DO NOTHING`;
+                            sql += ` ON CONFLICT (${target}) DO NOTHING`;
                         }
                     }
                     sql += ' RETURNING *';
                     const res = await neonSql.query(sql, params);
-                    inserted.push(...res);
+                    inserted.push(...res.map(normalizeRow));
                 }
 
                 return { data: this.isSingle ? inserted[0] || null : inserted, error: null };
@@ -289,7 +341,8 @@ class NeonQueryBuilder {
                 sql += this._buildWhere(params);
                 sql += ' RETURNING *';
                 const res = await neonSql.query(sql, params);
-                return { data: this.isSingle ? res[0] || null : res, error: null };
+                const updated = res.map(normalizeRow);
+                return { data: this.isSingle ? updated[0] || null : updated, error: null };
             }
 
             if (this.action === 'delete') {

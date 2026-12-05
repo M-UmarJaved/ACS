@@ -5,10 +5,10 @@ import { SECTION_PRESETS, getPreset, getBaseClass, cleanDuplicateClasses, filter
 // ── Toggle switch ─────────────────────────────────────────────────────────────
 const Toggle = ({ on, onToggle }) => (
     <div onClick={onToggle} style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", cursor: "pointer", userSelect: "none" }}>
-        <div style={{ position: "relative", width: "40px", height: "20px", borderRadius: "999px", transition: "background 0.2s", background: on ? "#2563eb" : "#cbd5e1" }}>
+        <div style={{ position: "relative", width: "40px", height: "20px", borderRadius: "999px", transition: "background 0.2s", background: on ? "#6E9580" : "#E7E3DA" }}>
             <div style={{ position: "absolute", top: "2px", left: on ? "20px" : "2px", width: "16px", height: "16px", borderRadius: "50%", background: "white", boxShadow: "0 1px 3px rgba(0,0,0,0.25)", transition: "left 0.2s" }} />
         </div>
-        <span style={{ fontSize: "0.72rem", fontWeight: 700, color: on ? "#1d4ed8" : "#94a3b8" }}>{on ? "ON" : "OFF"}</span>
+        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: on ? "#6E9580" : "#A8A196" }}>{on ? "ON" : "OFF"}</span>
     </div>
 );
 
@@ -33,7 +33,7 @@ const AcademicSettingsTab = ({
     const displaySection =
         allSections.find(s => s.id === activeSectionId) || allSections[0] || null;
 
-    const sectionColors = ["#2563eb","#059669","#7c3aed","#dc2626","#d97706","#0891b2","#0d9488"];
+    const sectionColors = ["#6E9580","#2F6E4E","#997399","#B4463C","#8C6A3D","#3B5E79","#314D63"];
     const getColor = (idx) => sectionColors[idx % sectionColors.length];
 
     const ibtn = (color) => ({
@@ -250,7 +250,7 @@ const AcademicSettingsTab = ({
             : preset.subjectGroups;
 
         return (
-            <div key={cls} style={{ background: "white", border: "1.5px solid #e2e8f0", borderTop: `4px solid ${accentColor}`, borderRadius: "12px", padding: "1.1rem", flex: "1 1 240px", minWidth: "240px", maxWidth: "340px", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+            <div key={cls} style={{ background: "white", border: "1.5px solid #F3F1EC", borderTop: `4px solid ${accentColor}`, borderRadius: "12px", padding: "1.1rem", flex: "1 1 240px", minWidth: "240px", maxWidth: "340px", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
 
                 {/* Class name row */}
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.5rem" }}>
@@ -260,27 +260,27 @@ const AcademicSettingsTab = ({
                                 onChange={e => setRenamingClass(p => ({ ...p, value: e.target.value }))}
                                 onKeyDown={e => { if (e.key === "Enter") handleRenameClass(); if (e.key === "Escape") setRenamingClass(null); }}
                                 className="form-input" style={{ flex: 1, fontSize: "0.85rem", padding: "0.25rem 0.45rem", fontWeight: 700 }} />
-                            <button onClick={handleRenameClass} style={ibtn("#059669")}><Check size={14} /></button>
-                            <button onClick={() => setRenamingClass(null)} style={ibtn("#ef4444")}><X size={14} /></button>
+                            <button onClick={handleRenameClass} style={ibtn("#2F6E4E")}><Check size={14} /></button>
+                            <button onClick={() => setRenamingClass(null)} style={ibtn("#C96C5F")}><X size={14} /></button>
                         </div>
                     ) : (
                         <>
                             <div>
-                                <div style={{ fontWeight: 900, fontSize: "1.15rem", color: "#0f172a" }}>{cls}</div>
-                                <div style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 600 }}>{activeCount} active student{activeCount !== 1 ? 's' : ''}</div>
+                                <div style={{ fontWeight: 900, fontSize: "1.15rem", color: "#1E1C19" }}>{cls}</div>
+                                <div style={{ fontSize: "0.75rem", color: "#7A746A", fontWeight: 600 }}>{activeCount} active student{activeCount !== 1 ? 's' : ''}</div>
                             </div>
                             <div style={{ display: "flex", gap: "0.15rem" }}>
-                                <button onClick={() => setRenamingClass({ sectionId, oldName: cls, value: cls })} style={ibtn("#2563eb")} title="Rename"><Edit3 size={13} /></button>
-                                <button onClick={() => handleRemoveClass(sectionId, cls)} style={ibtn("#ef4444")} title="Remove"><Trash2 size={13} /></button>
+                                <button onClick={() => setRenamingClass({ sectionId, oldName: cls, value: cls })} style={ibtn("#6E9580")} title="Rename"><Edit3 size={13} /></button>
+                                <button onClick={() => handleRemoveClass(sectionId, cls)} style={ibtn("#C96C5F")} title="Remove"><Trash2 size={13} /></button>
                             </div>
                         </>
                     )}
                 </div>
 
                 {/* Groups toggle (e.g. Quaid / Iqbal) */}
-                <div style={{ borderTop: "1px solid #f1f5f9", paddingTop: "0.6rem", marginTop: "0.4rem" }}>
+                <div style={{ borderTop: "1px solid #FAF9F6", paddingTop: "0.6rem", marginTop: "0.4rem" }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: groupsOn ? "0.45rem" : 0 }}>
-                        <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "#475569" }}>Custom Groups (Quaid / Iqbal)</span>
+                        <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "#5C574F" }}>Custom Groups (Quaid / Iqbal)</span>
                         <Toggle on={groupsOn} onToggle={() => handleToggleGroups(cls)} />
                     </div>
                     {groupsOn && (
@@ -288,9 +288,9 @@ const AcademicSettingsTab = ({
                             {groups.length > 0 && (
                                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginBottom: "0.4rem" }}>
                                     {groups.map(g => (
-                                        <span key={g} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", background: "#eff6ff", border: "1.5px solid #bfdbfe", color: "#1d4ed8", borderRadius: "6px", padding: "0.2rem 0.45rem", fontSize: "0.75rem", fontWeight: 800 }}>
-                                            🏆 {g}
-                                            <button onClick={() => handleRemoveGroup(cls, g)} style={{ border: "none", background: "transparent", color: "#ef4444", cursor: "pointer", padding: 0, display: "flex" }}><X size={10} /></button>
+                                        <span key={g} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", background: "#FAF9F6", border: "1.5px solid #E1EAE4", color: "#6E9580", borderRadius: "6px", padding: "0.2rem 0.45rem", fontSize: "0.75rem", fontWeight: 800 }}>
+                                            {g}
+                                            <button onClick={() => handleRemoveGroup(cls, g)} style={{ border: "none", background: "transparent", color: "#C96C5F", cursor: "pointer", padding: 0, display: "flex" }}><X size={10} /></button>
                                         </span>
                                     ))}
                                 </div>
@@ -314,8 +314,8 @@ const AcademicSettingsTab = ({
 
                 {/* Subject groups (Tracks like Biology, Computer, Pre-Medical, ICS, FA) */}
                 {preset.subjectGroups.length > 0 && (
-                    <div style={{ borderTop: "1px solid #f1f5f9", paddingTop: "0.6rem", marginTop: "0.6rem" }}>
-                        <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#475569", marginBottom: "0.45rem" }}>
+                    <div style={{ borderTop: "1px solid #FAF9F6", paddingTop: "0.6rem", marginTop: "0.6rem" }}>
+                        <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#5C574F", marginBottom: "0.45rem" }}>
                             Subject Groups (Tracks)
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
@@ -331,12 +331,12 @@ const AcademicSettingsTab = ({
                                 const trackCount = filterStudentsByHierarchy(students, { baseClass: cls, track, status: 'active' }).length;
 
                                 return (
-                                    <div key={track} style={{ background: isEnabled ? `${accentColor}08` : "#f8fafc", border: `1.5px solid ${isEnabled ? accentColor : "#e2e8f0"}`, borderRadius: "8px", padding: "0.35rem 0.55rem", transition: "all 0.2s" }}>
-                                        <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", cursor: "pointer", fontSize: "0.82rem", fontWeight: 800, color: isEnabled ? accentColor : "#64748b" }}>
+                                    <div key={track} style={{ background: isEnabled ? `${accentColor}08` : "#FAF9F6", border: `1.5px solid ${isEnabled ? accentColor : "#F3F1EC"}`, borderRadius: "8px", padding: "0.35rem 0.55rem", transition: "all 0.2s" }}>
+                                        <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", cursor: "pointer", fontSize: "0.82rem", fontWeight: 800, color: isEnabled ? accentColor : "#7A746A" }}>
                                             <input type="checkbox" checked={isEnabled} onChange={() => handleToggleSubjectGroup(cls, track)} style={{ accentColor, width: "15px", height: "15px" }} />
                                             <span>{track}</span>
                                             {isEnabled && trackCount > 0 && (
-                                                <span style={{ marginLeft: "auto", fontSize: "0.65rem", padding: "0.08rem 0.35rem", borderRadius: "999px", background: accentColor, color: "white", fontWeight: 900 }}>{trackCount}</span>
+                                                <span style={{ marginLeft: "auto", fontSize: "0.75rem", padding: "0.08rem 0.35rem", borderRadius: "999px", background: accentColor, color: "white", fontWeight: 900 }}>{trackCount}</span>
                                             )}
                                         </label>
 
@@ -346,8 +346,8 @@ const AcademicSettingsTab = ({
                                                 {subTracks.map(sub => {
                                                     const subOn = enabledSubs.includes(sub);
                                                     return (
-                                                        <label key={sub} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", cursor: "pointer", fontSize: "0.72rem", fontWeight: 800, padding: "0.2rem 0.45rem", borderRadius: "6px", border: `1px solid ${subOn ? "#7c3aed" : "#cbd5e1"}`, background: subOn ? "#f5f3ff" : "white", color: subOn ? "#7c3aed" : "#64748b" }}>
-                                                            <input type="checkbox" checked={subOn} onChange={() => handleToggleSubTrack(subKey, sub)} style={{ accentColor: "#7c3aed" }} />
+                                                        <label key={sub} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", cursor: "pointer", fontSize: "0.75rem", fontWeight: 800, padding: "0.2rem 0.45rem", borderRadius: "6px", border: `1px solid ${subOn ? "#997399" : "#E7E3DA"}`, background: subOn ? "#FAF9F6" : "white", color: subOn ? "#997399" : "#7A746A" }}>
+                                                            <input type="checkbox" checked={subOn} onChange={() => handleToggleSubTrack(subKey, sub)} style={{ accentColor: "#997399" }} />
                                                             {sub}
                                                         </label>
                                                     );
@@ -369,9 +369,9 @@ const AcademicSettingsTab = ({
         <div className="animate-fade-in" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
 
             {/* Page header */}
-            <div className="card" style={{ padding: "1.2rem 1.5rem", background: "linear-gradient(135deg, #1e3a8a, #2563eb)", color: "white", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+            <div className="card" style={{ padding: "1.2rem 1.5rem", background: "linear-gradient(135deg, #4A7561, #6E9580)", color: "white", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
                 <div>
-                    <h2 style={{ fontSize: "1.35rem", fontWeight: 900, margin: 0 }}>⚙️ Class & Subject Settings</h2>
+                    <h2 style={{ fontSize: "1.35rem", fontWeight: 900, margin: 0 }}>Class & Subject Settings</h2>
                     <p style={{ fontSize: "0.82rem", margin: "0.2rem 0 0", opacity: 0.9 }}>
                         Structured hierarchy: Section ➔ Base Class (9th, 10th, 1st Year) ➔ Subject Tracks (Bio, Comp, ICS, FA) ➔ Sub-parts.
                     </p>
@@ -389,7 +389,7 @@ const AcademicSettingsTab = ({
             {/* Sections bar */}
             <div className="card" style={{ padding: "0.9rem 1.1rem" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                    <span style={{ fontWeight: 800, fontSize: "0.82rem", color: "#475569", marginRight: "0.2rem" }}>Sections:</span>
+                    <span style={{ fontWeight: 800, fontSize: "0.82rem", color: "#5C574F", marginRight: "0.2rem" }}>Sections:</span>
 
                     {allSections.map((sec, idx) => {
                         const isActive = displaySection?.id === sec.id;
@@ -404,14 +404,14 @@ const AcademicSettingsTab = ({
                                             onKeyDown={e => { if (e.key === "Enter") handleRenameSection(sec); if (e.key === "Escape") setRenamingSection(null); }}
                                             className="form-input"
                                             style={{ fontSize: "0.8rem", padding: "0.22rem 0.45rem", width: "120px" }} />
-                                        <button onClick={() => handleRenameSection(sec)} style={ibtn("#059669")}><Check size={12} /></button>
-                                        <button onClick={() => setRenamingSection(null)} style={ibtn("#ef4444")}><X size={12} /></button>
+                                        <button onClick={() => handleRenameSection(sec)} style={ibtn("#2F6E4E")}><Check size={12} /></button>
+                                        <button onClick={() => setRenamingSection(null)} style={ibtn("#C96C5F")}><X size={12} /></button>
                                     </div>
                                 ) : (
-                                    <div style={{ display: "flex", alignItems: "center", border: `1.5px solid ${isActive ? color : "#e2e8f0"}`, borderRadius: "8px", overflow: "hidden" }}>
-                                        <button onClick={() => setActiveSectionId(sec.id)} style={{ padding: "0.3rem 0.75rem", border: "none", cursor: "pointer", background: isActive ? color : "white", color: isActive ? "white" : "#475569", fontWeight: 700, fontSize: "0.8rem" }}>{sec.name}</button>
-                                        <button onClick={() => setRenamingSection({ id: sec.id, value: sec.name })} style={{ padding: "0.3rem 0.28rem", border: "none", borderLeft: `1px solid ${isActive ? "rgba(255,255,255,0.25)" : "#e2e8f0"}`, cursor: "pointer", background: isActive ? `${color}cc` : "white", color: isActive ? "rgba(255,255,255,0.85)" : "#64748b", display: "flex", alignItems: "center" }} title="Rename"><Edit3 size={10} /></button>
-                                        <button onClick={() => handleDeleteSection(sec)} style={{ padding: "0.3rem 0.28rem", border: "none", borderLeft: `1px solid ${isActive ? "rgba(255,255,255,0.25)" : "#fecaca"}`, cursor: "pointer", background: isActive ? `${color}cc` : "#fef2f2", color: isActive ? "rgba(255,255,255,0.85)" : "#ef4444", display: "flex", alignItems: "center" }} title="Remove"><X size={10} /></button>
+                                    <div style={{ display: "flex", alignItems: "center", border: `1.5px solid ${isActive ? color : "#F3F1EC"}`, borderRadius: "8px", overflow: "hidden" }}>
+                                        <button onClick={() => setActiveSectionId(sec.id)} style={{ padding: "0.3rem 0.75rem", border: "none", cursor: "pointer", background: isActive ? color : "white", color: isActive ? "white" : "#5C574F", fontWeight: 700, fontSize: "0.8rem" }}>{sec.name}</button>
+                                        <button onClick={() => setRenamingSection({ id: sec.id, value: sec.name })} style={{ padding: "0.3rem 0.28rem", border: "none", borderLeft: `1px solid ${isActive ? "rgba(255,255,255,0.25)" : "#F3F1EC"}`, cursor: "pointer", background: isActive ? `${color}cc` : "white", color: isActive ? "rgba(255,255,255,0.85)" : "#7A746A", display: "flex", alignItems: "center" }} title="Rename"><Edit3 size={10} /></button>
+                                        <button onClick={() => handleDeleteSection(sec)} style={{ padding: "0.3rem 0.28rem", border: "none", borderLeft: `1px solid ${isActive ? "rgba(255,255,255,0.25)" : "#F5DEDA"}`, cursor: "pointer", background: isActive ? `${color}cc` : "#FAF9F6", color: isActive ? "rgba(255,255,255,0.85)" : "#C96C5F", display: "flex", alignItems: "center" }} title="Remove"><X size={10} /></button>
                                     </div>
                                 )}
                             </div>
@@ -422,17 +422,17 @@ const AcademicSettingsTab = ({
                     {showAddSection ? (
                         <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", flexWrap: "wrap" }}>
                             {Object.keys(SECTION_PRESETS).map(p => (
-                                <button key={p} onClick={() => setAddSectionInput(p)} style={{ padding: "0.2rem 0.45rem", borderRadius: "5px", border: "1px solid #e2e8f0", fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", background: addSectionInput === p ? "#eff6ff" : "#f8fafc", color: addSectionInput === p ? "#2563eb" : "#64748b" }}>{p}</button>
+                                <button key={p} onClick={() => setAddSectionInput(p)} style={{ padding: "0.2rem 0.45rem", borderRadius: "5px", border: "1px solid #F3F1EC", fontSize: "0.75rem", fontWeight: 700, cursor: "pointer", background: addSectionInput === p ? "#FAF9F6" : "#FAF9F6", color: addSectionInput === p ? "#6E9580" : "#7A746A" }}>{p}</button>
                             ))}
                             <input autoFocus type="text" placeholder="Section name…" value={addSectionInput}
                                 onChange={e => setAddSectionInput(e.target.value)}
                                 onKeyDown={e => { if (e.key === "Enter") handleAddSection(); if (e.key === "Escape") setShowAddSection(false); }}
                                 className="form-input" style={{ fontSize: "0.8rem", padding: "0.25rem 0.5rem", width: "140px" }} />
-                            <button onClick={handleAddSection} style={{ background: "#2563eb", border: "none", borderRadius: "6px", padding: "0.28rem 0.55rem", cursor: "pointer", color: "white", display: "flex" }}><PlusCircle size={13} /></button>
-                            <button onClick={() => setShowAddSection(false)} style={ibtn("#64748b")}><X size={14} /></button>
+                            <button onClick={handleAddSection} style={{ background: "#6E9580", border: "none", borderRadius: "6px", padding: "0.28rem 0.55rem", cursor: "pointer", color: "white", display: "flex" }}><PlusCircle size={13} /></button>
+                            <button onClick={() => setShowAddSection(false)} style={ibtn("#7A746A")}><X size={14} /></button>
                         </div>
                     ) : (
-                        <button onClick={() => setShowAddSection(true)} style={{ padding: "0.3rem 0.7rem", fontSize: "0.78rem", color: "#2563eb", border: "1.5px dashed #bfdbfe", background: "#eff6ff", borderRadius: "8px", cursor: "pointer", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                        <button onClick={() => setShowAddSection(true)} style={{ padding: "0.3rem 0.7rem", fontSize: "0.78rem", color: "#6E9580", border: "1.5px dashed #E1EAE4", background: "#FAF9F6", borderRadius: "8px", cursor: "pointer", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
                             <PlusCircle size={13} /> Add Section
                         </button>
                     )}
@@ -441,7 +441,7 @@ const AcademicSettingsTab = ({
 
             {/* No sections yet */}
             {allSections.length === 0 && (
-                <div className="card" style={{ padding: "3rem", textAlign: "center", color: "#94a3b8" }}>
+                <div className="card" style={{ padding: "3rem", textAlign: "center", color: "#A8A196" }}>
                     No sections yet. Click <strong>Add Section</strong> above to get started.
                 </div>
             )}
@@ -457,21 +457,21 @@ const AcademicSettingsTab = ({
                 return (
                     <div className="card" style={{ padding: "1.25rem", borderTop: `4px solid ${color}` }}>
                         {/* Section header */}
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem", paddingBottom: "0.75rem", borderBottom: "1px solid #f1f5f9" }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem", paddingBottom: "0.75rem", borderBottom: "1px solid #FAF9F6" }}>
                             <div>
-                                <h3 style={{ fontWeight: 800, fontSize: "1.15rem", color: "#1e293b", margin: 0 }}>
-                                    <span style={{ color, marginRight: "0.4rem" }}>◼</span>{sec.name}
+                                <h3 style={{ fontWeight: 800, fontSize: "1.15rem", color: "#2E2B27", margin: 0 }}>
+                                    <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 2, background: color, marginRight: "0.5rem", verticalAlign: "middle" }} />{sec.name}
                                 </h3>
-                                <div style={{ fontSize: "0.75rem", color: "#64748b", marginTop: "0.1rem" }}>
+                                <div style={{ fontSize: "0.75rem", color: "#7A746A", marginTop: "0.1rem" }}>
                                     {sec.classes.length} class(es) &bull; {activeStuCount} active students
-                                    {preset.subjectGroups.length > 0 && <span style={{ color: "#7c3aed", marginLeft: "0.5rem" }}>• Subject groups available</span>}
+                                    {preset.subjectGroups.length > 0 && <span style={{ color: "#997399", marginLeft: "0.5rem" }}>• Subject groups available</span>}
                                 </div>
                             </div>
                         </div>
 
                         {/* Class cards */}
                         {sec.classes.length === 0 ? (
-                            <div style={{ padding: "1.5rem", textAlign: "center", color: "#94a3b8", background: "#f8fafc", borderRadius: "8px", border: "1px dashed #e2e8f0", marginBottom: "0.75rem" }}>
+                            <div style={{ padding: "1.5rem", textAlign: "center", color: "#A8A196", background: "#FAF9F6", borderRadius: "8px", border: "1px dashed #F3F1EC", marginBottom: "0.75rem" }}>
                                 No classes yet. Add one below.
                             </div>
                         ) : (
@@ -491,7 +491,7 @@ const AcademicSettingsTab = ({
                                 <button onClick={() => handleAddClass(sec.id)} className="btn btn-primary" style={{ padding: "0.4rem 0.9rem", fontSize: "0.82rem" }}>
                                     <PlusCircle size={13} /> Add
                                 </button>
-                                <button onClick={() => setShowAddClass(p => ({ ...p, [sec.id]: false }))} style={ibtn("#64748b")}><X size={15} /></button>
+                                <button onClick={() => setShowAddClass(p => ({ ...p, [sec.id]: false }))} style={ibtn("#7A746A")}><X size={15} /></button>
                             </div>
                         ) : (
                             <button onClick={() => setShowAddClass(p => ({ ...p, [sec.id]: true }))} style={{ padding: "0.38rem 0.85rem", fontSize: "0.8rem", color, border: `1.5px dashed ${color}55`, background: `${color}06`, borderRadius: "8px", cursor: "pointer", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>

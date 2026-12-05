@@ -778,6 +778,7 @@ export function buildEnterpriseDataWarehouse({
             date_key: ensureDateKey(mLabel),
             gross_fee_billed: grossBilled,
             scholarships_given: scholarships,
+            discount_scholarships: scholarships,
             net_fee_receivable: netReceivable,
             fee_revenue_collected: collected,
             uncollected_arrears: arrears,

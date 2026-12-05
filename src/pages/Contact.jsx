@@ -46,24 +46,24 @@ const Contact = () => {
     };
 
     return (
-        <div style={{ background: '#f8fafc', color: '#0f172a', minHeight: '75vh' }}>
+        <div style={{ background: '#FAF9F6', color: '#1E1C19', minHeight: '75vh' }}>
             {/* Header */}
             <section
                 style={{
-                    background: '#0f172a',
+                    background: 'radial-gradient(700px 300px at 90% 0%, rgba(194, 155, 92, 0.22), transparent 60%), linear-gradient(160deg, #183129, #0F201B)',
                     color: '#ffffff',
                     padding: '3.5rem 0 3rem',
-                    borderBottom: '1px solid #1e293b'
+                    borderBottom: '1px solid rgba(255,255,255,0.06)'
                 }}
             >
                 <div className="container">
-                    <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.4rem' }}>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#A8A196', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.4rem' }}>
                         Admissions &amp; Administration
                     </div>
-                    <h1 style={{ fontSize: 'clamp(1.85rem, 3.5vw, 2.5rem)', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>
+                    <h1 style={{ fontSize: 'clamp(1.85rem, 3.5vw, 2.5rem)', fontWeight: 700, color: '#FAF9F6', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>
                         Contact the Campus Office
                     </h1>
-                    <p style={{ fontSize: '0.98rem', color: '#94a3b8', maxWidth: '600px', lineHeight: 1.6, margin: 0 }}>
+                    <p style={{ fontSize: '0.98rem', color: '#A8A196', maxWidth: '600px', lineHeight: 1.6, margin: 0 }}>
                         Reach out for admission inquiries, fee structure details, or academic counseling at our Painsra campus.
                     </p>
                 </div>
@@ -75,29 +75,29 @@ const Contact = () => {
                     <div
                         style={{
                             display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
                             gap: '2rem',
                             alignItems: 'start'
                         }}
                     >
                         {/* Form */}
                         <div className="card" style={{ background: '#ffffff' }}>
-                            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.35rem', color: '#0f172a' }}>
+                            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.35rem', color: '#1E1C19' }}>
                                 Submit an Admission or General Inquiry
                             </h2>
-                            <p style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '1.5rem' }}>
+                            <p style={{ fontSize: '0.85rem', color: '#7A746A', marginBottom: '1.5rem' }}>
                                 Complete the form below to connect directly with the Admissions Desk.
                             </p>
 
                             {submitted ? (
                                 <div
                                     style={{
-                                        background: '#f0fdf4',
-                                        border: '1px solid #bbf7d0',
+                                        background: '#EFF6F1',
+                                        border: '1px solid #D9EBDF',
                                         borderRadius: '8px',
                                         padding: '2rem',
                                         textAlign: 'center',
-                                        color: '#065f46'
+                                        color: '#204834'
                                     }}
                                 >
                                     <CheckCircle2 size={28} style={{ margin: '0 auto 0.75rem' }} />
@@ -124,7 +124,7 @@ const Contact = () => {
                                         />
                                     </div>
 
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem', marginBottom: '1rem' }}>
+                                    <div className="resp-grid-2" style={{ gap: '0.85rem', marginBottom: '1rem' }}>
                                         <div>
                                             <label className="form-label" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Phone Number *</label>
                                             <input
@@ -217,22 +217,22 @@ const Contact = () => {
                                             width: '38px',
                                             height: '38px',
                                             borderRadius: '8px',
-                                            background: '#f8fafc',
-                                            border: '1px solid #e2e8f0',
+                                            background: '#FAF9F6',
+                                            border: '1px solid #F3F1EC',
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',
-                                            color: '#0f172a',
+                                            color: '#1E1C19',
                                             flexShrink: 0
                                         }}
                                     >
                                         <item.icon size={18} />
                                     </div>
                                     <div>
-                                        <h3 style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.2rem' }}>
+                                        <h3 style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1E1C19', marginBottom: '0.2rem' }}>
                                             {item.title}
                                         </h3>
-                                        <p style={{ fontSize: '0.88rem', color: '#475569', margin: 0, lineHeight: 1.5 }}>
+                                        <p style={{ fontSize: '0.88rem', color: '#5C574F', margin: 0, lineHeight: 1.5 }}>
                                             {item.value}
                                         </p>
                                     </div>

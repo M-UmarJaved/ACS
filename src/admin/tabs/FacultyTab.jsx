@@ -21,10 +21,10 @@ const FacultyTab = ({
                 </h3>
                 <div className="grid grid-cols-2" style={{ gap: '2rem' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                        <div style={{ width: '150px', height: '150px', borderRadius: '12px', overflow: 'hidden', background: '#f1f5f9', border: '2px dashed #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <div style={{ width: '150px', height: '150px', borderRadius: '12px', overflow: 'hidden', background: '#FAF9F6', border: '2px dashed #E7E3DA', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             {tempFacultyMember?.image
                                 ? <img src={tempFacultyMember.image} alt="Faculty" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                : <Camera size={40} color="#94a3b8" />}
+                                : <Camera size={40} color="#A8A196" />}
                         </div>
                         <button onClick={() => facultyFileRef.current.click()} className="btn btn-sm" style={{ background: 'var(--color-primary)', color: 'white' }}>Upload Photo</button>
                     </div>
@@ -61,7 +61,7 @@ const FacultyTab = ({
                         </div>
                         <div className="flex justify-end gap-2" style={{ marginTop: '0.5rem' }}>
                             <button onClick={saveFaculty} className="btn btn-success"><Save size={18} /> Save Member</button>
-                            <button onClick={() => { setEditingFacultyId(null); setTempFacultyMember(null); }} className="btn" style={{ background: '#f1f5f9', color: '#64748b' }}>Cancel</button>
+                            <button onClick={() => { setEditingFacultyId(null); setTempFacultyMember(null); }} className="btn" style={{ background: '#FAF9F6', color: '#7A746A' }}>Cancel</button>
                         </div>
                     </div>
                 </div>
@@ -77,11 +77,11 @@ const FacultyTab = ({
                     <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>{member.name}</div>
                         <div style={{ color: 'var(--color-primary)', fontWeight: 600, fontSize: '0.9rem' }}>{member.role}</div>
-                        <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{member.department}</div>
+                        <div style={{ fontSize: '0.8rem', color: '#7A746A' }}>{member.department}</div>
                     </div>
                     <div className="flex gap-2">
-                        <button onClick={() => { setEditingFacultyId(member.id); setTempFacultyMember(member); }} className="btn btn-sm btn-icon" style={{ background: '#eff6ff', color: '#2563eb' }}><Edit3 size={16} /></button>
-                        <button onClick={() => deleteFaculty(member.id)} className="btn btn-sm btn-icon" style={{ background: '#fef2f2', color: '#dc2626' }}><Trash2 size={16} /></button>
+                        <button onClick={() => { setEditingFacultyId(member.id); setTempFacultyMember(member); }} className="btn btn-sm btn-icon" style={{ background: '#FAF9F6', color: '#6E9580' }}><Edit3 size={16} /></button>
+                        <button onClick={() => deleteFaculty(member.id)} className="btn btn-sm btn-icon" style={{ background: '#FAF9F6', color: '#B4463C' }}><Trash2 size={16} /></button>
                     </div>
                 </div>
             ))}

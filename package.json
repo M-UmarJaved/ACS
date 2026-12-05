@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "backup": "node src/scripts/backup_database.js",
+    "migrate": "node src/scripts/migrate_and_seed_neon.mjs",
     "git:push": "powershell -ExecutionPolicy Bypass -File ./push_to_github.ps1"
   },
   "dependencies": {

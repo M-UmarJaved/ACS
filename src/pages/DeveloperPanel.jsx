@@ -58,18 +58,18 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
         width: '100%',
         padding: '0.7rem 1rem',
         borderRadius: '10px',
-        border: '2px solid #e2e8f0',
+        border: '2px solid #F3F1EC',
         fontSize: '0.95rem',
         outline: 'none',
         transition: 'border-color 0.2s ease',
-        background: '#f8fafc'
+        background: '#FAF9F6'
     };
 
     const labelStyle = {
         display: 'block',
         fontWeight: 600,
         fontSize: '0.85rem',
-        color: '#475569',
+        color: '#5C574F',
         marginBottom: '0.4rem'
     };
 
@@ -89,10 +89,10 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
         : 0;
 
     return (
-        <div style={{ background: '#f8fafc', minHeight: 'calc(100vh - 80px)' }}>
+        <div style={{ background: '#FAF9F6', minHeight: 'calc(100vh - 80px)' }}>
             {/* Header */}
             <section style={{
-                background: 'linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #1e40af 100%)',
+                background: 'linear-gradient(135deg, #1E1C19 0%, #2F5C4A 50%, #4A7561 100%)',
                 color: 'white',
                 padding: '3rem 0 2.5rem',
                 position: 'relative',
@@ -152,10 +152,10 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
             {saveMessage && (
                 <div style={{
                     position: 'fixed', bottom: '2rem', right: '2rem',
-                    background: '#10b981', color: 'white',
+                    background: '#3A845E', color: 'white',
                     padding: '0.8rem 1.5rem', borderRadius: '12px',
                     fontWeight: 600, fontSize: '0.9rem',
-                    boxShadow: '0 8px 24px rgba(16,185,129,0.3)',
+                    boxShadow: '0 8px 24px rgba(58, 132, 94,0.3)',
                     zIndex: 999, display: 'flex', alignItems: 'center', gap: '0.5rem',
                     animation: 'fadeIn 0.3s ease'
                 }}>
@@ -177,7 +177,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                 fontSize: '0.8rem',
                                 fontWeight: 700,
                                 marginBottom: '0.75rem',
-                                color: '#94a3b8',
+                                color: '#A8A196',
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.05em'
                             }}>
@@ -202,8 +202,8 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                             textAlign: 'left',
                                             fontWeight: activeSection === section.id ? 700 : 500,
                                             fontSize: '0.9rem',
-                                            color: activeSection === section.id ? '#2563eb' : '#64748b',
-                                            background: activeSection === section.id ? '#eff6ff' : 'transparent',
+                                            color: activeSection === section.id ? '#6E9580' : '#7A746A',
+                                            background: activeSection === section.id ? '#FAF9F6' : 'transparent',
                                             borderRadius: '10px',
                                             border: 'none',
                                             cursor: 'pointer',
@@ -223,8 +223,8 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                             {/* ════════ DASHBOARD ════════ */}
                             {activeSection === 'dashboard' && (
                                 <div className="animate-fade-in">
-                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.25rem', color: '#1e293b' }}>
-                                        📊 Overview
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.25rem', color: '#2E2B27' }}>
+                                        Overview
                                     </h2>
 
                                     {/* Stat cards */}
@@ -235,12 +235,12 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                         marginBottom: '2rem'
                                     }}>
                                         {[
-                                            { label: 'Total Students', value: totalStudents, color: '#2563eb', bg: 'linear-gradient(135deg,#2563eb,#3b82f6)', icon: GraduationCap },
-                                            { label: 'Faculty Members', value: faculty.length, color: '#7c3aed', bg: 'linear-gradient(135deg,#7c3aed,#8b5cf6)', icon: Users },
-                                            { label: 'Avg Attendance', value: `${avgAttendance}%`, color: '#059669', bg: 'linear-gradient(135deg,#059669,#10b981)', icon: CheckCircle },
-                                            { label: 'Avg Grade', value: `${avgGrade}%`, color: '#d97706', bg: 'linear-gradient(135deg,#d97706,#f59e0b)', icon: BarChart3 },
-                                            { label: 'Fees Paid', value: paidFees, color: '#10b981', bg: 'linear-gradient(135deg,#10b981,#34d399)', icon: DollarSign },
-                                            { label: 'Fees Unpaid', value: unpaidFees, color: '#ef4444', bg: 'linear-gradient(135deg,#ef4444,#f87171)', icon: XCircle }
+                                            { label: 'Total Students', value: totalStudents, color: '#6E9580', bg: 'linear-gradient(135deg,#6E9580,#9DB8A8)', icon: GraduationCap },
+                                            { label: 'Faculty Members', value: faculty.length, color: '#997399', bg: 'linear-gradient(135deg,#997399,#B898B8)', icon: Users },
+                                            { label: 'Avg Attendance', value: `${avgAttendance}%`, color: '#2F6E4E', bg: 'linear-gradient(135deg,#2F6E4E,#3A845E)', icon: CheckCircle },
+                                            { label: 'Avg Grade', value: `${avgGrade}%`, color: '#8C6A3D', bg: 'linear-gradient(135deg,#8C6A3D,#A9844F)', icon: BarChart3 },
+                                            { label: 'Fees Paid', value: paidFees, color: '#3A845E', bg: 'linear-gradient(135deg,#3A845E,#57A077)', icon: DollarSign },
+                                            { label: 'Fees Unpaid', value: unpaidFees, color: '#C96C5F', bg: 'linear-gradient(135deg,#C96C5F,#DC958A)', icon: XCircle }
                                         ].map((stat, idx) => (
                                             <div key={idx} style={{
                                                 ...cardStyle, background: stat.bg,
@@ -260,11 +260,11 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                     {/* Students list */}
                                     <div style={cardStyle}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-                                            <h3 style={{ fontWeight: 700, color: '#1e293b', margin: 0 }}>👥 Registered Students</h3>
+                                            <h3 style={{ fontWeight: 700, color: '#2E2B27', margin: 0 }}>Registered Students</h3>
                                             <div style={{ position: 'relative', minWidth: '260px' }}>
                                                 <Search size={18} style={{
                                                     position: 'absolute', left: '14px', top: '50%',
-                                                    transform: 'translateY(-50%)', color: '#94a3b8',
+                                                    transform: 'translateY(-50%)', color: '#A8A196',
                                                     pointerEvents: 'none'
                                                 }} />
                                                 <input
@@ -276,26 +276,26 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                         width: '100%',
                                                         padding: '0.65rem 1rem 0.65rem 2.6rem',
                                                         borderRadius: '10px',
-                                                        border: '2px solid #e2e8f0',
+                                                        border: '2px solid #F3F1EC',
                                                         fontSize: '0.9rem',
                                                         outline: 'none',
-                                                        background: '#f8fafc',
+                                                        background: '#FAF9F6',
                                                         transition: 'border-color 0.2s, box-shadow 0.2s'
                                                     }}
-                                                    onFocus={(e) => { e.target.style.borderColor = '#2563eb'; e.target.style.boxShadow = '0 0 0 3px rgba(37,99,235,0.1)'; e.target.style.background = 'white'; }}
-                                                    onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }}
+                                                    onFocus={(e) => { e.target.style.borderColor = '#6E9580'; e.target.style.boxShadow = '0 0 0 3px rgba(110, 149, 128,0.1)'; e.target.style.background = 'white'; }}
+                                                    onBlur={(e) => { e.target.style.borderColor = '#F3F1EC'; e.target.style.boxShadow = 'none'; e.target.style.background = '#FAF9F6'; }}
                                                 />
                                             </div>
                                         </div>
                                         <div style={{ overflowX: 'auto' }}>
                                             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                                                 <thead>
-                                                    <tr style={{ background: '#f8fafc' }}>
+                                                    <tr style={{ background: '#FAF9F6' }}>
                                                         {['Name', 'ID', 'Grade', 'Avg %', 'Attendance', 'Fee Status'].map(h => (
                                                             <th key={h} style={{
                                                                 padding: '0.8rem 1rem', textAlign: 'left',
                                                                 fontWeight: 700, fontSize: '0.8rem',
-                                                                color: '#64748b', textTransform: 'uppercase',
+                                                                color: '#7A746A', textTransform: 'uppercase',
                                                                 letterSpacing: '0.04em'
                                                             }}>{h}</th>
                                                         ))}
@@ -309,20 +309,20 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                     }).map((s) => {
                                                         const sAvg = (s.results.reduce((sum, r) => sum + r.percentage, 0) / s.results.length).toFixed(1);
                                                         return (
-                                                            <tr key={s.id} style={{ borderTop: '1px solid #f1f5f9' }}>
-                                                                <td style={{ padding: '0.8rem 1rem', fontWeight: 600, color: '#1e293b' }}>{s.name}</td>
-                                                                <td style={{ padding: '0.8rem 1rem', color: '#64748b', fontSize: '0.9rem' }}>{s.id}</td>
-                                                                <td style={{ padding: '0.8rem 1rem', color: '#64748b' }}>{s.grade}</td>
+                                                            <tr key={s.id} style={{ borderTop: '1px solid #FAF9F6' }}>
+                                                                <td style={{ padding: '0.8rem 1rem', fontWeight: 600, color: '#2E2B27' }}>{s.name}</td>
+                                                                <td style={{ padding: '0.8rem 1rem', color: '#7A746A', fontSize: '0.9rem' }}>{s.id}</td>
+                                                                <td style={{ padding: '0.8rem 1rem', color: '#7A746A' }}>{s.grade}</td>
                                                                 <td style={{ padding: '0.8rem 1rem' }}>
                                                                     <span style={{
                                                                         fontWeight: 700,
-                                                                        color: sAvg >= 85 ? '#10b981' : sAvg >= 70 ? '#f59e0b' : '#ef4444'
+                                                                        color: sAvg >= 85 ? '#3A845E' : sAvg >= 70 ? '#A9844F' : '#C96C5F'
                                                                     }}>{sAvg}%</span>
                                                                 </td>
                                                                 <td style={{ padding: '0.8rem 1rem' }}>
                                                                     <span style={{
                                                                         fontWeight: 700,
-                                                                        color: s.attendance.percentage >= 95 ? '#10b981' : s.attendance.percentage >= 85 ? '#3b82f6' : '#ef4444'
+                                                                        color: s.attendance.percentage >= 95 ? '#3A845E' : s.attendance.percentage >= 85 ? '#9DB8A8' : '#C96C5F'
                                                                     }}>{s.attendance.percentage}%</span>
                                                                 </td>
                                                                 <td style={{ padding: '0.8rem 1rem' }}>
@@ -331,8 +331,8 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                                         padding: '0.25rem 0.75rem',
                                                                         borderRadius: '999px',
                                                                         fontSize: '0.8rem', fontWeight: 700,
-                                                                        background: s.feeStatus === 'paid' ? '#ecfdf5' : '#fef2f2',
-                                                                        color: s.feeStatus === 'paid' ? '#059669' : '#dc2626'
+                                                                        background: s.feeStatus === 'paid' ? '#EFF6F1' : '#FAF9F6',
+                                                                        color: s.feeStatus === 'paid' ? '#2F6E4E' : '#B4463C'
                                                                     }}>
                                                                         {s.feeStatus === 'paid' ? <CheckCircle size={13} /> : <XCircle size={13} />}
                                                                         {s.feeStatus === 'paid' ? 'Paid' : 'Unpaid'}
@@ -352,12 +352,12 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                             {activeSection === 'info' && (
                                 <div className="animate-fade-in">
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                                        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1e293b' }}>🏫 School Information</h2>
+                                        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#2E2B27' }}>School Information</h2>
                                         {!isEditing ? (
                                             <button onClick={() => setIsEditing(true)} style={{
                                                 display: 'flex', alignItems: 'center', gap: '0.4rem',
                                                 padding: '0.6rem 1.2rem', borderRadius: '10px',
-                                                background: '#2563eb', color: 'white',
+                                                background: '#6E9580', color: 'white',
                                                 fontWeight: 600, fontSize: '0.9rem',
                                                 border: 'none', cursor: 'pointer'
                                             }}>
@@ -386,7 +386,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                             }} style={{
                                                 display: 'flex', alignItems: 'center', gap: '0.4rem',
                                                 padding: '0.6rem 1.2rem', borderRadius: '10px',
-                                                background: '#10b981', color: 'white',
+                                                background: '#3A845E', color: 'white',
                                                 fontWeight: 600, fontSize: '0.9rem',
                                                 border: 'none', cursor: 'pointer'
                                             }}>
@@ -403,7 +403,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                     type="text"
                                                     value={schoolInfo.name}
                                                     onChange={(e) => setSchoolInfo({ ...schoolInfo, name: e.target.value })}
-                                                    style={{ ...inputStyle, background: isEditing ? 'white' : '#f8fafc', borderColor: isEditing ? '#3b82f6' : '#e2e8f0' }}
+                                                    style={{ ...inputStyle, background: isEditing ? 'white' : '#FAF9F6', borderColor: isEditing ? '#9DB8A8' : '#F3F1EC' }}
                                                     disabled={!isEditing}
                                                 />
                                             </div>
@@ -413,7 +413,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                     type="text"
                                                     value={schoolInfo.tagline}
                                                     onChange={(e) => setSchoolInfo({ ...schoolInfo, tagline: e.target.value })}
-                                                    style={{ ...inputStyle, background: isEditing ? 'white' : '#f8fafc', borderColor: isEditing ? '#3b82f6' : '#e2e8f0' }}
+                                                    style={{ ...inputStyle, background: isEditing ? 'white' : '#FAF9F6', borderColor: isEditing ? '#9DB8A8' : '#F3F1EC' }}
                                                     disabled={!isEditing}
                                                 />
                                             </div>
@@ -423,18 +423,18 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                     value={schoolInfo.description}
                                                     onChange={(e) => setSchoolInfo({ ...schoolInfo, description: e.target.value })}
                                                     rows={3}
-                                                    style={{ ...inputStyle, resize: 'vertical', background: isEditing ? 'white' : '#f8fafc', borderColor: isEditing ? '#3b82f6' : '#e2e8f0' }}
+                                                    style={{ ...inputStyle, resize: 'vertical', background: isEditing ? 'white' : '#FAF9F6', borderColor: isEditing ? '#9DB8A8' : '#F3F1EC' }}
                                                     disabled={!isEditing}
                                                 />
                                             </div>
-                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                                            <div className="resp-grid-2" style={{ gap: '1rem' }}>
                                                 <div>
                                                     <label style={labelStyle}>Phone</label>
                                                     <input
                                                         type="tel"
                                                         value={schoolInfo.phone}
                                                         onChange={(e) => setSchoolInfo({ ...schoolInfo, phone: e.target.value })}
-                                                        style={{ ...inputStyle, background: isEditing ? 'white' : '#f8fafc', borderColor: isEditing ? '#3b82f6' : '#e2e8f0' }}
+                                                        style={{ ...inputStyle, background: isEditing ? 'white' : '#FAF9F6', borderColor: isEditing ? '#9DB8A8' : '#F3F1EC' }}
                                                         disabled={!isEditing}
                                                     />
                                                 </div>
@@ -444,7 +444,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                         type="email"
                                                         value={schoolInfo.email}
                                                         onChange={(e) => setSchoolInfo({ ...schoolInfo, email: e.target.value })}
-                                                        style={{ ...inputStyle, background: isEditing ? 'white' : '#f8fafc', borderColor: isEditing ? '#3b82f6' : '#e2e8f0' }}
+                                                        style={{ ...inputStyle, background: isEditing ? 'white' : '#FAF9F6', borderColor: isEditing ? '#9DB8A8' : '#F3F1EC' }}
                                                         disabled={!isEditing}
                                                     />
                                                 </div>
@@ -455,7 +455,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                     type="text"
                                                     value={schoolInfo.address}
                                                     onChange={(e) => setSchoolInfo({ ...schoolInfo, address: e.target.value })}
-                                                    style={{ ...inputStyle, background: isEditing ? 'white' : '#f8fafc', borderColor: isEditing ? '#3b82f6' : '#e2e8f0' }}
+                                                    style={{ ...inputStyle, background: isEditing ? 'white' : '#FAF9F6', borderColor: isEditing ? '#9DB8A8' : '#F3F1EC' }}
                                                     disabled={!isEditing}
                                                 />
                                             </div>
@@ -465,7 +465,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                     value={schoolInfo.mission}
                                                     onChange={(e) => setSchoolInfo({ ...schoolInfo, mission: e.target.value })}
                                                     rows={4}
-                                                    style={{ ...inputStyle, resize: 'vertical', background: isEditing ? 'white' : '#f8fafc', borderColor: isEditing ? '#3b82f6' : '#e2e8f0' }}
+                                                    style={{ ...inputStyle, resize: 'vertical', background: isEditing ? 'white' : '#FAF9F6', borderColor: isEditing ? '#9DB8A8' : '#F3F1EC' }}
                                                     disabled={!isEditing}
                                                 />
                                             </div>
@@ -475,7 +475,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                     value={schoolInfo.vision}
                                                     onChange={(e) => setSchoolInfo({ ...schoolInfo, vision: e.target.value })}
                                                     rows={4}
-                                                    style={{ ...inputStyle, resize: 'vertical', background: isEditing ? 'white' : '#f8fafc', borderColor: isEditing ? '#3b82f6' : '#e2e8f0' }}
+                                                    style={{ ...inputStyle, resize: 'vertical', background: isEditing ? 'white' : '#FAF9F6', borderColor: isEditing ? '#9DB8A8' : '#F3F1EC' }}
                                                     disabled={!isEditing}
                                                 />
                                             </div>
@@ -488,7 +488,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                             {activeSection === 'faculty' && (
                                 <div className="animate-fade-in">
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                                        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1e293b' }}>👨‍🏫 Faculty Members ({faculty.length})</h2>
+                                        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#2E2B27' }}>Faculty Members ({faculty.length})</h2>
                                         <button
                                             onClick={() => {
                                                 const newId = Math.max(...faculty.map(f => f.id)) + 1;
@@ -506,7 +506,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                             style={{
                                                 display: 'flex', alignItems: 'center', gap: '0.4rem',
                                                 padding: '0.6rem 1.2rem', borderRadius: '10px',
-                                                background: '#10b981', color: 'white',
+                                                background: '#3A845E', color: 'white',
                                                 fontWeight: 600, fontSize: '0.9rem',
                                                 border: 'none', cursor: 'pointer'
                                             }}
@@ -522,14 +522,14 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                     // Editing mode
                                                     <div>
                                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                                                            <h3 style={{ fontWeight: 700, color: '#1e293b' }}>Editing Faculty</h3>
+                                                            <h3 style={{ fontWeight: 700, color: '#2E2B27' }}>Editing Faculty</h3>
                                                             <div style={{ display: 'flex', gap: '0.5rem' }}>
                                                                 <button
                                                                     onClick={() => { setEditingFacultyId(null); showSave('Faculty member saved!'); }}
                                                                     style={{
                                                                         display: 'flex', alignItems: 'center', gap: '0.3rem',
                                                                         padding: '0.5rem 1rem', borderRadius: '8px',
-                                                                        background: '#10b981', color: 'white',
+                                                                        background: '#3A845E', color: 'white',
                                                                         fontWeight: 600, fontSize: '0.85rem',
                                                                         border: 'none', cursor: 'pointer'
                                                                     }}
@@ -541,7 +541,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                                     style={{
                                                                         display: 'flex', alignItems: 'center', gap: '0.3rem',
                                                                         padding: '0.5rem 1rem', borderRadius: '8px',
-                                                                        background: '#f1f5f9', color: '#64748b',
+                                                                        background: '#FAF9F6', color: '#7A746A',
                                                                         fontWeight: 600, fontSize: '0.85rem',
                                                                         border: 'none', cursor: 'pointer'
                                                                     }}
@@ -550,14 +550,14 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                                                        <div className="resp-grid-2" style={{ gap: '1rem' }}>
                                                             <div>
                                                                 <label style={labelStyle}>Name</label>
                                                                 <input
                                                                     type="text"
                                                                     value={member.name}
                                                                     onChange={(e) => setContextFaculty(faculty.map(f => f.id === member.id ? { ...f, name: e.target.value } : f))}
-                                                                    style={{ ...inputStyle, background: 'white', borderColor: '#3b82f6' }}
+                                                                    style={{ ...inputStyle, background: 'white', borderColor: '#9DB8A8' }}
                                                                 />
                                                             </div>
                                                             <div>
@@ -566,7 +566,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                                     type="text"
                                                                     value={member.role}
                                                                     onChange={(e) => setContextFaculty(faculty.map(f => f.id === member.id ? { ...f, role: e.target.value } : f))}
-                                                                    style={{ ...inputStyle, background: 'white', borderColor: '#3b82f6' }}
+                                                                    style={{ ...inputStyle, background: 'white', borderColor: '#9DB8A8' }}
                                                                 />
                                                             </div>
                                                             <div>
@@ -575,7 +575,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                                     type="text"
                                                                     value={member.department}
                                                                     onChange={(e) => setContextFaculty(faculty.map(f => f.id === member.id ? { ...f, department: e.target.value } : f))}
-                                                                    style={{ ...inputStyle, background: 'white', borderColor: '#3b82f6' }}
+                                                                    style={{ ...inputStyle, background: 'white', borderColor: '#9DB8A8' }}
                                                                 />
                                                             </div>
                                                             <div>
@@ -584,7 +584,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                                     type="text"
                                                                     value={member.image}
                                                                     onChange={(e) => setContextFaculty(faculty.map(f => f.id === member.id ? { ...f, image: e.target.value } : f))}
-                                                                    style={{ ...inputStyle, background: 'white', borderColor: '#3b82f6' }}
+                                                                    style={{ ...inputStyle, background: 'white', borderColor: '#9DB8A8' }}
                                                                 />
                                                             </div>
                                                             <div style={{ gridColumn: 'span 2' }}>
@@ -593,7 +593,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                                     type="text"
                                                                     value={member.bio}
                                                                     onChange={(e) => setContextFaculty(faculty.map(f => f.id === member.id ? { ...f, bio: e.target.value } : f))}
-                                                                    style={{ ...inputStyle, background: 'white', borderColor: '#3b82f6' }}
+                                                                    style={{ ...inputStyle, background: 'white', borderColor: '#9DB8A8' }}
                                                                 />
                                                             </div>
                                                         </div>
@@ -606,16 +606,16 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                             objectFit: 'cover', flexShrink: 0
                                                         }} />
                                                         <div style={{ flex: 1 }}>
-                                                            <div style={{ fontWeight: 700, fontSize: '1.05rem', color: '#1e293b' }}>{member.name}</div>
-                                                            <div style={{ fontSize: '0.9rem', color: '#3b82f6', fontWeight: 600 }}>{member.role}</div>
-                                                            <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>{member.department} • {member.bio}</div>
+                                                            <div style={{ fontWeight: 700, fontSize: '1.05rem', color: '#2E2B27' }}>{member.name}</div>
+                                                            <div style={{ fontSize: '0.9rem', color: '#9DB8A8', fontWeight: 600 }}>{member.role}</div>
+                                                            <div style={{ fontSize: '0.8rem', color: '#A8A196' }}>{member.department} • {member.bio}</div>
                                                         </div>
                                                         <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
                                                             <button
                                                                 onClick={() => setEditingFacultyId(member.id)}
                                                                 style={{
                                                                     padding: '0.5rem', borderRadius: '8px',
-                                                                    background: '#eff6ff', color: '#2563eb',
+                                                                    background: '#FAF9F6', color: '#6E9580',
                                                                     border: 'none', cursor: 'pointer'
                                                                 }}
                                                             >
@@ -628,7 +628,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                                 }}
                                                                 style={{
                                                                     padding: '0.5rem', borderRadius: '8px',
-                                                                    background: '#fef2f2', color: '#dc2626',
+                                                                    background: '#FAF9F6', color: '#B4463C',
                                                                     border: 'none', cursor: 'pointer'
                                                                 }}
                                                             >
@@ -647,7 +647,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                             {activeSection === 'facilities' && (
                                 <div className="animate-fade-in">
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                                        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1e293b' }}>🏢 Facilities ({facilities.length})</h2>
+                                        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#2E2B27' }}>Facilities ({facilities.length})</h2>
                                         <button
                                             onClick={() => {
                                                 const newId = Math.max(...facilities.map(f => f.id)) + 1;
@@ -663,7 +663,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                             style={{
                                                 display: 'flex', alignItems: 'center', gap: '0.4rem',
                                                 padding: '0.6rem 1.2rem', borderRadius: '10px',
-                                                background: '#10b981', color: 'white',
+                                                background: '#3A845E', color: 'white',
                                                 fontWeight: 600, fontSize: '0.9rem',
                                                 border: 'none', cursor: 'pointer'
                                             }}
@@ -674,7 +674,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
 
                                     <div style={{
                                         display: 'grid',
-                                        gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                                        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
                                         gap: '1.25rem'
                                     }}>
                                         {facilities.map((facility) => (
@@ -685,10 +685,10 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                 <div style={{ padding: '1.25rem' }}>
                                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
                                                         <div>
-                                                            <h3 style={{ fontWeight: 700, fontSize: '1.1rem', color: '#1e293b' }}>{facility.name}</h3>
+                                                            <h3 style={{ fontWeight: 700, fontSize: '1.1rem', color: '#2E2B27' }}>{facility.name}</h3>
                                                             <span style={{
                                                                 fontSize: '0.75rem', fontWeight: 600,
-                                                                background: '#eff6ff', color: '#2563eb',
+                                                                background: '#FAF9F6', color: '#6E9580',
                                                                 padding: '0.15rem 0.5rem', borderRadius: '999px'
                                                             }}>
                                                                 {facility.category}
@@ -701,14 +701,14 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                             }}
                                                             style={{
                                                                 padding: '0.4rem', borderRadius: '8px',
-                                                                background: '#fef2f2', color: '#dc2626',
+                                                                background: '#FAF9F6', color: '#B4463C',
                                                                 border: 'none', cursor: 'pointer'
                                                             }}
                                                         >
                                                             <Trash2 size={14} />
                                                         </button>
                                                     </div>
-                                                    <p style={{ fontSize: '0.85rem', color: '#64748b', lineHeight: 1.5 }}>{facility.description}</p>
+                                                    <p style={{ fontSize: '0.85rem', color: '#7A746A', lineHeight: 1.5 }}>{facility.description}</p>
                                                 </div>
                                             </div>
                                         ))}
@@ -719,8 +719,8 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                             {/* ════════ STUDENTS ════════ */}
                             {activeSection === 'students' && (
                                 <div className="animate-fade-in">
-                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.25rem', color: '#1e293b' }}>
-                                        🎓 Student Directory ({students.length})
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.25rem', color: '#2E2B27' }}>
+                                        Student Directory ({students.length})
                                     </h2>
 
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -732,39 +732,39 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                         {/* Avatar */}
                                                         <div style={{
                                                             width: '52px', height: '52px', borderRadius: '14px',
-                                                            background: 'linear-gradient(135deg, #2563eb, #3b82f6)',
+                                                            background: 'linear-gradient(135deg, #6E9580, #9DB8A8)',
                                                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                                                             color: 'white', fontWeight: 700, fontSize: '1.2rem', flexShrink: 0
                                                         }}>
                                                             {s.name.charAt(0)}
                                                         </div>
                                                         <div style={{ flex: 1, minWidth: '150px' }}>
-                                                            <div style={{ fontWeight: 700, fontSize: '1.05rem', color: '#1e293b' }}>{s.name}</div>
-                                                            <div style={{ fontSize: '0.85rem', color: '#94a3b8' }}>{s.id} • {s.grade}</div>
+                                                            <div style={{ fontWeight: 700, fontSize: '1.05rem', color: '#2E2B27' }}>{s.name}</div>
+                                                            <div style={{ fontSize: '0.85rem', color: '#A8A196' }}>{s.id} • {s.grade}</div>
                                                         </div>
 
                                                         {/* Mini stats */}
                                                         <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
                                                             <div style={{ textAlign: 'center' }}>
-                                                                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: sAvg >= 85 ? '#10b981' : '#f59e0b' }}>{sAvg}%</div>
-                                                                <div style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Grade Avg</div>
+                                                                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: sAvg >= 85 ? '#3A845E' : '#A9844F' }}>{sAvg}%</div>
+                                                                <div style={{ fontSize: '0.75rem', color: '#A8A196' }}>Grade Avg</div>
                                                             </div>
                                                             <div style={{ textAlign: 'center' }}>
-                                                                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: s.attendance.percentage >= 95 ? '#10b981' : '#3b82f6' }}>{s.attendance.percentage}%</div>
-                                                                <div style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Attendance</div>
+                                                                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: s.attendance.percentage >= 95 ? '#3A845E' : '#9DB8A8' }}>{s.attendance.percentage}%</div>
+                                                                <div style={{ fontSize: '0.75rem', color: '#A8A196' }}>Attendance</div>
                                                             </div>
                                                             <div style={{ textAlign: 'center' }}>
                                                                 <span style={{
                                                                     display: 'inline-flex', alignItems: 'center', gap: '0.2rem',
                                                                     padding: '0.2rem 0.6rem', borderRadius: '999px',
                                                                     fontSize: '0.75rem', fontWeight: 700,
-                                                                    background: s.feeStatus === 'paid' ? '#ecfdf5' : '#fef2f2',
-                                                                    color: s.feeStatus === 'paid' ? '#059669' : '#dc2626'
+                                                                    background: s.feeStatus === 'paid' ? '#EFF6F1' : '#FAF9F6',
+                                                                    color: s.feeStatus === 'paid' ? '#2F6E4E' : '#B4463C'
                                                                 }}>
                                                                     {s.feeStatus === 'paid' ? <CheckCircle size={12} /> : <XCircle size={12} />}
                                                                     {s.feeStatus === 'paid' ? 'Paid' : 'Unpaid'}
                                                                 </span>
-                                                                <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '0.15rem' }}>Fee Status</div>
+                                                                <div style={{ fontSize: '0.75rem', color: '#A8A196', marginTop: '0.15rem' }}>Fee Status</div>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -773,7 +773,7 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                     <div style={{
                                                         display: 'flex', gap: '0.5rem', flexWrap: 'wrap',
                                                         marginTop: '1rem', paddingTop: '1rem',
-                                                        borderTop: '1px solid #f1f5f9'
+                                                        borderTop: '1px solid #FAF9F6'
                                                     }}>
                                                         {s.results.map((r, ri) => (
                                                             <span key={ri} style={{
@@ -781,11 +781,11 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                                 borderRadius: '8px',
                                                                 fontSize: '0.78rem',
                                                                 fontWeight: 600,
-                                                                background: '#f8fafc',
-                                                                color: '#475569',
-                                                                border: '1px solid #e2e8f0'
+                                                                background: '#FAF9F6',
+                                                                color: '#5C574F',
+                                                                border: '1px solid #F3F1EC'
                                                             }}>
-                                                                {r.subject}: <strong style={{ color: r.percentage >= 85 ? '#10b981' : r.percentage >= 70 ? '#f59e0b' : '#ef4444' }}>{r.percentage}%</strong>
+                                                                {r.subject}: <strong style={{ color: r.percentage >= 85 ? '#3A845E' : r.percentage >= 70 ? '#A9844F' : '#C96C5F' }}>{r.percentage}%</strong>
                                                             </span>
                                                         ))}
                                                     </div>
@@ -799,27 +799,27 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                             {/* ════════ CONTENT ════════ */}
                             {activeSection === 'content' && (
                                 <div className="animate-fade-in">
-                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.25rem', color: '#1e293b' }}>
-                                        📄 Website Content
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.25rem', color: '#2E2B27' }}>
+                                        Website Content
                                     </h2>
 
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                                         {/* Page cards */}
                                         {[
-                                            { page: 'Home Page', desc: 'Hero section, statistics, featured programs', status: 'Published', color: '#10b981' },
-                                            { page: 'About Page', desc: 'Mission, vision, values, and school history', status: 'Published', color: '#10b981' },
-                                            { page: 'Faculty Page', desc: 'Staff profiles, departments, and qualifications', status: 'Published', color: '#10b981' },
-                                            { page: 'Facilities Page', desc: 'Campus infrastructure and resources', status: 'Published', color: '#10b981' },
-                                            { page: 'Contact Page', desc: 'Contact form, address, and map', status: 'Published', color: '#10b981' },
-                                            { page: 'Student Portal', desc: 'Results, attendance, and fee status for students', status: 'Active', color: '#3b82f6' },
-                                            { page: 'Admin Portal', desc: 'Teacher access for marks and attendance', status: 'Restricted', color: '#f59e0b' },
-                                            { page: 'Developer Panel', desc: 'Full school data management', status: 'Restricted', color: '#7c3aed' }
+                                            { page: 'Home Page', desc: 'Hero section, statistics, featured programs', status: 'Published', color: '#3A845E' },
+                                            { page: 'About Page', desc: 'Mission, vision, values, and school history', status: 'Published', color: '#3A845E' },
+                                            { page: 'Faculty Page', desc: 'Staff profiles, departments, and qualifications', status: 'Published', color: '#3A845E' },
+                                            { page: 'Facilities Page', desc: 'Campus infrastructure and resources', status: 'Published', color: '#3A845E' },
+                                            { page: 'Contact Page', desc: 'Contact form, address, and map', status: 'Published', color: '#3A845E' },
+                                            { page: 'Student Portal', desc: 'Results, attendance, and fee status for students', status: 'Active', color: '#9DB8A8' },
+                                            { page: 'Admin Portal', desc: 'Teacher access for marks and attendance', status: 'Restricted', color: '#A9844F' },
+                                            { page: 'Developer Panel', desc: 'Full school data management', status: 'Restricted', color: '#997399' }
                                         ].map((p, idx) => (
                                             <div key={idx} style={cardStyle}>
                                                 <div style={{ display: 'flex', justifySelf: 'between', alignItems: 'center' }}>
                                                     <div>
-                                                        <h3 style={{ fontWeight: 700, fontSize: '1.1rem', color: '#1e293b' }}>{p.page}</h3>
-                                                        <p style={{ fontSize: '0.9rem', color: '#64748b', marginTop: '0.2rem' }}>{p.desc}</p>
+                                                        <h3 style={{ fontWeight: 700, fontSize: '1.1rem', color: '#2E2B27' }}>{p.page}</h3>
+                                                        <p style={{ fontSize: '0.9rem', color: '#7A746A', marginTop: '0.2rem' }}>{p.desc}</p>
                                                     </div>
                                                     <span style={{
                                                         marginLeft: 'auto',
@@ -827,8 +827,8 @@ const DeveloperPanel = ({ setIsDeveloper, setCurrentPage }) => {
                                                         borderRadius: '999px',
                                                         fontSize: '0.8rem',
                                                         fontWeight: 700,
-                                                        background: p.status === 'Published' ? '#ecfdf5' : p.status === 'Active' ? '#eff6ff' : '#fef3c7',
-                                                        color: p.status === 'Published' ? '#059669' : p.status === 'Active' ? '#2563eb' : '#d97706'
+                                                        background: p.status === 'Published' ? '#EFF6F1' : p.status === 'Active' ? '#FAF9F6' : '#F3E8D3',
+                                                        color: p.status === 'Published' ? '#2F6E4E' : p.status === 'Active' ? '#6E9580' : '#8C6A3D'
                                                     }}>
                                                         {p.status}
                                                     </span>

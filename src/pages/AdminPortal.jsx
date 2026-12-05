@@ -6,7 +6,7 @@ import {
     BellPlus, Trash2, Megaphone, PlusCircle, Lock,
     Building, School, Check, X, ChevronRight, Layout,
     GripVertical, ChevronUp, ChevronDown, Menu, TrendingDown,
-    AlertTriangle, Info, Database, BarChart3, Bot, Sparkles
+    AlertTriangle, Info, Database, BarChart3, Bot, Sparkles, Home, Globe, Settings, PieChart
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { useSchoolData } from '../context/SchoolDataContext';
@@ -30,18 +30,27 @@ import AcademicSettingsTab from '../admin/tabs/AcademicSettingsTab';
 import WarehouseTab from '../admin/tabs/WarehouseTab';
 import BIAnalyticsTab from '../admin/tabs/BIAnalyticsTab';
 import AIAgentTab from '../admin/tabs/AIAgentTab';
+import PowerBITab from '../admin/tabs/PowerBITab';
 
 const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
     const {
         schoolData, CLASSES, SUBJECTS, TERMS, SECTIONS, WEIGHTS, EXCLUSIONS,
         CLASS_SERIAL_STARTS, CLASS_FEE_DEFAULTS, CLASS_GROUPS, CLASS_TRACKS, CLASS_SUBTRACKS, EXPENSES,
-        fetchData, setStudents, setFaculty, updateSchoolInfo, setAnnouncements,
+        fetchData, setStudents: saveStudentsToStore, setFaculty, updateSchoolInfo, setAnnouncements,
         updateClasses, updateSubjects, updateTerms, updateSections,
         updateWeights, updateExclusions, updateClassSerialStarts,
         updateClassFeeDefaults, updateClassGroups, updateClassTracks, updateClassSubTracks, updateExpenses, adminCredentials, changeAdminPassword,
         setInquiries, deleteInquiry, deleteStudent,
-        dataWarehouse, biSummary, loadPakistaniDWDataset, runWarehouseETL, showToast
+        dataWarehouse, biSummary, loadPakistaniDWDataset, runWarehouseETL, showToast, isDemo, loading: dataLoading, refreshing: dataRefreshing
     } = useSchoolData();
+    // Wrap the context save so every caller surfaces database failures to the user
+    const setStudents = async (studentsOrUpdater) => {
+        const res = await saveStudentsToStore(studentsOrUpdater);
+        if (res?.error) {
+            alert(`Your changes are shown on screen but could not be saved to the database. Please check the internet connection and try again.\n\nDetails: ${res.error.message || res.error}`);
+        }
+        return res || { error: null };
+    };
     const [activeTab, setActiveTab] = useState('dashboard');
     const [saveMessage, setSaveMessage] = useState('');
     const sectionClasses = CLASSES || [];
@@ -150,12 +159,12 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
         });
 
         if (migrated === 0) {
-            showSaveMessage('✅ Already up-to-date — no migration needed!');
+            showSaveMessage('Already up-to-date — no migration needed!');
             return;
         }
 
         await updateWeights(newW);
-        showSaveMessage(`✅ Migrated ${migrated} term-weight entries to class-scoped format!`);
+        showSaveMessage(`Migrated ${migrated} term-weight entries to class-scoped format!`);
     };
 
     // ── Gradebook State ──
@@ -319,11 +328,11 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
     };
 
     const gradeColor = (pct) => {
-        if (pct >= 80) return { bg: '#dcfce7', text: '#15803d' };
-        if (pct >= 60) return { bg: '#dbeafe', text: '#1d4ed8' };
-        if (pct >= 50) return { bg: '#fef9c3', text: '#a16207' };
-        if (pct >= 40) return { bg: '#ffedd5', text: '#c2410c' };
-        return { bg: '#fee2e2', text: '#dc2626' };
+        if (pct >= 80) return { bg: '#EFF6F1', text: '#2F6E4E' };
+        if (pct >= 60) return { bg: '#F3F1EC', text: '#6E9580' };
+        if (pct >= 50) return { bg: '#F3E8D3', text: '#6F5332' };
+        if (pct >= 40) return { bg: '#F3E8D3', text: '#8C6A3D' };
+        return { bg: '#FBF1EF', text: '#B4463C' };
     };
 
     // Helper: get results for a specific term from a student's results array
@@ -437,9 +446,10 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
         });
 
         const allStudents = students.map(s => updatedStudents.find(u => u.id === s.id) || s);
-        await setStudents(allStudents);
-        setGbEdits({});
+        const { error: gbError } = await setStudents(allStudents);
         setGbSaving(false);
+        if (gbError) return; // keep the unsaved edits so the user can retry
+        setGbEdits({});
         showSaveMessage(`Gradebook saved for ${termLabel}!`);
     };
 
@@ -648,13 +658,13 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
         const subs = classSubjects.filter(sub => !isExcluded(sub, termLabel));
 
         const gradeColors = (pct) => {
-            if (pct >= 90) return { bg: '#d1fae5', text: '#065f46', border: '#1e293b' };
-            if (pct >= 80) return { bg: '#dcfce7', text: '#15803d', border: '#1e293b' };
-            if (pct >= 70) return { bg: '#dbeafe', text: '#1d4ed8', border: '#1e293b' };
-            if (pct >= 60) return { bg: '#ede9fe', text: '#6d28d9', border: '#1e293b' };
-            if (pct >= 50) return { bg: '#fef9c3', text: '#a16207', border: '#1e293b' };
-            if (pct >= 40) return { bg: '#ffedd5', text: '#c2410c', border: '#1e293b' };
-            return { bg: '#fee2e2', text: '#dc2626', border: '#1e293b' };
+            if (pct >= 90) return { bg: '#D9EBDF', text: '#204834', border: '#2E2B27' };
+            if (pct >= 80) return { bg: '#EFF6F1', text: '#2F6E4E', border: '#2E2B27' };
+            if (pct >= 70) return { bg: '#F3F1EC', text: '#6E9580', border: '#2E2B27' };
+            if (pct >= 60) return { bg: '#F1F5F2', text: '#997399', border: '#2E2B27' };
+            if (pct >= 50) return { bg: '#F3E8D3', text: '#6F5332', border: '#2E2B27' };
+            if (pct >= 40) return { bg: '#F3E8D3', text: '#8C6A3D', border: '#2E2B27' };
+            return { bg: '#FBF1EF', text: '#B4463C', border: '#2E2B27' };
         };
 
         const buildSectionHTML = (sectionStudents, sectionLabel, isFirst = true, explicitSubjects = null) => {
@@ -699,29 +709,29 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
                         rowMax += total;
                     }
                     const pct = numOb !== null && total > 0 ? Math.round((numOb / total) * 100) : null;
-                    const sc = pct !== null ? gradeColors(pct) : { bg: '#f8fafc', text: '#1e293b', border: '#1e293b' };
+                    const sc = pct !== null ? gradeColors(pct) : { bg: '#FAF9F6', text: '#2E2B27', border: '#2E2B27' };
                     const displayOb = isAbsent ? 'Absent' : (rawVal !== null && rawVal !== undefined && rawVal !== '' ? rawVal : '—');
                     const displayGrade = isAbsent ? 'F' : (pct !== null ? calcGrade(pct) : '');
-                    return `<td style="text-align:center; padding:6px 4px; border:2px solid #1e293b; background:${sc.bg}; color:${sc.text}; font-weight:900; font-size:15px;">${displayOb}${displayGrade ? `<br/><span style='font-size:13px;font-weight:900'>${displayGrade}</span>` : ''}</td>`;
+                    return `<td style="text-align:center; padding:6px 4px; border:2px solid #2E2B27; background:${sc.bg}; color:${sc.text}; font-weight:900; font-size:15px;">${displayOb}${displayGrade ? `<br/><span style='font-size:13px;font-weight:900'>${displayGrade}</span>` : ''}</td>`;
                 }).join('');
 
                 const overall = rowMax > 0 && hasAnyMark ? Math.round((rowObtained / rowMax) * 100) : null;
-                const gc = overall !== null ? gradeColors(overall) : { bg: '#f1f5f9', text: '#64748b', border: '#cbd5e1' };
+                const gc = overall !== null ? gradeColors(overall) : { bg: '#FAF9F6', text: '#7A746A', border: '#E7E3DA' };
 
                 return `
-                <tr style="background:${idx % 2 === 0 ? '#fff' : '#f8fafc'}">
-                    <td style="padding:8px 10px; border:2px solid #1e293b; font-weight:900; font-size:15px; color:#0f172a;">${idx + 1}</td>
-                    <td style="padding:8px 10px; border:2px solid #1e293b; font-weight:900; font-size:15px; color:#0f172a;">${s.name}</td>
-                    <td style="padding:8px 4px; border:2px solid #1e293b; font-size:15px; font-weight:900; color:#0f172a; text-align:center">${s.id}</td>
+                <tr style="background:${idx % 2 === 0 ? '#fff' : '#FAF9F6'}">
+                    <td style="padding:8px 10px; border:2px solid #2E2B27; font-weight:900; font-size:15px; color:#1E1C19;">${idx + 1}</td>
+                    <td style="padding:8px 10px; border:2px solid #2E2B27; font-weight:900; font-size:15px; color:#1E1C19;">${s.name}</td>
+                    <td style="padding:8px 4px; border:2px solid #2E2B27; font-size:15px; font-weight:900; color:#1E1C19; text-align:center">${s.id}</td>
                     ${subCells}
-                    <td style="text-align:center; padding:6px 8px; border:2px solid #1e293b; background:${gc.bg}; color:${gc.text}; font-weight:900; font-size:15px;">
+                    <td style="text-align:center; padding:6px 8px; border:2px solid #2E2B27; background:${gc.bg}; color:${gc.text}; font-weight:900; font-size:15px;">
                         ${overall !== null ? `
                             <div style="font-size:17px;font-weight:900;">${overall}%</div>
                             <div style="font-size:13px; font-weight:900; margin-top:2px;">${rowObtained} / ${rowMax}</div>
                             <div style="font-size:14px; font-weight:900; margin-top:2px;">Grade: ${calcGrade(overall)}</div>
                         ` : '—'}
                     </td>
-                    <td style="text-align:center; padding:6px 8px; border:2px solid #1e293b; font-weight:900; font-size:15px; color:${overall !== null && overall >= 40 ? '#15803d' : '#dc2626'}">
+                    <td style="text-align:center; padding:6px 8px; border:2px solid #2E2B27; font-weight:900; font-size:15px; color:${overall !== null && overall >= 40 ? '#2F6E4E' : '#B4463C'}">
                         ${overall !== null ? (overall >= 40 ? 'PASS' : 'FAIL') : '—'}
                     </td>
                 </tr>`;
@@ -734,7 +744,7 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
             const topStudent = [...withResults].sort((a, b) => calcOverallPct(getTermResults(b, termLabel), (sub) => getSubjectTotal(sub, termLabel)) - calcOverallPct(getTermResults(a, termLabel), (sub) => getSubjectTotal(sub, termLabel)))[0];
 
             const subHeaders = sectionSubs.map(sub =>
-                `<th style="padding:8px 4px; background:#1e3a5f; color:white; font-size:15px; font-weight:900; text-align:center; min-width:75px; border:2px solid #0f172a">${sub}<br/><span style='font-weight:700;font-size:12px'>/${getSubjectTotal(sub, termLabel)}</span></th>`
+                `<th style="padding:8px 4px; background:#2F5C4A; color:white; font-size:15px; font-weight:900; text-align:center; min-width:75px; border:2px solid #1E1C19">${sub}<br/><span style='font-weight:700;font-size:12px'>/${getSubjectTotal(sub, termLabel)}</span></th>`
             ).join('');
 
             const pageBreakClass = isFirst ? '' : 'report-page-break';
@@ -742,7 +752,7 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
             return `
             <div class="report-container ${pageBreakClass}">
                 <div class="header">
-                    <h1>📊 ${schoolName}</h1>
+                    <h1>${schoolName}</h1>
                     <p>Result Report &nbsp;|&nbsp; ${sectionName ? sectionName + ' — ' : ''}${selectedClass}${sectionLabel ? ' — ' + sectionLabel : ''} &nbsp;|&nbsp; ${termLabel} &nbsp;|&nbsp; Generated: ${printDate}</p>
                 </div>
                 <div class="meta-bar">
@@ -756,22 +766,22 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
                     <div class="meta-item"><span class="meta-label">Date</span><span class="meta-value">${printDate}</span></div>
                 </div>
                 <div class="stats-bar">
-                    <div class="stat-card"><div class="stat-num" style="color:#15803d">${passCount}</div><div class="stat-lbl">Passed</div></div>
-                    <div class="stat-card"><div class="stat-num" style="color:#dc2626">${withResults.length - passCount}</div><div class="stat-lbl">Failed</div></div>
-                    <div class="stat-card"><div class="stat-num" style="color:#1d4ed8">${withResults.length ? Math.round((passCount / withResults.length) * 100) : 0}%</div><div class="stat-lbl">Pass Rate</div></div>
+                    <div class="stat-card"><div class="stat-num" style="color:#2F6E4E">${passCount}</div><div class="stat-lbl">Passed</div></div>
+                    <div class="stat-card"><div class="stat-num" style="color:#B4463C">${withResults.length - passCount}</div><div class="stat-lbl">Failed</div></div>
+                    <div class="stat-card"><div class="stat-num" style="color:#6E9580">${withResults.length ? Math.round((passCount / withResults.length) * 100) : 0}%</div><div class="stat-lbl">Pass Rate</div></div>
                     <div class="stat-card"><div class="stat-num">${avgPct}%</div><div class="stat-lbl">Class Average</div></div>
-                    ${topStudent ? `<div class="stat-card" style="flex:2;"><div class="stat-num" style="font-size:16px;color:#7c3aed">${topStudent.name}</div><div class="stat-lbl">🏆 Top Student — ${calcOverallPct(getTermResults(topStudent, termLabel), (sub) => getSubjectTotal(sub, termLabel))}%</div></div>` : ''}
+                    ${topStudent ? `<div class="stat-card" style="flex:2;"><div class="stat-num" style="font-size:16px;color:#997399">${topStudent.name}</div><div class="stat-lbl">Top Student — ${calcOverallPct(getTermResults(topStudent, termLabel), (sub) => getSubjectTotal(sub, termLabel))}%</div></div>` : ''}
                 </div>
                 <div class="table-wrap">
                     <table>
                         <thead>
                             <tr>
-                                <th style="padding:8px 10px; background:#1e3a5f; color:white; text-align:left; font-size:15px; font-weight:900; border:2px solid #0f172a">#</th>
-                                <th style="padding:8px 10px; background:#1e3a5f; color:white; text-align:left; font-size:15px; font-weight:900; min-width:160px; border:2px solid #0f172a">Student Name</th>
-                                <th style="padding:8px 4px; background:#1e3a5f; color:white; text-align:center; font-size:15px; font-weight:900; min-width:80px; border:2px solid #0f172a">ID</th>
+                                <th style="padding:8px 10px; background:#2F5C4A; color:white; text-align:left; font-size:15px; font-weight:900; border:2px solid #1E1C19">#</th>
+                                <th style="padding:8px 10px; background:#2F5C4A; color:white; text-align:left; font-size:15px; font-weight:900; min-width:160px; border:2px solid #1E1C19">Student Name</th>
+                                <th style="padding:8px 4px; background:#2F5C4A; color:white; text-align:center; font-size:15px; font-weight:900; min-width:80px; border:2px solid #1E1C19">ID</th>
                                 ${subHeaders}
-                                <th style="padding:8px 8px; background:#0f2744; color:#fbbf24; text-align:center; font-size:15px; font-weight:900; min-width:70px; border:2px solid #0f172a">Overall</th>
-                                <th style="padding:8px 8px; background:#0f2744; color:#fbbf24; text-align:center; font-size:15px; font-weight:900; min-width:55px; border:2px solid #0f172a">Result</th>
+                                <th style="padding:8px 8px; background:#1F3D33; color:#C29B5C; text-align:center; font-size:15px; font-weight:900; min-width:70px; border:2px solid #1E1C19">Overall</th>
+                                <th style="padding:8px 8px; background:#1F3D33; color:#C29B5C; text-align:center; font-size:15px; font-weight:900; min-width:55px; border:2px solid #1E1C19">Result</th>
                             </tr>
                         </thead>
                         <tbody>${rows}</tbody>
@@ -966,7 +976,7 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
 <title>Result Report - ${selectedClass} - ${termLabel}</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f1f5f9; color: #0f172a; padding: 20px; text-align: center; display: block; overflow-x: auto; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #FAF9F6; color: #1E1C19; padding: 20px; text-align: center; display: block; overflow-x: auto; }
   @page { size: A4 landscape; margin: 10mm; }
   @media print {
     .no-print { display: none !important; }
@@ -1005,28 +1015,28 @@ const AdminPortal = ({ setIsAdmin, setCurrentPage }) => {
       page-break-before: always;
       break-before: page;
   }
-  .header { background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%); color: white; padding: 20px 24px; border-radius: 8px 8px 0 0; text-align: center; }
+  .header { background: linear-gradient(135deg, #2F5C4A 0%, #6E9580 100%); color: white; padding: 20px 24px; border-radius: 8px 8px 0 0; text-align: center; }
   .header h1 { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
   .header p { font-size: 13px; font-weight: 700; opacity: 0.95; }
-  .meta-bar { display: flex; justify-content: center; gap: 24px; background: #f8fafc; padding: 14px 24px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; text-align: center; }
+  .meta-bar { display: flex; justify-content: center; gap: 24px; background: #FAF9F6; padding: 14px 24px; border-bottom: 2px solid #F3F1EC; flex-wrap: wrap; text-align: center; }
   .meta-item { display: flex; flex-direction: column; }
-  .meta-label { font-size: 11px; text-transform: uppercase; color: #475569; font-weight: 900; letter-spacing: 0.05em; }
-  .meta-value { font-size: 15px; font-weight: 900; color: #0f172a; }
-  .stats-bar { display: flex; justify-content: center; gap: 14px; padding: 12px 24px; background: #fff; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
-  .stat-card { flex: 1; min-width: 90px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; text-align: center; }
-  .stat-num { font-size: 22px; font-weight: 900; color: #1e3a5f; }
-  .stat-lbl { font-size: 11px; color: #475569; font-weight: 900; text-transform: uppercase; margin-top: 2px; }
+  .meta-label { font-size: 12px; text-transform: uppercase; color: #5C574F; font-weight: 900; letter-spacing: 0.05em; }
+  .meta-value { font-size: 15px; font-weight: 900; color: #1E1C19; }
+  .stats-bar { display: flex; justify-content: center; gap: 14px; padding: 12px 24px; background: #fff; border-bottom: 1px solid #F3F1EC; flex-wrap: wrap; }
+  .stat-card { flex: 1; min-width: 90px; background: #FAF9F6; border: 1px solid #F3F1EC; border-radius: 8px; padding: 8px 12px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 900; color: #2F5C4A; }
+  .stat-lbl { font-size: 12px; color: #5C574F; font-weight: 900; text-transform: uppercase; margin-top: 2px; }
   .table-wrap { width: 100%; padding: 16px 24px 24px; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; border: 2px solid #0f172a; margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; border: 2px solid #1E1C19; margin: 0; }
   thead tr th { position: sticky; top: 0; z-index: 10; }
-  .footer { text-align: center; padding: 14px 24px; font-size: 13px; font-weight: 900; color: #334155; border-top: 1px solid #e2e8f0; }
-  .print-btn { position: fixed; bottom: 24px; right: 24px; background: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(37,99,235,0.4); }
-  .print-btn:hover { background: #1d4ed8; }
+  .footer { text-align: center; padding: 14px 24px; font-size: 13px; font-weight: 900; color: #45413B; border-top: 1px solid #F3F1EC; }
+  .print-btn { position: fixed; bottom: 24px; right: 24px; background: #6E9580; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(110, 149, 128,0.4); }
+  .print-btn:hover { background: #6E9580; }
 </style>
 </head>
 <body>
 ${sectionsHTML}
-<button class="print-btn no-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+<button class="print-btn no-print" onclick="window.print()">Print / Save PDF</button>
 </body>
 </html>`;
 
@@ -1114,7 +1124,7 @@ ${sectionsHTML}
 
                         <div class="credentials-box">
                             <div class="cred-box-header">
-                                <span>🔐 ONLINE PORTAL LOGIN CREDENTIALS</span>
+                                <span>ONLINE PORTAL LOGIN CREDENTIALS</span>
                             </div>
                             <div class="cred-row">
                                 <div class="cred-item">
@@ -1131,7 +1141,7 @@ ${sectionsHTML}
 
                     <div class="card-footer">
                         <div class="website-banner">
-                            <span class="web-label">🌐 Official Website:</span>
+                            <span class="web-label">Official Website:</span>
                             <span class="web-url">www.${websiteDomain}</span>
                         </div>
                         <div class="footer-note">
@@ -1152,8 +1162,8 @@ ${sectionsHTML}
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
       font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-      background: #e2e8f0;
-      color: #0f172a;
+      background: #F3F1EC;
+      color: #1E1C19;
       padding: 72px 20px 40px;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
@@ -1163,7 +1173,7 @@ ${sectionsHTML}
   .toolbar {
       position: fixed;
       top: 0; left: 0; right: 0;
-      background: #0f172a;
+      background: #1E1C19;
       color: white;
       padding: 12px 24px;
       display: flex;
@@ -1173,22 +1183,22 @@ ${sectionsHTML}
       box-shadow: 0 4px 12px rgba(0,0,0,0.2);
   }
   .toolbar-left { display: flex; align-items: center; gap: 12px; }
-  .toolbar-title { font-size: 15px; font-weight: 800; color: #f8fafc; }
-  .toolbar-sub { font-size: 12px; color: #94a3b8; font-weight: 600; }
+  .toolbar-title { font-size: 15px; font-weight: 800; color: #FAF9F6; }
+  .toolbar-sub { font-size: 12px; color: #A8A196; font-weight: 600; }
   .toolbar-actions { display: flex; align-items: center; gap: 10px; }
   .layout-btn {
-      background: #1e293b;
-      color: #cbd5e1;
-      border: 1px solid #334155;
+      background: #2E2B27;
+      color: #E7E3DA;
+      border: 1px solid #45413B;
       padding: 7px 14px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
   }
-  .layout-btn.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+  .layout-btn.active { background: #9DB8A8; color: white; border-color: #9DB8A8; }
   .print-btn {
-      background: #10b981;
+      background: #3A845E;
       color: white;
       border: none;
       padding: 9px 20px;
@@ -1196,9 +1206,9 @@ ${sectionsHTML}
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(16,185,129,0.3);
+      box-shadow: 0 4px 10px rgba(58, 132, 94,0.3);
   }
-  .print-btn:hover { background: #059669; }
+  .print-btn:hover { background: #2F6E4E; }
 
   /* Grid Container */
   .cards-sheet {
@@ -1212,7 +1222,7 @@ ${sectionsHTML}
   /* Individual Credential Card */
   .cred-card {
       background: #ffffff;
-      border: 1.5px dashed #94a3b8;
+      border: 1.5px dashed #A8A196;
       border-radius: 12px;
       overflow: hidden;
       display: flex;
@@ -1220,17 +1230,17 @@ ${sectionsHTML}
       justify-content: space-between;
       page-break-inside: avoid;
       break-inside: avoid;
-      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+      box-shadow: 0 4px 12px rgba(30, 28, 25,0.06);
       position: relative;
   }
 
   .card-top-accent {
       height: 5px;
-      background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 50%, #f59e0b 100%);
+      background: linear-gradient(90deg, #4A7561 0%, #6E9580 50%, #A9844F 100%);
   }
 
   .card-header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      background: linear-gradient(135deg, #1E1C19 0%, #4A7561 100%);
       color: white;
       padding: 12px 14px;
       display: flex;
@@ -1262,9 +1272,9 @@ ${sectionsHTML}
       text-transform: uppercase;
   }
   .brand-text p {
-      font-size: 9.5px;
+      font-size: 12px;
       font-weight: 700;
-      color: #93c5fd;
+      color: #C3D4C9;
       text-transform: uppercase;
       letter-spacing: 0.8px;
       margin-top: 2px;
@@ -1279,35 +1289,35 @@ ${sectionsHTML}
   }
   .serial-pill {
       background: rgba(255,255,255,0.16);
-      color: #fde68a;
-      border: 1px solid rgba(253,230,138,0.4);
+      color: #E6D0A8;
+      border: 1px solid rgba(230, 208, 168,0.4);
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 800;
   }
   .gender-badge {
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.5px;
   }
   .gender-badge.male {
-      background: #dbeafe;
-      color: #1e40af;
-      border: 1px solid #93c5fd;
+      background: #F3F1EC;
+      color: #4A7561;
+      border: 1px solid #C3D4C9;
   }
   .gender-badge.female {
-      background: #fce7f3;
-      color: #be185d;
-      border: 1px solid #f9a8d4;
+      background: #F6F1F6;
+      color: #7D5A7D;
+      border: 1px solid #D5BFD5;
   }
   .gender-badge.neutral {
-      background: #f1f5f9;
-      color: #475569;
-      border: 1px solid #cbd5e1;
+      background: #FAF9F6;
+      color: #5C574F;
+      border: 1px solid #E7E3DA;
   }
 
   .card-body {
@@ -1323,21 +1333,21 @@ ${sectionsHTML}
       align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
-      border-bottom: 1.5px solid #e2e8f0;
+      border-bottom: 1.5px solid #F3F1EC;
       padding-bottom: 8px;
   }
   .student-label {
       display: block;
-      font-size: 9px;
+      font-size: 12px;
       font-weight: 800;
-      color: #64748b;
+      color: #7A746A;
       text-transform: uppercase;
       letter-spacing: 0.6px;
   }
   .student-name {
       font-size: 16px;
       font-weight: 900;
-      color: #0f172a;
+      color: #1E1C19;
       line-height: 1.2;
       margin-top: 1px;
   }
@@ -1347,12 +1357,12 @@ ${sectionsHTML}
   }
   .academic-main-pill {
       display: inline-block;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1.5px solid #bfdbfe;
+      background: #FAF9F6;
+      color: #6E9580;
+      border: 1.5px solid #E1EAE4;
       padding: 4px 9px;
       border-radius: 6px;
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 800;
   }
 
@@ -1360,8 +1370,8 @@ ${sectionsHTML}
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px 10px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #FAF9F6;
+      border: 1px solid #F3F1EC;
       border-radius: 8px;
       padding: 8px 10px;
   }
@@ -1371,36 +1381,36 @@ ${sectionsHTML}
       min-width: 0;
   }
   .info-lbl {
-      font-size: 8.5px;
+      font-size: 12px;
       font-weight: 800;
-      color: #64748b;
+      color: #7A746A;
       text-transform: uppercase;
       letter-spacing: 0.4px;
   }
   .info-val {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
-      color: #1e293b;
+      color: #2E2B27;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       margin-top: 1px;
   }
-  .info-val.highlight-navy { color: #1e3a8a; }
-  .info-val.highlight-stream { color: #047857; }
-  .info-val.text-male { color: #1d4ed8; }
-  .info-val.text-female { color: #be185d; }
+  .info-val.highlight-navy { color: #4A7561; }
+  .info-val.highlight-stream { color: #275A40; }
+  .info-val.text-male { color: #6E9580; }
+  .info-val.text-female { color: #7D5A7D; }
 
   .credentials-box {
-      background: #f0f9ff;
-      border: 1.5px solid #bae6fd;
+      background: #FAF9F6;
+      border: 1.5px solid #E1EAE4;
       border-radius: 8px;
       padding: 8px 10px;
   }
   .cred-box-header {
-      font-size: 9px;
+      font-size: 12px;
       font-weight: 900;
-      color: #0369a1;
+      color: #2F5C4A;
       letter-spacing: 0.6px;
       margin-bottom: 6px;
       text-align: center;
@@ -1412,16 +1422,16 @@ ${sectionsHTML}
   }
   .cred-item {
       background: #ffffff;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #E7E3DA;
       border-radius: 6px;
       padding: 5px 8px;
       text-align: center;
   }
   .cred-label {
       display: block;
-      font-size: 8.5px;
+      font-size: 12px;
       font-weight: 800;
-      color: #475569;
+      color: #5C574F;
       text-transform: uppercase;
       margin-bottom: 2px;
   }
@@ -1432,11 +1442,11 @@ ${sectionsHTML}
       letter-spacing: 0.5px;
       font-family: 'Consolas', 'Courier New', monospace;
   }
-  .cred-value.id-val { color: #0f172a; }
-  .cred-value.pwd-val { color: #2563eb; }
+  .cred-value.id-val { color: #1E1C19; }
+  .cred-value.pwd-val { color: #6E9580; }
 
   .card-footer {
-      background: #0f172a;
+      background: #1E1C19;
       color: #ffffff;
       padding: 8px 12px;
       text-align: center;
@@ -1449,28 +1459,28 @@ ${sectionsHTML}
       margin-bottom: 2px;
   }
   .web-label {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
-      color: #94a3b8;
+      color: #A8A196;
       text-transform: uppercase;
   }
   .web-url {
       font-size: 12px;
       font-weight: 900;
-      color: #38bdf8;
+      color: #6890AC;
       letter-spacing: 0.5px;
-      background: rgba(56,189,248,0.14);
+      background: rgba(104, 144, 172,0.14);
       padding: 1px 8px;
       border-radius: 4px;
-      border: 1px solid rgba(56,189,248,0.35);
+      border: 1px solid rgba(104, 144, 172,0.35);
   }
   .footer-note {
-      font-size: 9px;
-      color: #cbd5e1;
+      font-size: 12px;
+      color: #E7E3DA;
       font-weight: 500;
   }
   .footer-note strong {
-      color: #fde68a;
+      color: #E6D0A8;
       font-weight: 800;
   }
 
@@ -1495,7 +1505,7 @@ ${sectionsHTML}
       }
       .cred-card {
           box-shadow: none !important;
-          border: 1.5px dashed #64748b !important;
+          border: 1.5px dashed #7A746A !important;
       }
   }
 </style>
@@ -1504,14 +1514,14 @@ ${sectionsHTML}
   <div class="toolbar no-print">
       <div class="toolbar-left">
           <div>
-              <div class="toolbar-title">🪪 Student Portal &amp; Login Credentials (${classStudents.length} Students — ${classToExport})</div>
+              <div class="toolbar-title">Student Portal &amp; Login Credentials (${classStudents.length} Students — ${classToExport})</div>
               <div class="toolbar-sub">Includes Website (acscollege.com), Gender Label, Class Level &amp; Academic Stream/Sub-Track</div>
           </div>
       </div>
       <div class="toolbar-actions">
           <button id="btn-6" class="layout-btn active" onclick="document.body.className='compact-6'; document.getElementById('btn-6').classList.add('active'); document.getElementById('btn-4').classList.remove('active');">6 Cards / A4 Page</button>
           <button id="btn-4" class="layout-btn" onclick="document.body.className=''; document.getElementById('btn-4').classList.add('active'); document.getElementById('btn-6').classList.remove('active');">4 Cards / A4 Page (Large)</button>
-          <button class="print-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+          <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
       </div>
   </div>
   <div class="cards-sheet">
@@ -1623,7 +1633,7 @@ ${sectionsHTML}
     };
 
     const handleLogout = async () => {
-        await supabase.auth.signOut();
+        try { await supabase?.auth?.signOut?.(); } catch { /* Neon adapter has no auth session */ }
         setIsAdmin(false);
         setCurrentPage('home');
     };
@@ -1754,7 +1764,7 @@ ${sectionsHTML}
             const chars = (str || '').replace(/[^A-Z0-9 ]/gi, '').toUpperCase().split('');
             let html = '';
             for (let i = 0; i < length; i++) {
-                html += `<span style="display:inline-block;width:20px;height:20px;border:1px solid #000;text-align:center;line-height:20px;font-weight:700;margin-right:${spacing}px;font-size:11px;">${chars[i] === ' ' ? '&nbsp;' : (chars[i] || '')}</span>`;
+                html += `<span style="display:inline-block;width:20px;height:20px;border:1px solid #000;text-align:center;line-height:20px;font-weight:700;margin-right:${spacing}px;font-size:12px;">${chars[i] === ' ' ? '&nbsp;' : (chars[i] || '')}</span>`;
             }
             return html;
         };
@@ -1767,7 +1777,7 @@ ${sectionsHTML}
             <style>
                 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
                 * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
-                body { margin: 0; padding: 0; background: #f0f0f0; }
+                body { margin: 0; padding: 0; background: #F3F1EC; }
                 .page { 
                     width: 210mm; 
                     height: 297mm; 
@@ -1780,12 +1790,12 @@ ${sectionsHTML}
                 .header-container {
                     display: flex;
                     align-items: center;
-                    border: 2.5px solid #1e3a8a;
+                    border: 2.5px solid #4A7561;
                     padding: 15px 25px;
                     border-radius: 12px;
                     margin-bottom: 25px;
                     position: relative;
-                    background: linear-gradient(135deg, #ffffff, #f8fafc);
+                    background: linear-gradient(135deg, #ffffff, #FAF9F6);
                 }
                 .header-logo {
                     width: 100px;
@@ -1799,7 +1809,7 @@ ${sectionsHTML}
                 .header-text h1 {
                     margin: 0;
                     font-size: 32px;
-                    color: #1e3a8a;
+                    color: #4A7561;
                     font-weight: 800;
                     letter-spacing: 1px;
                     text-transform: uppercase;
@@ -1807,17 +1817,17 @@ ${sectionsHTML}
                 .header-text p {
                     margin: 4px 0;
                     font-size: 13px;
-                    color: #1e40af;
+                    color: #4A7561;
                     font-weight: 600;
                 }
                 .header-contact {
                     font-size: 16px;
                     font-weight: 800;
-                    color: #1e3a8a;
+                    color: #4A7561;
                     margin-top: 5px;
                 }
                 .section-title { 
-                    background: #f97316; 
+                    background: #C29B5C; 
                     color: #fff; 
                     display: inline-block; 
                     padding: 4px 15px; 
@@ -1828,7 +1838,7 @@ ${sectionsHTML}
                     text-transform: uppercase;
                 }
                 .field-row { display: flex; align-items: center; margin-bottom: 11px; font-size: 12px; }
-                .field-label { width: 130px; font-weight: 700; font-size: 10px; text-transform: uppercase; color: #334155; }
+                .field-label { width: 130px; font-weight: 700; font-size: 12px; text-transform: uppercase; color: #45413B; }
                 .boxed-row { display: flex; gap: 1px; }
                 .photo-box { 
                     position: absolute; 
@@ -1836,22 +1846,22 @@ ${sectionsHTML}
                     right: 15mm; 
                     width: 35mm; 
                     height: 44mm; 
-                    border: 2px dashed #64748b; 
+                    border: 2px dashed #7A746A; 
                     display: flex; 
                     flex-direction: column; 
                     align-items: center; 
                     justify-content: center; 
                     text-align: center; 
                     padding: 5px;
-                    background: #f8fafc;
+                    background: #FAF9F6;
                 }
-                .photo-box b { font-size: 12px; color: #64748b; }
-                .photo-box span { font-size: 9px; color: #94a3b8; }
+                .photo-box b { font-size: 12px; color: #7A746A; }
+                .photo-box span { font-size: 12px; color: #A8A196; }
                 .checkbox-group { display: flex; gap: 12px; }
                 .checkbox { display: flex; align-items: center; gap: 4px; font-weight: 600; }
                 .box { width: 13px; height: 13px; border: 1.5px solid #000; }
-                .underline { border-bottom: 1.5px solid #e2e8f0; flex: 1; padding: 0 5px; min-height: 18px; font-weight: 700; color: #1e293b; }
-                .meta-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 20px; }
+                .underline { border-bottom: 1.5px solid #F3F1EC; flex: 1; padding: 0 5px; min-height: 18px; font-weight: 700; color: #2E2B27; }
+                .meta-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #5C574F; margin-bottom: 20px; }
                 
                 @media print {
                     @page { size: A4; margin: 0; }
@@ -1868,28 +1878,28 @@ ${sectionsHTML}
             </style>
         </head>
         <body onload="setTimeout(()=>{window.print();},600)">
-            <div class="no-print" style="text-align:center; padding: 16px 20px; background: #1e3a8a; border-bottom: 3px solid #1e40af; display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap;">
-                <span style="color:white; font-weight:700; font-size:14px;">📄 To save as PDF: In the print dialog → change <strong>Destination</strong> to <em>"Save as PDF"</em> → click Save</span>
-                <button onclick="window.print()" style="padding: 10px 24px; background: white; color: #1e3a8a; border: none; border-radius: 8px; cursor: pointer; font-weight: 800; font-size: 14px;">🖨️ Print / Save as PDF</button>
+            <div class="no-print" style="text-align:center; padding: 16px 20px; background: #4A7561; border-bottom: 3px solid #4A7561; display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap;">
+                <span style="color:white; font-weight:700; font-size:14px;">To save as PDF: In the print dialog → change <strong>Destination</strong> to <em>"Save as PDF"</em> → click Save</span>
+                <button onclick="window.print()" style="padding: 10px 24px; background: white; color: #4A7561; border: none; border-radius: 8px; cursor: pointer; font-weight: 800; font-size: 14px;">Print / Save as PDF</button>
             </div>
             <div class="page">
-                ${d.inquiryNo ? `<div style="position:absolute; top:40px; right:40px; color:#dc2626; border:3px solid #dc2626; padding:8px 15px; border-radius:4px; font-weight:900; font-size:16px; transform:rotate(-5deg); z-index:100;">INQUIRY #: ${d.inquiryNo}</div>` : ''}
+                ${d.inquiryNo ? `<div style="position:absolute; top:40px; right:40px; color:#B4463C; border:3px solid #B4463C; padding:8px 15px; border-radius:4px; font-weight:900; font-size:16px; transform:rotate(-5deg); z-index:100;">INQUIRY #: ${d.inquiryNo}</div>` : ''}
                 <div class="header-container">
                     <img src="/logo.png" class="header-logo" onerror="this.style.display='none'" />
                     <div class="header-text">
                         <h1>ACS School & College</h1>
                         <p>Main Jhang Road Near Attock Petrol Pump, Painsra, Faisalabad</p>
-                        <div class="header-contact">📞 0300-1333275</div>
+                        <div class="header-contact">0300-1333275</div>
                     </div>
                 </div>
 
                 <div class="meta-header">
-                    <div>APPLYING FOR: <span style="color:#1e3a8a; border-bottom:1px solid #1e3a8a; min-width:80px; display:inline-block">${d.applyingFor}</span></div>
-                    <div>DATE: <span style="color:#1e3a8a; border-bottom:1px solid #1e3a8a; min-width:80px; display:inline-block">${d.applicationDate}</span></div>
+                    <div>APPLYING FOR: <span style="color:#4A7561; border-bottom:1px solid #4A7561; min-width:80px; display:inline-block">${d.applyingFor}</span></div>
+                    <div>DATE: <span style="color:#4A7561; border-bottom:1px solid #4A7561; min-width:80px; display:inline-block">${d.applicationDate}</span></div>
                 </div>
 
                 <div style="text-align:center; margin: 10px 0;">
-                    <span style="background:#1e3a8a; color:#fff; padding:6px 40px; border-radius:6px; font-weight:900; font-size:18px; letter-spacing:1px; border:2px solid #1e3a8a; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">ADMISSION FORM</span>
+                    <span style="background:#4A7561; color:#fff; padding:6px 40px; border-radius:6px; font-weight:900; font-size:18px; letter-spacing:1px; border:2px solid #4A7561; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">ADMISSION FORM</span>
                 </div>
 
                 <div class="photo-box">
@@ -1899,8 +1909,8 @@ ${sectionsHTML}
                     `}
                 </div>
 
-                <div class="section-title" style="background:#1e3a8a; margin-top: 45px;">Student's Information</div>
-                <p style="font-size:9px; color:#64748b; margin:-4px 0 8px; font-weight:600;">USE CAPITAL LETTERS ONLY</p>
+                <div class="section-title" style="background:#4A7561; margin-top: 45px;">Student's Information</div>
+                <p style="font-size:12px; color:#7A746A; margin:-4px 0 8px; font-weight:600;">USE CAPITAL LETTERS ONLY</p>
 
                 <div class="field-row">
                     <div class="field-label">Student Name:</div>
@@ -1938,45 +1948,45 @@ ${sectionsHTML}
                             `;
                         })()}
                     </div>
-                    <div style="margin-left: 15px; font-weight:800; font-size:10px; color:#475569;">NATIONALITY: <span class="underline" style="min-width:100px; display:inline-block">${d.nationality || 'PAKISTANI'}</span></div>
+                    <div style="margin-left: 15px; font-weight:800; font-size:12px; color:#5C574F;">NATIONALITY: <span class="underline" style="min-width:100px; display:inline-block">${d.nationality || 'PAKISTANI'}</span></div>
                 </div>
 
                 <div class="field-row" style="margin-top:2px;">
                     <div class="field-label">Gender:</div>
                     <div class="checkbox-group">
-                        <div class="checkbox"><div class="box" style="${d.gender === 'Male' ? 'background:#1e3a8a' : ''}"></div> MALE</div>
-                        <div class="checkbox"><div class="box" style="${d.gender === 'Female' ? 'background:#1e3a8a' : ''}"></div> FEMALE</div>
+                        <div class="checkbox"><div class="box" style="${d.gender === 'Male' ? 'background:#4A7561' : ''}"></div> MALE</div>
+                        <div class="checkbox"><div class="box" style="${d.gender === 'Female' ? 'background:#4A7561' : ''}"></div> FEMALE</div>
                     </div>
-                    <div style="margin-left: 30px; font-weight:800; font-size:10px; color:#475569;">RELIGION: <span class="underline" style="min-width:130px; display:inline-block">${d.religion || 'ISLAM'}</span></div>
+                    <div style="margin-left: 30px; font-weight:800; font-size:12px; color:#5C574F;">RELIGION: <span class="underline" style="min-width:130px; display:inline-block">${d.religion || 'ISLAM'}</span></div>
                 </div>
 
-                <div class="section-title" style="background:#0f766e">Health & Medical Info</div>
+                <div class="section-title" style="background:#2A4052">Health & Medical Info</div>
                 <div class="field-row">
                     <div class="field-label" style="width:100px;">Allergies:</div>
                     <div class="checkbox-group">
-                        <div class="checkbox"><div class="box" style="${d.allergies === 'Yes' ? 'background:#0f766e' : ''}"></div> YES</div>
-                        <div class="checkbox"><div class="box" style="${d.allergies === 'No' ? 'background:#0f766e' : ''}"></div> NO</div>
+                        <div class="checkbox"><div class="box" style="${d.allergies === 'Yes' ? 'background:#2A4052' : ''}"></div> YES</div>
+                        <div class="checkbox"><div class="box" style="${d.allergies === 'No' ? 'background:#2A4052' : ''}"></div> NO</div>
                     </div>
-                    <div style="margin-left:20px; font-weight:700; font-size:10px;">DETAILS: <span class="underline">${d.allergiesDetails}</span></div>
+                    <div style="margin-left:20px; font-weight:700; font-size:12px;">DETAILS: <span class="underline">${d.allergiesDetails}</span></div>
                 </div>
                 <div class="field-row">
                     <div class="field-label" style="width:160px;">Chronic Condition:</div>
                     <div class="checkbox-group">
-                        <div class="checkbox"><div class="box" style="${d.chronicCondition === 'Yes' ? 'background:#0f766e' : ''}"></div> YES</div>
-                        <div class="checkbox"><div class="box" style="${d.chronicCondition === 'No' ? 'background:#0f766e' : ''}"></div> NO</div>
+                        <div class="checkbox"><div class="box" style="${d.chronicCondition === 'Yes' ? 'background:#2A4052' : ''}"></div> YES</div>
+                        <div class="checkbox"><div class="box" style="${d.chronicCondition === 'No' ? 'background:#2A4052' : ''}"></div> NO</div>
                     </div>
-                    <div style="margin-left:20px; font-weight:700; font-size:10px;">DETAILS: <span class="underline">${d.chronicConditionDetails}</span></div>
+                    <div style="margin-left:20px; font-weight:700; font-size:12px;">DETAILS: <span class="underline">${d.chronicConditionDetails}</span></div>
                 </div>
                 <div class="field-row">
                     <div class="field-label" style="width:220px;">Regular Medication:</div>
                     <div class="checkbox-group">
-                        <div class="checkbox"><div class="box" style="${d.medication === 'Yes' ? 'background:#0f766e' : ''}"></div> YES</div>
-                        <div class="checkbox"><div class="box" style="${d.medication === 'No' ? 'background:#0f766e' : ''}"></div> NO</div>
+                        <div class="checkbox"><div class="box" style="${d.medication === 'Yes' ? 'background:#2A4052' : ''}"></div> YES</div>
+                        <div class="checkbox"><div class="box" style="${d.medication === 'No' ? 'background:#2A4052' : ''}"></div> NO</div>
                     </div>
-                    <div style="margin-left:20px; font-weight:700; font-size:10px; flex:1;">DETAILS: <span class="underline">${d.medicationDetails}</span></div>
+                    <div style="margin-left:20px; font-weight:700; font-size:12px; flex:1;">DETAILS: <span class="underline">${d.medicationDetails}</span></div>
                 </div>
 
-                <div class="section-title" style="background:#b91c1c">Parents Information</div>
+                <div class="section-title" style="background:#9C3A31">Parents Information</div>
                 <div class="field-row">
                     <div class="field-label">Father Name:</div>
                     <div class="boxed-row">${boxChars(d.fatherName, 25)}</div>
@@ -1995,47 +2005,47 @@ ${sectionsHTML}
                             `;
                         })()}
                     </div>
-                    <div style="margin-left:15px; font-weight:800; font-size:10px; color:#475569;">CONTACT: <span class="underline" style="min-width:130px; display:inline-block">${d.contact}</span></div>
+                    <div style="margin-left:15px; font-weight:800; font-size:12px; color:#5C574F;">CONTACT: <span class="underline" style="min-width:130px; display:inline-block">${d.contact}</span></div>
                 </div>
                 <div class="field-row" style="margin-top:5px;">
                     <div class="field-label">Address:</div>
                     <span class="underline">${d.address}</span>
-                    <div style="margin-left:15px; font-weight:800; font-size:10px; color:#475569;">WHATSAPP: <span class="underline" style="min-width:120px; display:inline-block">${d.whatsapp}</span></div>
+                    <div style="margin-left:15px; font-weight:800; font-size:12px; color:#5C574F;">WHATSAPP: <span class="underline" style="min-width:120px; display:inline-block">${d.whatsapp}</span></div>
                 </div>
                 <div class="field-row" style="margin-top:5px;">
                     <div class="field-label">Agreed Monthly Fee:</div>
                     <div class="underline" style="max-width:200px">RS ${d.monthlyFee || '__________'}</div>
                 </div>
 
-                <div class="section-title" style="background:#1e293b; padding: 3px 20px;">UNDERTAKING</div>
-                <div style="font-size:10px; line-height:1.5; color:#334155; padding: 0 10px;">
+                <div class="section-title" style="background:#2E2B27; padding: 3px 20px;">UNDERTAKING</div>
+                <div style="font-size:12px; line-height:1.5; color:#45413B; padding: 0 10px;">
                     <b>I solemnly declare that:</b>
                     <div style="margin-left:15px;">
                         • I will abide by all rules and regulations of the school.<br>
                         • I will pay all dues/fees promptly as per schedule.<br>
-                        • <span style="color:#b91c1c; font-weight:700;">All information provided above is correct and true.</span><br>
+                        • <span style="color:#9C3A31; font-weight:700;">All information provided above is correct and true.</span><br>
                         • Fees once paid are <span style="font-weight:700;">non-refundable</span> in any situation.<br>
                         • Admission is provisional until all required documents are submitted.
                     </div>
                 </div>
                 
                 <div style="display:flex; justify-content:flex-end; margin-top:20px;">
-                    <div style="text-align:center; width:180px; border-top:1.5px solid #1e293b; padding-top:5px; font-size:11px; font-weight:800; color:#1e293b;">PARENT'S SIGNATURE</div>
+                    <div style="text-align:center; width:180px; border-top:1.5px solid #2E2B27; padding-top:5px; font-size:12px; font-weight:800; color:#2E2B27;">PARENT'S SIGNATURE</div>
                 </div>
 
-                <div class="section-title" style="background:#4338ca">Required Documents</div>
-                <div style="display:flex; gap:30px; font-size:10px; font-weight:700; margin-left:10px; color:#4338ca;">
-                    <div class="checkbox"><div class="box" style="${d.docs.photos ? 'background:#4338ca' : ''}"></div> 4 PASSPORT PHOTOS</div>
-                    <div class="checkbox"><div class="box" style="${d.docs.bform ? 'background:#4338ca' : ''}"></div> COPY OF B-FORM</div>
-                    <div class="checkbox"><div class="box" style="${d.docs.cnic ? 'background:#4338ca' : ''}"></div> COPY OF PARENT CNIC</div>
+                <div class="section-title" style="background:#6E9580">Required Documents</div>
+                <div style="display:flex; gap:30px; font-size:12px; font-weight:700; margin-left:10px; color:#6E9580;">
+                    <div class="checkbox"><div class="box" style="${d.docs.photos ? 'background:#6E9580' : ''}"></div> 4 PASSPORT PHOTOS</div>
+                    <div class="checkbox"><div class="box" style="${d.docs.bform ? 'background:#6E9580' : ''}"></div> COPY OF B-FORM</div>
+                    <div class="checkbox"><div class="box" style="${d.docs.cnic ? 'background:#6E9580' : ''}"></div> COPY OF PARENT CNIC</div>
                 </div>
 
                 <div style="display:flex; justify-content:flex-end; margin-top:15px;">
-                    <div style="text-align:center; width:180px; border-top:1.5px solid #1e293b; padding-top:5px; font-size:11px; font-weight:800; color:#b91c1c;">PRINCIPAL'S SIGNATURE</div>
+                    <div style="text-align:center; width:180px; border-top:1.5px solid #2E2B27; padding-top:5px; font-size:12px; font-weight:800; color:#9C3A31;">PRINCIPAL'S SIGNATURE</div>
                 </div>
 
                 <!-- Footer Line -->
-                <div style="position:absolute; bottom:15mm; left:20mm; right:20mm; height:1px; background:#e2e8f0;"></div>
+                <div style="position:absolute; bottom:15mm; left:20mm; right:20mm; height:1px; background:#F3F1EC;"></div>
             </div>
         </body>
         </html>`;
@@ -2060,22 +2070,22 @@ ${sectionsHTML}
             <title>Inquiry Record - ${inquiry.inquiry_no}</title>
             <style>
                 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap');
-                body { font-family: 'Inter', sans-serif; margin: 0; padding: 40px; background: #f8fafc; }
-                .card { background: white; max-width: 500px; margin: auto; padding: 30px; border-top: 6px solid #1a3a6b; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-                .header { text-align: center; margin-bottom: 25px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; }
-                .header h1 { margin: 0; color: #1a3a6b; font-size: 22px; }
-                .row { display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f8fafc; }
-                .label { color: #64748b; font-weight: 600; font-size: 13px; }
-                .value { color: #1e293b; font-weight: 800; font-size: 14px; }
-                .inq-no { background: #fef08a; color: #854d0e; padding: 5px 12px; border-radius: 6px; font-weight: 800; display: inline-block; margin-bottom: 20px; }
-                @media print { .no-print { display: none; } body { background: white; padding: 20px; } .card { box-shadow: none; border: 2px solid #1a3a6b; } }
+                body { font-family: 'Inter', sans-serif; margin: 0; padding: 40px; background: #FAF9F6; }
+                .card { background: white; max-width: 500px; margin: auto; padding: 30px; border-top: 6px solid #2F5C4A; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+                .header { text-align: center; margin-bottom: 25px; border-bottom: 2px solid #FAF9F6; padding-bottom: 15px; }
+                .header h1 { margin: 0; color: #2F5C4A; font-size: 22px; }
+                .row { display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #FAF9F6; }
+                .label { color: #7A746A; font-weight: 600; font-size: 13px; }
+                .value { color: #2E2B27; font-weight: 800; font-size: 14px; }
+                .inq-no { background: #E6D0A8; color: #6F5332; padding: 5px 12px; border-radius: 6px; font-weight: 800; display: inline-block; margin-bottom: 20px; }
+                @media print { .no-print { display: none; } body { background: white; padding: 20px; } .card { box-shadow: none; border: 2px solid #2F5C4A; } }
             </style>
         </head>
         <body>
             <div class="card">
                 <div class="header">
                     <h1>${schoolName}</h1>
-                    <p style="color: #64748b; font-size: 12px; margin-top: 5px;">Prospective Student Inquiry</p>
+                    <p style="color: #7A746A; font-size: 12px; margin-top: 5px;">Prospective Student Inquiry</p>
                 </div>
                 
                 <div style="text-align: center;">
@@ -2086,28 +2096,28 @@ ${sectionsHTML}
                 <div class="row"><span class="label">Contact:</span> <span class="value">${inquiry.contact}</span></div>
                 <div class="row"><span class="label">Applying For:</span> <span class="value">${inquiry.class_applying || '—'}</span></div>
                 
-                <div style="margin: 15px 0; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #fafafa;">
-                    <div style="font-size: 11px; font-weight: 700; color: #1a3a6b; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">FEE STRUCTURE</div>
-                    <div class="row" style="border:none; margin:0; padding:4px 0;"><span class="label" style="font-size:11px;">Admission Fee:</span> <span class="value" style="font-size:11px;">Rs. ${inquiry.admission_fee || 0}</span></div>
-                    <div class="row" style="border:none; margin:0; padding:4px 0;"><span class="label" style="font-size:11px;">Monthly Fee:</span> <span class="value" style="font-size:11px;">Rs. ${inquiry.monthly_fee || 0}</span></div>
-                    <div class="row" style="border:none; margin:0; padding:4px 0;"><span class="label" style="font-size:11px;">Paper Fund:</span> <span class="value" style="font-size:11px;">Rs. ${inquiry.paper_fund || 0}</span></div>
-                    <div class="row" style="border:none; margin:0; padding:10px 0 0 0; border-top: 1.5px solid #1a3a6b;"><span class="label" style="color:#1a3a6b; font-weight:800;">TOTAL AGREED:</span> <span class="value" style="color:#1a3a6b; font-size:15px;">Rs. ${inquiry.quoted_fee || 0}</span></div>
+                <div style="margin: 15px 0; border: 1px solid #F3F1EC; border-radius: 8px; padding: 12px; background: #FAF9F6;">
+                    <div style="font-size: 12px; font-weight: 700; color: #2F5C4A; margin-bottom: 8px; border-bottom: 1px solid #F3F1EC; padding-bottom: 4px;">FEE STRUCTURE</div>
+                    <div class="row" style="border:none; margin:0; padding:4px 0;"><span class="label" style="font-size:12px;">Admission Fee:</span> <span class="value" style="font-size:12px;">Rs. ${inquiry.admission_fee || 0}</span></div>
+                    <div class="row" style="border:none; margin:0; padding:4px 0;"><span class="label" style="font-size:12px;">Monthly Fee:</span> <span class="value" style="font-size:12px;">Rs. ${inquiry.monthly_fee || 0}</span></div>
+                    <div class="row" style="border:none; margin:0; padding:4px 0;"><span class="label" style="font-size:12px;">Paper Fund:</span> <span class="value" style="font-size:12px;">Rs. ${inquiry.paper_fund || 0}</span></div>
+                    <div class="row" style="border:none; margin:0; padding:10px 0 0 0; border-top: 1.5px solid #2F5C4A;"><span class="label" style="color:#2F5C4A; font-weight:800;">TOTAL AGREED:</span> <span class="value" style="color:#2F5C4A; font-size:15px;">Rs. ${inquiry.quoted_fee || 0}</span></div>
                 </div>
 
                 <div class="row"><span class="label">Date:</span> <span class="value">${new Date(inquiry.created_at).toLocaleDateString('en-GB')}</span></div>
                 
                 <div style="margin-top: 20px;">
                     <div class="label" style="margin-bottom: 8px;">Notes:</div>
-                    <div style="background: #f8fafc; padding: 12px; border-radius: 8px; font-size: 13px; color: #475569; min-height: 60px;">${inquiry.notes || 'No additional notes provided.'}</div>
+                    <div style="background: #FAF9F6; padding: 12px; border-radius: 8px; font-size: 13px; color: #5C574F; min-height: 60px;">${inquiry.notes || 'No additional notes provided.'}</div>
                 </div>
 
-                <div style="margin-top: 40px; text-align: center; font-size: 11px; color: #94a3b8; font-style: italic;">
+                <div style="margin-top: 40px; text-align: center; font-size: 12px; color: #A8A196; font-style: italic;">
                     Please bring this slip for admission confirmation.<br>
                     Generated on ${today}
                 </div>
             </div>
             <div style="text-align:center; margin-top: 20px;" class="no-print">
-                <button onclick="window.print()" style="padding: 10px 25px; background: #1a3a6b; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 700;">Print Slip</button>
+                <button onclick="window.print()" style="padding: 10px 25px; background: #2F5C4A; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 700;">Print Slip</button>
             </div>
         </body>
         </html>
@@ -2130,46 +2140,46 @@ ${sectionsHTML}
         const voucherNo = `V-${Math.floor(Math.random() * 90000) + 10000}`;
 
         const generatePart = (label) => `
-            <div style="flex: 1; border: 1.5px solid #1a3a6b; padding: 15px; background: white; position: relative; min-width: 0;">
-                <div style="background: #1a3a6b; color: white; padding: 8px; text-align: center; font-weight: 800; font-size: 13px; margin: -15px -15px 15px -15px; text-transform: uppercase;">
+            <div style="flex: 1; border: 1.5px solid #2F5C4A; padding: 15px; background: white; position: relative; min-width: 0;">
+                <div style="background: #2F5C4A; color: white; padding: 8px; text-align: center; font-weight: 800; font-size: 13px; margin: -15px -15px 15px -15px; text-transform: uppercase;">
                     ${schoolName}
                 </div>
                 
-                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 5px;">
-                    <div style="font-size: 10px; font-weight: 700; color: #1a3a6b;">${label}</div>
-                    <div style="font-size: 9px; color: #64748b;">${today}</div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px dashed #F3F1EC; padding-bottom: 5px;">
+                    <div style="font-size: 12px; font-weight: 700; color: #2F5C4A;">${label}</div>
+                    <div style="font-size: 12px; color: #7A746A;">${today}</div>
                 </div>
 
-                <div style="background: #fef08a; display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 10px; font-weight: 800; color: #854d0e; margin-bottom: 10px;">
+                <div style="background: #E6D0A8; display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 800; color: #6F5332; margin-bottom: 10px;">
                     INQ #: ${inquiry.inquiry_no}
                 </div>
 
-                <div style="font-size: 11px; margin-bottom: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><strong>Name:</strong> ${inquiry.name}</div>
-                <div style="font-size: 11px; margin-bottom: 5px;"><strong>Class:</strong> ${inquiry.class_applying || '—'}</div>
-                <div style="font-size: 11px; margin-bottom: 15px;"><strong>Voucher #:</strong> ${voucherNo}</div>
+                <div style="font-size: 12px; margin-bottom: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><strong>Name:</strong> ${inquiry.name}</div>
+                <div style="font-size: 12px; margin-bottom: 5px;"><strong>Class:</strong> ${inquiry.class_applying || '—'}</div>
+                <div style="font-size: 12px; margin-bottom: 15px;"><strong>Voucher #:</strong> ${voucherNo}</div>
 
-                <table style="width: 100%; border-collapse: collapse; font-size: 10px;">
-                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                    <tr style="border-bottom: 1px solid #F3F1EC;">
                         <td style="padding: 6px 0;">Admission Fee</td>
                         <td style="text-align: right; padding: 6px 0;">Rs. ${admissionFee}</td>
                     </tr>
-                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <tr style="border-bottom: 1px solid #F3F1EC;">
                         <td style="padding: 6px 0;">Paper Fund</td>
                         <td style="text-align: right; padding: 6px 0;">Rs. ${paperFund}</td>
                     </tr>
-                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <tr style="border-bottom: 1px solid #F3F1EC;">
                         <td style="padding: 6px 0;">Monthly Fee</td>
                         <td style="text-align: right; padding: 6px 0;">Rs. ${monthlyFee}</td>
                     </tr>
-                    <tr style="font-weight: 900; color: #1a3a6b; font-size: 12px; border-top: 2px solid #1a3a6b;">
+                    <tr style="font-weight: 900; color: #2F5C4A; font-size: 12px; border-top: 2px solid #2F5C4A;">
                         <td style="padding: 10px 0;">TOTAL</td>
                         <td style="text-align: right; padding: 10px 0;">Rs. ${total}</td>
                     </tr>
                 </table>
 
-                <div style="margin-top: 35px; display: flex; justify-content: space-between; font-size: 8px; color: #64748b;">
-                    <div style="text-align: center; width: 45%; border-top: 1px solid #94a3b8; padding-top: 5px;">Depositor Signature</div>
-                    <div style="text-align: center; width: 45%; border-top: 1px solid #94a3b8; padding-top: 5px;">Cashier Signature</div>
+                <div style="margin-top: 35px; display: flex; justify-content: space-between; font-size: 12px; color: #7A746A;">
+                    <div style="text-align: center; width: 45%; border-top: 1px solid #A8A196; padding-top: 5px;">Depositor Signature</div>
+                    <div style="text-align: center; width: 45%; border-top: 1px solid #A8A196; padding-top: 5px;">Cashier Signature</div>
                 </div>
             </div>
         `;
@@ -2181,7 +2191,7 @@ ${sectionsHTML}
             <title>Fee Voucher - ${inquiry.inquiry_no}</title>
             <style>
                 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
-                body { font-family: 'Inter', sans-serif; margin: 0; padding: 20px; background: #f1f5f9; }
+                body { font-family: 'Inter', sans-serif; margin: 0; padding: 20px; background: #FAF9F6; }
                 .container { display: flex; gap: 15px; max-width: 1100px; margin: auto; }
                 @media print { 
                     .no-print { display: none; }
@@ -2192,13 +2202,13 @@ ${sectionsHTML}
         </head>
         <body>
             <div class="no-print" style="text-align:center; padding: 20px;">
-                <button onclick="window.print()" style="padding: 12px 30px; background: #1a3a6b; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 800;">Print 3-Part Voucher</button>
+                <button onclick="window.print()" style="padding: 12px 30px; background: #2F5C4A; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 800;">Print 3-Part Voucher</button>
             </div>
             <div class="container">
                 ${generatePart('BANK COPY')}
-                <div style="width: 1px; border-left: 1px dashed #94a3b8; margin: 0 5px;"></div>
+                <div style="width: 1px; border-left: 1px dashed #A8A196; margin: 0 5px;"></div>
                 ${generatePart('OFFICE COPY')}
-                <div style="width: 1px; border-left: 1px dashed #94a3b8; margin: 0 5px;"></div>
+                <div style="width: 1px; border-left: 1px dashed #A8A196; margin: 0 5px;"></div>
                 ${generatePart('STUDENT COPY')}
             </div>
         </body>
@@ -2220,7 +2230,7 @@ ${sectionsHTML}
             const chars = String(str || '').replace(/[^A-Z0-9 ]/gi, '').toUpperCase().split('');
             let html = '';
             for (let i = 0; i < length; i++) {
-                html += `<span style="display:inline-block;width:20px;height:20px;border:1px solid #000;text-align:center;line-height:20px;font-weight:700;margin-right:${spacing}px;font-size:11px;">${chars[i] === ' ' ? '&nbsp;' : (chars[i] || '')}</span>`;
+                html += `<span style="display:inline-block;width:20px;height:20px;border:1px solid #000;text-align:center;line-height:20px;font-weight:700;margin-right:${spacing}px;font-size:12px;">${chars[i] === ' ' ? '&nbsp;' : (chars[i] || '')}</span>`;
             }
             return html;
         };
@@ -2255,53 +2265,53 @@ ${sectionsHTML}
                 <div class="header-text">
                     <h1>ACS School &amp; College</h1>
                     <p>Main Jhang Road Near Attock Petrol Pump, Painsra, Faisalabad</p>
-                    <div class="header-contact">📞 0300-1333275</div>
+                    <div class="header-contact">0300-1333275</div>
                 </div>
             </div>
             <div class="meta-header">
-                <div>APPLYING FOR: <span style="color:#1e3a8a;border-bottom:1px solid #1e3a8a;min-width:80px;display:inline-block">${applyingFor}</span></div>
-                ${serialNumber ? `<div>SERIAL #: <span style="color:#7c3aed;font-weight:900">${serialNumber}</span></div>` : ''}
-                <div>DATE: <span style="color:#1e3a8a;border-bottom:1px solid #1e3a8a;min-width:80px;display:inline-block">${applicationDate}</span></div>
+                <div>APPLYING FOR: <span style="color:#4A7561;border-bottom:1px solid #4A7561;min-width:80px;display:inline-block">${applyingFor}</span></div>
+                ${serialNumber ? `<div>SERIAL #: <span style="color:#997399;font-weight:900">${serialNumber}</span></div>` : ''}
+                <div>DATE: <span style="color:#4A7561;border-bottom:1px solid #4A7561;min-width:80px;display:inline-block">${applicationDate}</span></div>
             </div>
             <div style="text-align:center;margin:10px 0">
-                <span style="background:#1e3a8a;color:#fff;padding:6px 40px;border-radius:6px;font-weight:900;font-size:18px;letter-spacing:1px;border:2px solid #1e3a8a">ADMISSION FORM</span>
+                <span style="background:#4A7561;color:#fff;padding:6px 40px;border-radius:6px;font-weight:900;font-size:18px;letter-spacing:1px;border:2px solid #4A7561">ADMISSION FORM</span>
             </div>
             <div class="photo-box">
                 ${photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover" />` : '<b>Photograph</b><span>(Passport Size)</span>'}
             </div>
-            <div class="section-title" style="background:#1e3a8a; margin-top: 35px;">Student's Information</div>
-            <p style="font-size:9px;color:#64748b;margin:-4px 0 8px;font-weight:600">USE CAPITAL LETTERS ONLY</p>
+            <div class="section-title" style="background:#4A7561; margin-top: 35px;">Student's Information</div>
+            <p style="font-size:12px;color:#7A746A;margin:-4px 0 8px;font-weight:600">USE CAPITAL LETTERS ONLY</p>
             <div class="field-row"><div class="field-label">Student Name:</div><div class="boxed-row">${boxChars(studentName, 25)}</div></div>
             <div class="field-row"><div class="field-label">B-Form No:</div><div class="boxed-row">${(() => { const clean = bForm.replace(/\D/g, ''); return boxChars(clean.substring(0, 5), 5) + '<span style="margin:0 2px;font-weight:bold">-</span>' + boxChars(clean.substring(5, 12), 7) + '<span style="margin:0 2px;font-weight:bold">-</span>' + boxChars(clean.substring(12, 13), 1); })()}</div></div>
-            <div class="field-row"><div class="field-label">Date of Birth:</div><div class="boxed-row">${(() => { const normalized = normalizeDate(dob); const parts = normalized.split('-'); return boxChars(parts[2] || '', 2) + '<span style="margin:0 2px;font-weight:bold">-</span>' + boxChars(parts[1] || '', 2) + '<span style="margin:0 2px;font-weight:bold">-</span>' + boxChars(parts[0] || '', 4); })()}</div><div style="margin-left:15px;font-weight:800;font-size:10px;color:#475569">NATIONALITY: <span class="underline" style="min-width:100px;display:inline-block">${nationality}</span></div></div>
-            <div class="field-row" style="margin-top:2px"><div class="field-label">Gender:</div><div class="checkbox-group"><div class="checkbox"><div class="box" style="${gender === 'Male' ? 'background:#1e3a8a' : ''}"></div> MALE</div><div class="checkbox"><div class="box" style="${gender === 'Female' ? 'background:#1e3a8a' : ''}"></div> FEMALE</div></div><div style="margin-left:30px;font-weight:800;font-size:10px;color:#475569">RELIGION: <span class="underline" style="min-width:130px;display:inline-block">${religion}</span></div></div>
-            <div class="section-title" style="background:#0f766e">Health &amp; Medical Info</div>
-            <div class="field-row"><div class="field-label" style="width:100px">Allergies:</div><div class="checkbox-group"><div class="checkbox"><div class="box" style="${allergies === 'Yes' ? 'background:#0f766e' : ''}"></div> YES</div><div class="checkbox"><div class="box" style="${allergies === 'No' ? 'background:#0f766e' : ''}"></div> NO</div></div><div style="margin-left:20px;font-weight:700;font-size:10px">DETAILS: <span class="underline">${allergiesDetails}</span></div></div>
-            <div class="field-row"><div class="field-label" style="width:160px">Chronic Condition:</div><div class="checkbox-group"><div class="checkbox"><div class="box" style="${chronicCondition === 'Yes' ? 'background:#0f766e' : ''}"></div> YES</div><div class="checkbox"><div class="box" style="${chronicCondition === 'No' ? 'background:#0f766e' : ''}"></div> NO</div></div><div style="margin-left:20px;font-weight:700;font-size:10px">DETAILS: <span class="underline">${chronicConditionDetails}</span></div></div>
-            <div class="field-row"><div class="field-label" style="width:220px">Regular Medication:</div><div class="checkbox-group"><div class="checkbox"><div class="box" style="${medication === 'Yes' ? 'background:#0f766e' : ''}"></div> YES</div><div class="checkbox"><div class="box" style="${medication === 'No' ? 'background:#0f766e' : ''}"></div> NO</div></div><div style="margin-left:20px;font-weight:700;font-size:10px;flex:1">DETAILS: <span class="underline">${medicationDetails}</span></div></div>
-            <div class="section-title" style="background:#b91c1c">Parents Information</div>
+            <div class="field-row"><div class="field-label">Date of Birth:</div><div class="boxed-row">${(() => { const normalized = normalizeDate(dob); const parts = normalized.split('-'); return boxChars(parts[2] || '', 2) + '<span style="margin:0 2px;font-weight:bold">-</span>' + boxChars(parts[1] || '', 2) + '<span style="margin:0 2px;font-weight:bold">-</span>' + boxChars(parts[0] || '', 4); })()}</div><div style="margin-left:15px;font-weight:800;font-size:12px;color:#5C574F">NATIONALITY: <span class="underline" style="min-width:100px;display:inline-block">${nationality}</span></div></div>
+            <div class="field-row" style="margin-top:2px"><div class="field-label">Gender:</div><div class="checkbox-group"><div class="checkbox"><div class="box" style="${gender === 'Male' ? 'background:#4A7561' : ''}"></div> MALE</div><div class="checkbox"><div class="box" style="${gender === 'Female' ? 'background:#4A7561' : ''}"></div> FEMALE</div></div><div style="margin-left:30px;font-weight:800;font-size:12px;color:#5C574F">RELIGION: <span class="underline" style="min-width:130px;display:inline-block">${religion}</span></div></div>
+            <div class="section-title" style="background:#2A4052">Health &amp; Medical Info</div>
+            <div class="field-row"><div class="field-label" style="width:100px">Allergies:</div><div class="checkbox-group"><div class="checkbox"><div class="box" style="${allergies === 'Yes' ? 'background:#2A4052' : ''}"></div> YES</div><div class="checkbox"><div class="box" style="${allergies === 'No' ? 'background:#2A4052' : ''}"></div> NO</div></div><div style="margin-left:20px;font-weight:700;font-size:12px">DETAILS: <span class="underline">${allergiesDetails}</span></div></div>
+            <div class="field-row"><div class="field-label" style="width:160px">Chronic Condition:</div><div class="checkbox-group"><div class="checkbox"><div class="box" style="${chronicCondition === 'Yes' ? 'background:#2A4052' : ''}"></div> YES</div><div class="checkbox"><div class="box" style="${chronicCondition === 'No' ? 'background:#2A4052' : ''}"></div> NO</div></div><div style="margin-left:20px;font-weight:700;font-size:12px">DETAILS: <span class="underline">${chronicConditionDetails}</span></div></div>
+            <div class="field-row"><div class="field-label" style="width:220px">Regular Medication:</div><div class="checkbox-group"><div class="checkbox"><div class="box" style="${medication === 'Yes' ? 'background:#2A4052' : ''}"></div> YES</div><div class="checkbox"><div class="box" style="${medication === 'No' ? 'background:#2A4052' : ''}"></div> NO</div></div><div style="margin-left:20px;font-weight:700;font-size:12px;flex:1">DETAILS: <span class="underline">${medicationDetails}</span></div></div>
+            <div class="section-title" style="background:#9C3A31">Parents Information</div>
             <div class="field-row"><div class="field-label">Father Name:</div><div class="boxed-row">${boxChars(fatherName, 25)}</div></div>
-            <div class="field-row"><div class="field-label">Father CNIC:</div><div class="boxed-row">${(() => { const clean = fatherCnic.replace(/\D/g, ''); return boxChars(clean.substring(0, 5), 5) + '<span style="margin:0 2px;font-weight:bold">-</span>' + boxChars(clean.substring(5, 12), 7) + '<span style="margin:0 2px;font-weight:bold">-</span>' + boxChars(clean.substring(12, 13), 1); })()}</div><div style="margin-left:15px;font-weight:800;font-size:10px;color:#475569">CONTACT: <span class="underline" style="min-width:130px;display:inline-block">${contact}</span></div></div>
-            <div class="field-row" style="margin-top:5px"><div class="field-label">Address:</div><span class="underline">${address}</span><div style="margin-left:15px;font-weight:800;font-size:10px;color:#475569">WHATSAPP: <span class="underline" style="min-width:120px;display:inline-block">${whatsapp}</span></div></div>
+            <div class="field-row"><div class="field-label">Father CNIC:</div><div class="boxed-row">${(() => { const clean = fatherCnic.replace(/\D/g, ''); return boxChars(clean.substring(0, 5), 5) + '<span style="margin:0 2px;font-weight:bold">-</span>' + boxChars(clean.substring(5, 12), 7) + '<span style="margin:0 2px;font-weight:bold">-</span>' + boxChars(clean.substring(12, 13), 1); })()}</div><div style="margin-left:15px;font-weight:800;font-size:12px;color:#5C574F">CONTACT: <span class="underline" style="min-width:130px;display:inline-block">${contact}</span></div></div>
+            <div class="field-row" style="margin-top:5px"><div class="field-label">Address:</div><span class="underline">${address}</span><div style="margin-left:15px;font-weight:800;font-size:12px;color:#5C574F">WHATSAPP: <span class="underline" style="min-width:120px;display:inline-block">${whatsapp}</span></div></div>
             <div class="field-row" style="margin-top:5px"><div class="field-label">Agreed Monthly Fee:</div><div class="underline" style="max-width:200px">RS ${monthlyFee || '__________'}</div></div>
-            <div class="section-title" style="background:#1e293b;padding:3px 20px">UNDERTAKING</div>
-            <div style="font-size:10px;line-height:1.5;color:#334155;padding:0 10px">
+            <div class="section-title" style="background:#2E2B27;padding:3px 20px">UNDERTAKING</div>
+            <div style="font-size:12px;line-height:1.5;color:#45413B;padding:0 10px">
                 <b>I solemnly declare that:</b>
-                <div style="margin-left:15px">• I will abide by all rules and regulations of the school.<br>• I will pay all dues/fees promptly as per schedule.<br>• <span style="color:#b91c1c;font-weight:700">All information provided above is correct and true.</span><br>• Fees once paid are <span style="font-weight:700">non-refundable</span> in any situation.<br>• Admission is provisional until all required documents are submitted.</div>
+                <div style="margin-left:15px">• I will abide by all rules and regulations of the school.<br>• I will pay all dues/fees promptly as per schedule.<br>• <span style="color:#9C3A31;font-weight:700">All information provided above is correct and true.</span><br>• Fees once paid are <span style="font-weight:700">non-refundable</span> in any situation.<br>• Admission is provisional until all required documents are submitted.</div>
             </div>
             <div style="display:flex;justify-content:flex-end;margin-top:15px">
-                <div style="text-align:center;width:180px;border-top:1.5px solid #1e293b;padding-top:5px;font-size:11px;font-weight:800;color:#1e293b">PARENT'S SIGNATURE</div>
+                <div style="text-align:center;width:180px;border-top:1.5px solid #2E2B27;padding-top:5px;font-size:12px;font-weight:800;color:#2E2B27">PARENT'S SIGNATURE</div>
             </div>
-            <div class="section-title" style="background:#4338ca">Required Documents</div>
-            <div style="display:flex;gap:30px;font-size:10px;font-weight:700;margin-left:10px;color:#4338ca">
-                <div class="checkbox"><div class="box" style="${docs.photos ? 'background:#4338ca' : ''}"></div> 4 PASSPORT PHOTOS</div>
-                <div class="checkbox"><div class="box" style="${docs.bform ? 'background:#4338ca' : ''}"></div> COPY OF B-FORM</div>
-                <div class="checkbox"><div class="box" style="${docs.cnic ? 'background:#4338ca' : ''}"></div> COPY OF PARENT CNIC</div>
+            <div class="section-title" style="background:#6E9580">Required Documents</div>
+            <div style="display:flex;gap:30px;font-size:12px;font-weight:700;margin-left:10px;color:#6E9580">
+                <div class="checkbox"><div class="box" style="${docs.photos ? 'background:#6E9580' : ''}"></div> 4 PASSPORT PHOTOS</div>
+                <div class="checkbox"><div class="box" style="${docs.bform ? 'background:#6E9580' : ''}"></div> COPY OF B-FORM</div>
+                <div class="checkbox"><div class="box" style="${docs.cnic ? 'background:#6E9580' : ''}"></div> COPY OF PARENT CNIC</div>
             </div>
             <div style="display:flex;justify-content:flex-end;margin-top:15px">
-                <div style="text-align:center;width:180px;border-top:1.5px solid #1e293b;padding-top:5px;font-size:11px;font-weight:800;color:#b91c1c">PRINCIPAL'S SIGNATURE</div>
+                <div style="text-align:center;width:180px;border-top:1.5px solid #2E2B27;padding-top:5px;font-size:12px;font-weight:800;color:#9C3A31">PRINCIPAL'S SIGNATURE</div>
             </div>
-            <div style="position:absolute;bottom:10mm;left:20mm;right:20mm;height:1px;background:#e2e8f0"></div>
+            <div style="position:absolute;bottom:10mm;left:20mm;right:20mm;height:1px;background:#F3F1EC"></div>
         </div>`;
     };
 
@@ -2329,25 +2339,25 @@ ${sectionsHTML}
         const sharedCSS = `
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
             * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
-            body { margin: 0; padding: 0; background: #f0f0f0; }
+            body { margin: 0; padding: 0; background: #F3F1EC; }
             .page { width:210mm; min-height:297mm; margin:0 auto; background:#fff; padding:12mm 15mm; position:relative; box-shadow:0 0 10px rgba(0,0,0,0.1); page-break-after:always; }
-            .header-container { display:flex; align-items:center; border:2.5px solid #1e3a8a; padding:10px 20px; border-radius:12px; margin-bottom:15px; position:relative; background:linear-gradient(135deg,#ffffff,#f8fafc); }
+            .header-container { display:flex; align-items:center; border:2.5px solid #4A7561; padding:10px 20px; border-radius:12px; margin-bottom:15px; position:relative; background:linear-gradient(135deg,#ffffff,#FAF9F6); }
             .header-logo { width:80px; height:auto; margin-right:20px; }
             .header-text { flex:1; text-align:center; }
-            .header-text h1 { margin:0; font-size:28px; color:#1e3a8a; font-weight:800; letter-spacing:1px; text-transform:uppercase; }
-            .header-text p { margin:4px 0; font-size:12px; color:#1e40af; font-weight:600; }
-            .header-contact { font-size:15px; font-weight:800; color:#1e3a8a; margin-top:4px; }
-            .section-title { background:#f97316; color:#fff; display:inline-block; padding:4px 15px; font-weight:800; border-radius:4px; margin:16px 0 10px; font-size:14px; text-transform:uppercase; }
+            .header-text h1 { margin:0; font-size:28px; color:#4A7561; font-weight:800; letter-spacing:1px; text-transform:uppercase; }
+            .header-text p { margin:4px 0; font-size:12px; color:#4A7561; font-weight:600; }
+            .header-contact { font-size:15px; font-weight:800; color:#4A7561; margin-top:4px; }
+            .section-title { background:#C29B5C; color:#fff; display:inline-block; padding:4px 15px; font-weight:800; border-radius:4px; margin:16px 0 10px; font-size:14px; text-transform:uppercase; }
             .field-row { display:flex; align-items:center; margin-bottom:9px; font-size:12px; }
-            .field-label { width:130px; font-weight:700; font-size:10px; text-transform:uppercase; color:#334155; }
+            .field-label { width:130px; font-weight:700; font-size:12px; text-transform:uppercase; color:#45413B; }
             .boxed-row { display:flex; gap:1px; }
-            .photo-box { position:absolute; top:155px; right:15mm; width:35mm; height:44mm; border:2px dashed #64748b; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:5px; background:#f8fafc; }
-            .photo-box b { font-size:12px; color:#64748b; } .photo-box span { font-size:9px; color:#94a3b8; }
+            .photo-box { position:absolute; top:155px; right:15mm; width:35mm; height:44mm; border:2px dashed #7A746A; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:5px; background:#FAF9F6; }
+            .photo-box b { font-size:12px; color:#7A746A; } .photo-box span { font-size:12px; color:#A8A196; }
             .checkbox-group { display:flex; gap:12px; }
             .checkbox { display:flex; align-items:center; gap:4px; font-weight:600; }
             .box { width:13px; height:13px; border:1.5px solid #000; }
-            .underline { border-bottom:1.5px solid #e2e8f0; flex:1; padding:0 5px; min-height:16px; font-weight:700; color:#1e293b; }
-            .meta-header { display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#475569; margin-bottom:15px; }
+            .underline { border-bottom:1.5px solid #F3F1EC; flex:1; padding:0 5px; min-height:16px; font-weight:700; color:#2E2B27; }
+            .meta-header { display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#5C574F; margin-bottom:15px; }
             @media print { @page { size:A4; margin:0; } body { background:#fff; -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; } .page { border:none; box-shadow:none; width:100%; padding:5mm 15mm; } .no-print { display:none!important; } }
         `;
         const pagesHTML = targetStudents.map(s => buildAdmissionFormHTML(s)).join('');
@@ -2356,7 +2366,7 @@ ${sectionsHTML}
             alert("Popup blocked! Please allow popups for this website to print forms.");
             return;
         }
-        printWin.document.write(`<!DOCTYPE html><html><head><title>Admission Forms — ${mode === 'student' ? value : mode === 'class' ? value : 'All College'}</title><style>${sharedCSS}</style></head><body onload="setTimeout(()=>{window.print();},600)"><div class="no-print" style="text-align:center;padding:16px 20px;background:#1e3a8a;border-bottom:3px solid #1e40af;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;"><span style="color:white;font-weight:700;font-size:14px;">📄 To save as PDF: change <strong>Destination</strong> to <em>"Save as PDF"</em> in the dialog → click Save</span><button onclick="window.print()" style="padding:10px 24px;background:white;color:#1e3a8a;border:none;border-radius:8px;cursor:pointer;font-weight:800;font-size:14px;">🖨️ Print / Save as PDF (${targetStudents.length} form${targetStudents.length !== 1 ? 's' : ''})</button></div>${pagesHTML}</body></html>`);
+        printWin.document.write(`<!DOCTYPE html><html><head><title>Admission Forms — ${mode === 'student' ? value : mode === 'class' ? value : 'All College'}</title><style>${sharedCSS}</style></head><body onload="setTimeout(()=>{window.print();},600)"><div class="no-print" style="text-align:center;padding:16px 20px;background:#4A7561;border-bottom:3px solid #4A7561;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;"><span style="color:white;font-weight:700;font-size:14px;">To save as PDF: change <strong>Destination</strong> to <em>"Save as PDF"</em> in the dialog → click Save</span><button onclick="window.print()" style="padding:10px 24px;background:white;color:#4A7561;border:none;border-radius:8px;cursor:pointer;font-weight:800;font-size:14px;">Print / Save as PDF (${targetStudents.length} form${targetStudents.length !== 1 ? 's' : ''})</button></div>${pagesHTML}</body></html>`);
         printWin.document.close();
     };
 
@@ -2611,7 +2621,7 @@ ${sectionsHTML}
 
         if (!error) {
             fetchData();
-            const statusLabel = status === 'present' ? '✓ Present' : status === 'absent' ? '✗ Absent' : status === 'leave' ? '📋 Leave' : status === 'holiday' ? '🌴 Holiday' : '⏰ Late';
+            const statusLabel = status === 'present' ? '✓ Present' : status === 'absent' ? '✗ Absent' : status === 'leave' ? 'Leave' : status === 'holiday' ? 'Holiday' : 'Late';
             showSaveMessage(`${statusLabel} marked for ${student.name} on ${dateToMark}!`);
         }
     };
@@ -3296,7 +3306,7 @@ ${sectionsHTML}
         const avg = totalMax > 0 ? ((totalObtained / totalMax) * 100).toFixed(1) : '0.0';
         const overallGrade = percentageToGrade(parseFloat(avg));
         const gradeColor = (pct) => {
-            const color = pct >= 90 ? '#0d7c52' : pct >= 75 ? '#1a5fb4' : pct >= 60 ? '#c4841d' : '#c0392b';
+            const color = pct >= 90 ? '#275A40' : pct >= 75 ? '#4A7561' : pct >= 60 ? '#A9844F' : '#B4463C';
             return { text: color };
         };
         const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -3388,9 +3398,9 @@ ${sectionsHTML}
                         }
                         subMax += Number(r.total || 100);
                         const displayOb = isAbsent ? 'Absent' : (ob !== null && ob !== undefined && ob !== '' ? ob : '—');
-                        return `<td style="padding:${padCell};border:1.5px solid #1e3a8a;text-align:center;font-weight:900;font-size:${fontTable};color:#0f172a;">${displayOb}</td>`;
+                        return `<td style="padding:${padCell};border:1.5px solid #4A7561;text-align:center;font-weight:900;font-size:${fontTable};color:#1E1C19;">${displayOb}</td>`;
                     }
-                    return `<td style="padding:${padCell};border:1.5px solid #1e3a8a;text-align:center;color:#94a3b8;font-weight:700;font-size:${fontTable};">—</td>`;
+                    return `<td style="padding:${padCell};border:1.5px solid #4A7561;text-align:center;color:#A8A196;font-weight:700;font-size:${fontTable};">—</td>`;
                 }).join('');
 
                 grandTotalMax += subMax;
@@ -3401,13 +3411,13 @@ ${sectionsHTML}
                 const gradeCol = gradeColor(pct);
 
                 return `
-                    <tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f0f4ff'};">
-                        <td style="padding:${padCell};border:1.5px solid #1e3a8a;font-size:${fontTable};font-weight:900;color:#0f172a;">${sub}</td>
-                        <td style="padding:${padCell};border:1.5px solid #1e3a8a;text-align:center;font-weight:900;font-size:${fontTable};color:#0f172a;">${subMax}</td>
+                    <tr style="background:${idx % 2 === 0 ? '#ffffff' : '#FAF9F6'};">
+                        <td style="padding:${padCell};border:1.5px solid #4A7561;font-size:${fontTable};font-weight:900;color:#1E1C19;">${sub}</td>
+                        <td style="padding:${padCell};border:1.5px solid #4A7561;text-align:center;font-weight:900;font-size:${fontTable};color:#1E1C19;">${subMax}</td>
                         ${termCols}
-                        <td style="padding:${padCell};border:1.5px solid #1e3a8a;text-align:center;font-weight:900;font-size:${fontTable};color:#b91c1c;">${hasAnyScore ? subObt : '—'}</td>
-                        <td style="padding:${padCell};border:1.5px solid #1e3a8a;text-align:center;font-weight:900;font-size:${fontTable};color:${gradeCol.text};">${hasAnyScore ? `${pct}%` : '—'}</td>
-                        <td style="padding:${padCell};border:1.5px solid #1e3a8a;text-align:center;font-weight:900;font-size:${fontTable};color:${gradeCol.text};">${grade}</td>
+                        <td style="padding:${padCell};border:1.5px solid #4A7561;text-align:center;font-weight:900;font-size:${fontTable};color:#183129;">${hasAnyScore ? subObt : '—'}</td>
+                        <td style="padding:${padCell};border:1.5px solid #4A7561;text-align:center;font-weight:900;font-size:${fontTable};color:${gradeCol.text};">${hasAnyScore ? `${pct}%` : '—'}</td>
+                        <td style="padding:${padCell};border:1.5px solid #4A7561;text-align:center;font-weight:900;font-size:${fontTable};color:${gradeCol.text};">${grade}</td>
                     </tr>
                 `;
             }).join('');
@@ -3422,26 +3432,26 @@ ${sectionsHTML}
                         <div class="title-text" style="font-size:${secTitleF};font-weight:900;">Scholastic Areas & Term Progress</div>
                     </div>
 
-                    <table style="border:2px solid #1e3a8a; border-collapse:collapse; width:100%;">
-                        <thead style="background:#1e3a8a;color:#fff;">
+                    <table style="border:2px solid #4A7561; border-collapse:collapse; width:100%;">
+                        <thead style="background:#4A7561;color:#fff;">
                             <tr>
-                                <th style="padding:${padCell};text-align:left;font-size:${fontTableHead};font-weight:900;border:1.5px solid #1e3a8a;">Scholastic Areas<br/><span style="font-size:10.5px;font-weight:700;color:#e0e7ff;">SUBJECT</span></th>
-                                <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;border:1.5px solid #1e3a8a;">Total</th>
-                                ${activeTerms.map(t => `<th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;border:1.5px solid #1e3a8a;">${t}</th>`).join('')}
-                                <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;border:1.5px solid #1e3a8a;">Obtained Marks</th>
-                                <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;border:1.5px solid #1e3a8a;">%age</th>
-                                <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;border:1.5px solid #1e3a8a;">Grade</th>
+                                <th style="padding:${padCell};text-align:left;font-size:${fontTableHead};font-weight:900;border:1.5px solid #4A7561;">Scholastic Areas<br/><span style="font-size:12px;font-weight:700;color:#F3F1EC;">SUBJECT</span></th>
+                                <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;border:1.5px solid #4A7561;">Total</th>
+                                ${activeTerms.map(t => `<th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;border:1.5px solid #4A7561;">${t}</th>`).join('')}
+                                <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;border:1.5px solid #4A7561;">Obtained Marks</th>
+                                <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;border:1.5px solid #4A7561;">%age</th>
+                                <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;border:1.5px solid #4A7561;">Grade</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${multiTermRows}
-                            <tr style="background:#1e3a8a;color:#fff;font-weight:900;">
-                                <td style="padding:${padCell};border:1.5px solid #1e3a8a;font-size:${fontTable};">Total</td>
-                                <td style="padding:${padCell};text-align:center;border:1.5px solid #1e3a8a;font-size:${fontTable};">${grandTotalMax}</td>
-                                ${activeTerms.map(t => `<td style="padding:${padCell};text-align:center;border:1.5px solid #1e3a8a;font-size:${fontTable};">${termTotalsMap[t] || 0}</td>`).join('')}
-                                <td style="padding:${padCell};text-align:center;border:1.5px solid #1e3a8a;font-size:${fontTable};color:#fbbf24;">${grandTotalObtained}</td>
-                                <td style="padding:${padCell};text-align:center;border:1.5px solid #1e3a8a;font-size:${fontTable};">${Math.round(parseFloat(grandAvgPct))}%</td>
-                                <td style="padding:${padCell};text-align:center;border:1.5px solid #1e3a8a;font-size:${fontTable};">${grandGrade}</td>
+                            <tr style="background:#4A7561;color:#fff;font-weight:900;">
+                                <td style="padding:${padCell};border:1.5px solid #4A7561;font-size:${fontTable};">Total</td>
+                                <td style="padding:${padCell};text-align:center;border:1.5px solid #4A7561;font-size:${fontTable};">${grandTotalMax}</td>
+                                ${activeTerms.map(t => `<td style="padding:${padCell};text-align:center;border:1.5px solid #4A7561;font-size:${fontTable};">${termTotalsMap[t] || 0}</td>`).join('')}
+                                <td style="padding:${padCell};text-align:center;border:1.5px solid #4A7561;font-size:${fontTable};color:#C29B5C;">${grandTotalObtained}</td>
+                                <td style="padding:${padCell};text-align:center;border:1.5px solid #4A7561;font-size:${fontTable};">${Math.round(parseFloat(grandAvgPct))}%</td>
+                                <td style="padding:${padCell};text-align:center;border:1.5px solid #4A7561;font-size:${fontTable};">${grandGrade}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -3454,19 +3464,19 @@ ${sectionsHTML}
                 if (filteredTermResults.length === 0) return '';
                 
                 const rows = filteredTermResults.map((r, i) => `
-                    <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f0f4ff'};">
-                        <td style="padding:${padCell};border:1.5px solid #1e3a8a;font-size:${fontTable};font-weight:900;color:#0f172a;">${r.subject}</td>
-                        <td style="padding:${padCell};border:1.5px solid #1e3a8a;text-align:center;font-weight:900;font-size:${fontTable};color:#0f172a;">${r.total || 100}</td>
-                        <td style="padding:${padCell};border:1.5px solid #1e3a8a;text-align:center;font-weight:900;font-size:${fontTable};color:#b91c1c;letter-spacing:0.5px;">${r.obtained === 'A' ? 'Absent' : (r.obtained !== undefined && r.obtained !== null ? r.obtained : '—')}</td>
-                        <td style="padding:${padCell};border:1.5px solid #1e3a8a;text-align:center;">
-                            <span style="font-weight:900;font-size:${fontTable};color:${gradeColor(r.percentage).text || '#1e3a8a'};">${r.grade}</span>
+                    <tr style="background:${i % 2 === 0 ? '#ffffff' : '#FAF9F6'};">
+                        <td style="padding:${padCell};border:1.5px solid #4A7561;font-size:${fontTable};font-weight:900;color:#1E1C19;">${r.subject}</td>
+                        <td style="padding:${padCell};border:1.5px solid #4A7561;text-align:center;font-weight:900;font-size:${fontTable};color:#1E1C19;">${r.total || 100}</td>
+                        <td style="padding:${padCell};border:1.5px solid #4A7561;text-align:center;font-weight:900;font-size:${fontTable};color:#183129;letter-spacing:0.5px;">${r.obtained === 'A' ? 'Absent' : (r.obtained !== undefined && r.obtained !== null ? r.obtained : '—')}</td>
+                        <td style="padding:${padCell};border:1.5px solid #4A7561;text-align:center;">
+                            <span style="font-weight:900;font-size:${fontTable};color:${gradeColor(r.percentage).text || '#4A7561'};">${r.grade}</span>
                         </td>
-                        <td style="padding:${padCell};border:1.5px solid #1e3a8a;width:140px;">
+                        <td style="padding:${padCell};border:1.5px solid #4A7561;width:140px;">
                             <div style="display:flex;align-items:center;gap:6px;">
-                                <div style="flex:1;background:#e2e8f0;border-radius:3px;height:8px;overflow:hidden;">
-                                    <div style="background:${gradeColor(r.percentage).text || '#1e3a8a'};height:100%;width:${r.percentage}%;border-radius:3px;"></div>
+                                <div style="flex:1;background:#F3F1EC;border-radius:3px;height:8px;overflow:hidden;">
+                                    <div style="background:${gradeColor(r.percentage).text || '#4A7561'};height:100%;width:${r.percentage}%;border-radius:3px;"></div>
                                 </div>
-                                <span style="font-size:${fontTable};color:${gradeColor(r.percentage).text || '#1e3a8a'};font-weight:900;min-width:34px;text-align:right;">${r.percentage}%</span>
+                                <span style="font-size:${fontTable};color:${gradeColor(r.percentage).text || '#4A7561'};font-weight:900;min-width:34px;text-align:right;">${r.percentage}%</span>
                             </div>
                         </td>
                     </tr>
@@ -3479,14 +3489,14 @@ ${sectionsHTML}
                             <div class="title-text" style="font-size:${secTitleF};font-weight:900;">Examination Results - ${termName}</div>
                         </div>
 
-                        <table style="border:2px solid #1e3a8a; border-collapse:collapse; width:100%;">
-                            <thead style="background:#1e3a8a;color:#fff;">
+                        <table style="border:2px solid #4A7561; border-collapse:collapse; width:100%;">
+                            <thead style="background:#4A7561;color:#fff;">
                                 <tr>
-                                    <th style="padding:${padCell};text-align:left;font-size:${fontTableHead};font-weight:900;letter-spacing:0.5px;border:1px solid #1e3a8a;">Subject</th>
-                                    <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;letter-spacing:0.5px;border:1px solid #1e3a8a;">Total</th>
-                                    <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;letter-spacing:0.5px;border:1px solid #1e3a8a;">Obtained</th>
-                                    <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;letter-spacing:0.5px;border:1px solid #1e3a8a;">Grade</th>
-                                    <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;letter-spacing:0.5px;border:1px solid #1e3a8a;">Performance</th>
+                                    <th style="padding:${padCell};text-align:left;font-size:${fontTableHead};font-weight:900;letter-spacing:0.5px;border:1px solid #4A7561;">Subject</th>
+                                    <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;letter-spacing:0.5px;border:1px solid #4A7561;">Total</th>
+                                    <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;letter-spacing:0.5px;border:1px solid #4A7561;">Obtained</th>
+                                    <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;letter-spacing:0.5px;border:1px solid #4A7561;">Grade</th>
+                                    <th style="padding:${padCell};text-align:center;font-size:${fontTableHead};font-weight:900;letter-spacing:0.5px;border:1px solid #4A7561;">Performance</th>
                                 </tr>
                             </thead>
                             <tbody>${rows}</tbody>
@@ -3504,7 +3514,7 @@ ${sectionsHTML}
             <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
             <style>
                 * { box-sizing: border-box; margin: 0; padding: 0; }
-                body { font-family: 'Outfit', sans-serif; color: #0f172a; background: #fff; padding: 0; }
+                body { font-family: 'Outfit', sans-serif; color: #1E1C19; background: #fff; padding: 0; }
                 @page {
                     size: A4 portrait;
                     margin: 4mm 5mm;
@@ -3522,7 +3532,7 @@ ${sectionsHTML}
                     }
                     .no-print { display: none !important; }
                     .page-container {
-                        border: 1.5px solid #1a3a6b !important;
+                        border: 1.5px solid #2F5C4A !important;
                         box-shadow: none !important;
                         margin: 0 auto !important;
                         padding: 2.5mm !important;
@@ -3536,7 +3546,7 @@ ${sectionsHTML}
                         overflow: hidden !important;
                     }
                     .inner-border {
-                        border: 2px solid #1a3a6b !important;
+                        border: 2px solid #2F5C4A !important;
                         box-sizing: border-box !important;
                         height: 100% !important;
                         max-height: 100% !important;
@@ -3552,12 +3562,12 @@ ${sectionsHTML}
                     margin: 15px auto;
                     background: #fff;
                     padding: 8px;
-                    border: 1.5px solid #1a3a6b;
+                    border: 1.5px solid #2F5C4A;
                     box-shadow: 0 8px 24px rgba(0,0,0,0.08);
                     box-sizing: border-box;
                 }
                 .inner-border {
-                    border: 2px solid #1a3a6b;
+                    border: 2px solid #2F5C4A;
                     padding: ${innerPad};
                     box-sizing: border-box;
                     display: flex;
@@ -3572,22 +3582,22 @@ ${sectionsHTML}
                 }
                 .title-bar {
                     width: 4px;
-                    background: #1a3a6b;
+                    background: #2F5C4A;
                     border-radius: 2px;
                 }
                 .title-text {
                     font-family: 'Playfair Display', serif;
                     font-weight: 900;
-                    color: #1a3a6b;
+                    color: #2F5C4A;
                 }
                 table { width: 100%; border-collapse: collapse; }
-                .label-sm { font-size: ${labelF}; text-transform: uppercase; color: #334155; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 1px; }
-                .value-md { font-size: ${valF}; font-weight: 900; color: #0f172a; }
+                .label-sm { font-size: ${labelF}; text-transform: uppercase; color: #45413B; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 1px; }
+                .value-md { font-size: ${valF}; font-weight: 900; color: #1E1C19; }
             </style>
         </head>
         <body>
-            <div class="no-print" style="text-align:center;padding:12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;">
-                <button onclick="window.print()" style="padding:9px 26px;background:#1a3a6b;color:white;border:none;border-radius:50px;font-weight:900;cursor:pointer;font-size:14px;">🖨️ PRINT REPORT CARD</button>
+            <div class="no-print" style="text-align:center;padding:12px;background:#FAF9F6;border-bottom:1px solid #F3F1EC;">
+                <button onclick="window.print()" style="padding:9px 26px;background:#2F5C4A;color:white;border:none;border-radius:50px;font-weight:900;cursor:pointer;font-size:14px;">PRINT REPORT CARD</button>
             </div>
             
             <div class="page-container">
@@ -3595,28 +3605,28 @@ ${sectionsHTML}
                     <!-- HEADER -->
                     <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:${headerGap};">
                         <img src="/logo.png" style="height:${logoH};width:auto;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-                        <div style="display:none;width:${logoH};height:${logoH};background:#f1f5f9;border-radius:8px;align-items:center;justify-content:center;font-size:22px;">🏫</div>
+                        <div style="display:none;width:${logoH};height:${logoH};background:#FAF9F6;border-radius:8px;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#1F3D33;">ACS</div>
                         <div style="text-align:center;">
-                            <h1 style="font-family:'Playfair Display',serif;font-size:${schoolTitleF};font-weight:900;color:#1e3a8a;margin:0;line-height:1.1;">${schoolName}</h1>
-                            <p style="font-size:${schoolSubF};color:#334155;font-weight:700;margin-top:3px;">${schoolAddress}</p>
-                            <p style="font-size:${schoolSubF};color:#334155;font-weight:700;">${schoolPhone} • ${schoolEmail} ${schoolData.contact?.website ? `• ${schoolData.contact.website}` : ''}</p>
+                            <h1 style="font-family:'Playfair Display',serif;font-size:${schoolTitleF};font-weight:900;color:#4A7561;margin:0;line-height:1.1;">${schoolName}</h1>
+                            <p style="font-size:${schoolSubF};color:#45413B;font-weight:700;margin-top:3px;">${schoolAddress}</p>
+                            <p style="font-size:${schoolSubF};color:#45413B;font-weight:700;">${schoolPhone} • ${schoolEmail} ${schoolData.contact?.website ? `• ${schoolData.contact.website}` : ''}</p>
                         </div>
                     </div>
 
                     <div style="text-align:center;margin-bottom:${badgeMargin};">
-                        <span style="padding:${badgePad};border:2px solid #1a3a6b;border-radius:6px;font-size:${badgeF};font-weight:900;color:#1a3a6b;letter-spacing:1.5px;background:#f8fafc;">REPORT CARD</span>
+                        <span style="padding:${badgePad};border:2px solid #2F5C4A;border-radius:6px;font-size:${badgeF};font-weight:900;color:#2F5C4A;letter-spacing:1.5px;background:#FAF9F6;">REPORT CARD</span>
                     </div>
 
                     <!-- STUDENT INFO -->
-                    <div style="display:flex;gap:14px;background:#f0f4ff;border:2px solid #1e3a8a;border-radius:10px;padding:${studentPad};margin-bottom:${studentMargin};">
-                        <div style="width:${photoW};height:${photoH};background:#e2e8f0;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1.5px solid #1e3a8a;flex-shrink:0;">
-                            ${(student.photo || student.image) ? `<img src="${student.photo || student.image}" style="width:100%;height:100%;object-fit:cover;" />` : `<span style="font-size:28px;font-weight:900;color:#94a3b8;">${(student.name || '?')[0]}</span>`}
+                    <div style="display:flex;gap:14px;background:#FAF9F6;border:2px solid #4A7561;border-radius:10px;padding:${studentPad};margin-bottom:${studentMargin};">
+                        <div style="width:${photoW};height:${photoH};background:#F3F1EC;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1.5px solid #4A7561;flex-shrink:0;">
+                            ${(student.photo || student.image) ? `<img src="${student.photo || student.image}" style="width:100%;height:100%;object-fit:cover;" />` : `<span style="font-size:28px;font-weight:900;color:#A8A196;">${(student.name || '?')[0]}</span>`}
                         </div>
                         <div style="flex:1;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px 12px;align-items:center;">
                             <div>
                                 <div class="label-sm" style="font-size:${labelF};">Student Name</div>
-                                <div style="font-size:${nameF};font-weight:900;color:#0f172a;line-height:1.2;">${student.name}</div>
-                                <div style="font-size:${idF};font-weight:900;color:#1e3a8a;margin-top:1px;">ID: ${student.id}</div>
+                                <div style="font-size:${nameF};font-weight:900;color:#1E1C19;line-height:1.2;">${student.name}</div>
+                                <div style="font-size:${idF};font-weight:900;color:#4A7561;margin-top:1px;">ID: ${student.id}</div>
                             </div>
                             <div>
                                 <div class="label-sm" style="font-size:${labelF};">Class</div>
@@ -3626,9 +3636,9 @@ ${sectionsHTML}
                                 <div class="label-sm" style="font-size:${labelF};">Gender</div>
                                 <div class="value-md" style="font-size:${valF};">${student.gender || '—'}</div>
                             </div>
-                            <div style="background:#fff;border:1.5px solid #1e3a8a;border-radius:6px;padding:4px 8px;">
-                                <div class="label-sm" style="font-size:${labelF};color:#1e3a8a;">Father's Name</div>
-                                <div style="font-size:${valF};font-weight:900;color:#0f172a;">${student.fatherName || (student.admissions?.[0]?.fatherName) || '—'}</div>
+                            <div style="background:#fff;border:1.5px solid #4A7561;border-radius:6px;padding:4px 8px;">
+                                <div class="label-sm" style="font-size:${labelF};color:#4A7561;">Father's Name</div>
+                                <div style="font-size:${valF};font-weight:900;color:#1E1C19;">${student.fatherName || (student.admissions?.[0]?.fatherName) || '—'}</div>
                             </div>
                             <div>
                                 <div class="label-sm" style="font-size:${labelF};">Date Generated</div>
@@ -3646,28 +3656,28 @@ ${sectionsHTML}
                             <div class="title-bar" style="height:14px;"></div>
                             <div class="title-text" style="font-size:${secTitleF};font-weight:900;">Summary & Attendance</div>
                         </div>
-                        <table style="border:2px solid #1e3a8a;">
+                        <table style="border:2px solid #4A7561;">
                             <tbody>
-                                <tr style="background:#f0f4ff;">
-                                    <td style="padding:${summaryPad};font-weight:900;font-size:${summaryValF};color:#0f172a;border:1.5px solid #1e3a8a;width:35%;">Aggregate Result</td>
-                                    <td style="padding:${summaryPad};text-align:center;border:1.5px solid #1e3a8a;">
-                                        <div style="font-weight:900;font-size:${summaryValF};color:#0f172a;">${totalObtained} / ${totalMax}</div>
-                                        <div style="font-size:${summaryValF};color:#1e3a8a;font-weight:900;margin-top:1px;">${avg}%</div>
+                                <tr style="background:#FAF9F6;">
+                                    <td style="padding:${summaryPad};font-weight:900;font-size:${summaryValF};color:#1E1C19;border:1.5px solid #4A7561;width:35%;">Aggregate Result</td>
+                                    <td style="padding:${summaryPad};text-align:center;border:1.5px solid #4A7561;">
+                                        <div style="font-weight:900;font-size:${summaryValF};color:#1E1C19;">${totalObtained} / ${totalMax}</div>
+                                        <div style="font-size:${summaryValF};color:#4A7561;font-weight:900;margin-top:1px;">${avg}%</div>
                                     </td>
-                                    <td style="padding:${summaryPad};text-align:center;border:1.5px solid #1e3a8a;">
-                                        <span style="display:inline-block;padding:2px 14px;background:#1e3a8a;color:#fff;border-radius:20px;font-weight:900;font-size:${summaryValF};text-align:center;">${overallGrade}</span>
+                                    <td style="padding:${summaryPad};text-align:center;border:1.5px solid #4A7561;">
+                                        <span style="display:inline-block;padding:2px 14px;background:#4A7561;color:#fff;border-radius:20px;font-weight:900;font-size:${summaryValF};text-align:center;">${overallGrade}</span>
                                     </td>
-                                    <td style="padding:${summaryPad};text-align:center;font-weight:900;font-size:${summaryValF};color:${gradeColor(parseFloat(avg)).text || '#1e3a8a'};border:1.5px solid #1e3a8a;letter-spacing:1px;">
+                                    <td style="padding:${summaryPad};text-align:center;font-weight:900;font-size:${summaryValF};color:${gradeColor(parseFloat(avg)).text || '#4A7561'};border:1.5px solid #4A7561;letter-spacing:1px;">
                                         ${parseFloat(avg) >= 40 ? 'PASSED' : 'FAIL'}
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
 
-                        <div style="display:flex;text-align:center;border:2px solid #1e3a8a;border-radius:8px;background:#f0f4ff;overflow:hidden;margin-top:6px;">
-                            <div style="flex:1;padding:${attBoxPad};border-right:1.5px solid #1e3a8a;"><div style="font-size:${attValF};font-weight:900;color:#059669;">${(student.attendance || {}).present ?? '—'}</div><div class="label-sm" style="font-size:${labelF};font-weight:900;">Present</div></div>
-                            <div style="flex:1;padding:${attBoxPad};border-right:1.5px solid #1e3a8a;"><div style="font-size:${attValF};font-weight:900;color:#dc2626;">${(student.attendance || {}).absent ?? '—'}</div><div class="label-sm" style="font-size:${labelF};font-weight:900;">Absent</div></div>
-                            <div style="flex:1;padding:${attBoxPad};"><div style="font-size:${attValF};font-weight:900;color:#1e3a8a;">${(student.attendance || {}).percentage ?? '—'}${(student.attendance || {}).percentage != null ? '%' : ''}</div><div class="label-sm" style="font-size:${labelF};font-weight:900;">Attendance</div></div>
+                        <div style="display:flex;text-align:center;border:2px solid #4A7561;border-radius:8px;background:#FAF9F6;overflow:hidden;margin-top:6px;">
+                            <div style="flex:1;padding:${attBoxPad};border-right:1.5px solid #4A7561;"><div style="font-size:${attValF};font-weight:900;color:#2F6E4E;">${(student.attendance || {}).present ?? '—'}</div><div class="label-sm" style="font-size:${labelF};font-weight:900;">Present</div></div>
+                            <div style="flex:1;padding:${attBoxPad};border-right:1.5px solid #4A7561;"><div style="font-size:${attValF};font-weight:900;color:#B4463C;">${(student.attendance || {}).absent ?? '—'}</div><div class="label-sm" style="font-size:${labelF};font-weight:900;">Absent</div></div>
+                            <div style="flex:1;padding:${attBoxPad};"><div style="font-size:${attValF};font-weight:900;color:#4A7561;">${(student.attendance || {}).percentage ?? '—'}${(student.attendance || {}).percentage != null ? '%' : ''}</div><div class="label-sm" style="font-size:${labelF};font-weight:900;">Attendance</div></div>
                         </div>
                     </div>
 
@@ -3677,20 +3687,20 @@ ${sectionsHTML}
                             <div class="title-bar" style="height:14px;"></div>
                             <div class="title-text" style="font-size:${secTitleF};font-weight:900;">Remarks</div>
                         </div>
-                        <div style="font-size:${remarksF}; font-weight:800; color:#0f172a; line-height:${remarksLineH}; min-height:${remarksMinH}; background: repeating-linear-gradient(transparent, transparent ${parseInt(remarksLineH)-1}px, #cbd5e1 ${parseInt(remarksLineH)-1}px, #cbd5e1 ${remarksLineH}); padding: 0 4px; border: none; word-break: break-word;">
+                        <div style="font-size:${remarksF}; font-weight:800; color:#1E1C19; line-height:${remarksLineH}; min-height:${remarksMinH}; background: repeating-linear-gradient(transparent, transparent ${parseInt(remarksLineH)-1}px, #E7E3DA ${parseInt(remarksLineH)-1}px, #E7E3DA ${remarksLineH}); padding: 0 4px; border: none; word-break: break-word;">
                             ${student.remarks ? student.remarks : (gradeToRemark(overallGrade) || '')}
                         </div>
                     </div>
 
                     <!-- SIGNATURES -->
                     <div style="margin-top:auto;display:flex;justify-content:space-between;gap:20px;padding-bottom:${sigPadB};">
-                        <div style="flex:1;text-align:center;"><div style="border-bottom:2px solid #1a3a6b;height:${sigLineH};margin-bottom:3px;"></div><div class="label-sm" style="font-size:${labelF};font-weight:900;color:#0f172a;">Class Teacher</div></div>
-                        <div style="flex:1;text-align:center;"><div style="border-bottom:2px solid #1a3a6b;height:${sigLineH};margin-bottom:3px;"></div><div class="label-sm" style="font-size:${labelF};font-weight:900;color:#0f172a;">Principal</div></div>
-                        <div style="flex:1;text-align:center;"><div style="border-bottom:2px solid #1a3a6b;height:${sigLineH};margin-bottom:3px;"></div><div class="label-sm" style="font-size:${labelF};font-weight:900;color:#0f172a;">Parent Signature</div></div>
+                        <div style="flex:1;text-align:center;"><div style="border-bottom:2px solid #2F5C4A;height:${sigLineH};margin-bottom:3px;"></div><div class="label-sm" style="font-size:${labelF};font-weight:900;color:#1E1C19;">Class Teacher</div></div>
+                        <div style="flex:1;text-align:center;"><div style="border-bottom:2px solid #2F5C4A;height:${sigLineH};margin-bottom:3px;"></div><div class="label-sm" style="font-size:${labelF};font-weight:900;color:#1E1C19;">Principal</div></div>
+                        <div style="flex:1;text-align:center;"><div style="border-bottom:2px solid #2F5C4A;height:${sigLineH};margin-bottom:3px;"></div><div class="label-sm" style="font-size:${labelF};font-weight:900;color:#1E1C19;">Parent Signature</div></div>
                     </div>
 
                     <!-- FOOTER -->
-                    <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#334155;font-weight:800;padding-top:6px;border-top:1px solid #e2e8f0;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:#45413B;font-weight:800;padding-top:6px;border-top:1px solid #F3F1EC;">
                         <span>Generated by ${schoolName} Portal</span>
                         <span>${today}</span>
                     </div>
@@ -3742,7 +3752,7 @@ ${sectionsHTML}
                 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
                 <style>
                     * { box-sizing: border-box; margin: 0; padding: 0; }
-                    body { font-family: 'Outfit', sans-serif; color: #0f172a; background: #fff; padding: 0; }
+                    body { font-family: 'Outfit', sans-serif; color: #1E1C19; background: #fff; padding: 0; }
                     @page {
                         size: A4 portrait;
                         margin: 4mm 5mm;
@@ -3760,7 +3770,7 @@ ${sectionsHTML}
                         }
                         .no-print { display: none !important; }
                         .page-container {
-                            border: 1.5px solid #1a3a6b !important;
+                            border: 1.5px solid #2F5C4A !important;
                             box-shadow: none !important;
                             margin: 0 auto !important;
                             padding: 2.5mm !important;
@@ -3774,7 +3784,7 @@ ${sectionsHTML}
                             overflow: hidden !important;
                         }
                         .inner-border {
-                            border: 2px solid #1a3a6b !important;
+                            border: 2px solid #2F5C4A !important;
                             box-sizing: border-box !important;
                             height: 100% !important;
                             max-height: 100% !important;
@@ -3789,12 +3799,12 @@ ${sectionsHTML}
                         margin: 15px auto;
                         background: #fff;
                         padding: 8px;
-                        border: 1.5px solid #1a3a6b;
+                        border: 1.5px solid #2F5C4A;
                         box-shadow: 0 8px 24px rgba(0,0,0,0.08);
                         box-sizing: border-box;
                     }
                     .inner-border {
-                        border: 2px solid #1a3a6b;
+                        border: 2px solid #2F5C4A;
                         padding: 14px 18px;
                         box-sizing: border-box;
                         display: flex;
@@ -3803,16 +3813,16 @@ ${sectionsHTML}
                         min-height: 275mm;
                     }
                     .section-title { display: flex; align-items: center; gap: 6px; }
-                    .title-bar { width: 4px; background: #1a3a6b; border-radius: 2px; }
-                    .title-text { font-family: 'Playfair Display', serif; font-weight: 900; color: #1a3a6b; }
+                    .title-bar { width: 4px; background: #2F5C4A; border-radius: 2px; }
+                    .title-text { font-family: 'Playfair Display', serif; font-weight: 900; color: #2F5C4A; }
                     table { width: 100%; border-collapse: collapse; }
-                    .label-sm { font-size: 11.5px; text-transform: uppercase; color: #334155; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 1px; }
-                    .value-md { font-size: 15px; font-weight: 900; color: #0f172a; }
+                    .label-sm { font-size: 12px; text-transform: uppercase; color: #45413B; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 1px; }
+                    .value-md { font-size: 15px; font-weight: 900; color: #1E1C19; }
                 </style>
             </head>
             <body>
-                <div class="no-print" style="text-align:center;padding:12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;">
-                    <button onclick="window.print()" style="padding:9px 24px;background:#1a3a6b;color:white;border:none;border-radius:8px;font-weight:900;cursor:pointer;font-size:14px;">🖨️ Print All Reports (${filteredStudents.length})</button>
+                <div class="no-print" style="text-align:center;padding:12px;background:#FAF9F6;border-bottom:1px solid #F3F1EC;">
+                    <button onclick="window.print()" style="padding:9px 24px;background:#2F5C4A;color:white;border:none;border-radius:8px;font-weight:900;cursor:pointer;font-size:14px;">Print All Reports (${filteredStudents.length})</button>
                 </div>
                 ${reportsHtml}
             </body>
@@ -4443,34 +4453,52 @@ ${sectionsHTML}
     };
 
     const adminTabs = [
-        { id: 'warehouse', label: 'Data Warehouse', icon: Database, category: 'DATA WAREHOUSE & BI', badge: '3-TIER', desc: 'Bronze Data Lake, Silver Data Vault 2.0 & Gold Star Schema.' },
-        { id: 'bi-analytics', label: 'BI & OLAP Studio', icon: BarChart3, category: 'DATA WAREHOUSE & BI', badge: 'OLAP', desc: 'Multidimensional Slice & Dice, Roll-up, Drill-down & Risk Radar.' },
-        { id: 'ai-agent', label: 'Groq AI BI Analyst', icon: Bot, category: 'DATA WAREHOUSE & BI', badge: 'AI', desc: 'Agentic AI Copilot querying the entire Data Warehouse via Groq LPU.' },
-        { id: 'admissions', label: 'Admissions Desk', icon: PlusCircle, category: 'ACADEMIC & SIS', desc: 'Handle new enrollments, NADRA B-Forms, and walk-in inquiries.' },
-        { id: 'classes', label: 'Classes & Sections', icon: Users, category: 'ACADEMIC & SIS', desc: 'View class rosters, BISE tracks, and manage student records.' },
-        { id: 'marks', label: 'Exam Gradebook', icon: Award, category: 'ACADEMIC & SIS', desc: 'Input multi-term exam marks and configure subject weights.' },
-        { id: 'attendance', label: 'Daily Attendance', icon: Calendar, category: 'ACADEMIC & SIS', desc: 'Track daily biometric/register attendance and absentees.' },
-        { id: 'reports', label: 'Report Cards', icon: FileText, category: 'ACADEMIC & SIS', desc: 'Generate BISE-formatted transcript analysis and report cards.' },
-        { id: 'academic-settings', label: 'Academic Hierarchy', icon: School, category: 'ACADEMIC & SIS', desc: 'Configure sections, classes, groups, and subject tracks.' },
-        { id: 'fees', label: 'Fee Ledger & Challans', icon: DollarSign, category: 'FINANCE & HR', desc: 'Record monthly tuition fee challans, installments, and arrears.' },
-        { id: 'expenses', label: 'Expense & P&L Ledger', icon: TrendingDown, category: 'FINANCE & HR', desc: 'Log institutional expenses, payroll, and net operating surplus.' },
-        { id: 'faculty', label: 'Faculty & Staff', icon: User, category: 'FINANCE & HR', desc: 'Manage teaching staff qualifications and department profiles.' },
-        { id: 'announcements', label: 'Noticeboard', icon: Megaphone, category: 'CAMPUS CMS', desc: 'Broadcast official notices to student and faculty portals.' },
-        { id: 'facilities', label: 'Campus Facilities', icon: Building, category: 'CAMPUS CMS', desc: 'List and update campus labs and infrastructure.' },
-        { id: 'blog', label: 'Website News', icon: Layout, category: 'CAMPUS CMS', desc: 'Publish institutional stories and news to the public portal.' }
+        // Students
+        { id: 'admissions', label: 'Admissions', icon: PlusCircle, category: 'Students', desc: 'Register new students and follow up on enquiries.' },
+        { id: 'classes', label: 'Students & Classes', icon: Users, category: 'Students', desc: 'Class lists, student profiles and records.' },
+        { id: 'attendance', label: 'Attendance', icon: Calendar, category: 'Students', desc: 'Mark daily attendance and see who is absent.' },
+        { id: 'marks', label: 'Exams & Marks', icon: Award, category: 'Students', desc: 'Enter exam marks for each class and term.' },
+        { id: 'reports', label: 'Report Cards', icon: FileText, category: 'Students', desc: 'Print result cards and class result sheets.' },
+        // Finance
+        { id: 'fees', label: 'Fees', icon: DollarSign, category: 'Finance', desc: 'Record fee payments, challans and arrears.' },
+        { id: 'expenses', label: 'Expenses', icon: TrendingDown, category: 'Finance', desc: 'Track spending, salaries and profit & loss.' },
+        // Insights (Data Warehouse & BI)
+        { id: 'bi-analytics', label: 'Analytics', icon: BarChart3, category: 'Insights', desc: 'Charts and reports across results, fees and attendance.' },
+        { id: 'ai-agent', label: 'AI Assistant', icon: Sparkles, category: 'Insights', badge: 'AI', desc: 'Ask questions about your school in plain language.' },
+        { id: 'warehouse', label: 'Data Warehouse', icon: Database, category: 'Insights', desc: 'Raw → Data Vault → Star Schema layers and data lineage.' },
+        { id: 'powerbi', label: 'Power BI & Export', icon: PieChart, category: 'Insights', desc: 'Connect Power BI / Microsoft Fabric or download the star schema.' },
+        // School
+        { id: 'faculty', label: 'Staff', icon: User, category: 'School', desc: 'Teacher and staff profiles.' },
+        { id: 'announcements', label: 'Notices', icon: Megaphone, category: 'School', desc: 'Post notices for students and parents.' },
+        { id: 'facilities', label: 'Campus', icon: Building, category: 'School', desc: 'Update facilities shown on the website.' },
+        { id: 'blog', label: 'Website News', icon: Layout, category: 'School', desc: 'Publish news stories on the public website.' },
+        { id: 'academic-settings', label: 'Settings', icon: Settings, category: 'School', desc: 'Classes, sections, groups and subjects.' }
     ];
+    const ADMIN_CATEGORIES = ['Students', 'Finance', 'Insights', 'School'];
+    const QUICK_ACTIONS = ['admissions', 'attendance', 'marks', 'fees', 'reports', 'ai-agent'];
+    const activeMeta = adminTabs.find((t) => t.id === activeTab);
+    const greeting = (() => {
+        const h = new Date().getHours();
+        return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    })();
+    const fmtPKR = (n) => {
+        const v = Number(n || 0);
+        if (v >= 1e6) return `Rs ${(v / 1e6).toFixed(2)}M`;
+        if (v >= 1e3) return `Rs ${(v / 1e3).toFixed(0)}K`;
+        return `Rs ${v.toLocaleString()}`;
+    };
 
     return (
         <div className="dashboard-container" style={{ overflowX: 'hidden' }}>
             {/* ── Confirm Modal ── */}
             {confirmModal.open && (
                 <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-                    <div className="card animate-fade-in" style={{ maxWidth: '460px', width: '100%', padding: '2rem', textAlign: 'center', borderTop: `4px solid ${confirmModal.danger ? '#ef4444' : '#2563eb'}` }}>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1e293b', marginBottom: '0.75rem' }}>{confirmModal.title}</div>
-                        <div style={{ color: '#475569', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: '1.75rem' }}>{confirmModal.message}</div>
+                    <div className="card animate-fade-in" style={{ maxWidth: '460px', width: '100%', padding: '2rem', textAlign: 'center', borderTop: `4px solid ${confirmModal.danger ? '#C96C5F' : '#6E9580'}` }}>
+                        <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#2E2B27', marginBottom: '0.75rem' }}>{confirmModal.title}</div>
+                        <div style={{ color: '#5C574F', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: '1.75rem' }}>{confirmModal.message}</div>
                         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-                            <button onClick={closeConfirm} style={{ padding: '0.6rem 1.5rem', borderRadius: '8px', border: '1px solid #e2e8f0', background: 'white', color: '#475569', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
-                            <button onClick={() => { confirmModal.onConfirm?.(); closeConfirm(); }} style={{ padding: '0.6rem 1.5rem', borderRadius: '8px', border: 'none', background: confirmModal.danger ? '#ef4444' : '#2563eb', color: 'white', fontWeight: 700, cursor: 'pointer' }}>
+                            <button onClick={closeConfirm} style={{ padding: '0.6rem 1.5rem', borderRadius: '8px', border: '1px solid #F3F1EC', background: 'white', color: '#5C574F', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
+                            <button onClick={() => { confirmModal.onConfirm?.(); closeConfirm(); }} style={{ padding: '0.6rem 1.5rem', borderRadius: '8px', border: 'none', background: confirmModal.danger ? '#C96C5F' : '#6E9580', color: 'white', fontWeight: 700, cursor: 'pointer' }}>
                                 {confirmModal.danger ? 'Yes, Delete' : 'Confirm'}
                             </button>
                         </div>
@@ -4480,16 +4508,16 @@ ${sectionsHTML}
 
             {/* ── Excel Import Report Modal ── */}
             {importReport && (
-                <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', zIndex: 9999, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '2rem 1rem', overflowY: 'auto' }}>
+                <div style={{ position: 'fixed', inset: 0, background: 'rgba(30, 28, 25,0.6)', backdropFilter: 'blur(4px)', zIndex: 9999, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '2rem 1rem', overflowY: 'auto' }}>
                     <div className="card animate-fade-in" style={{ maxWidth: '640px', width: '100%', overflow: 'hidden', borderRadius: '16px', boxShadow: '0 25px 60px rgba(0,0,0,0.3)' }}>
 
                         {/* Header */}
                         <div style={{
                             background: (importReport.errors.length > 0 && importReport.success === 0 && importReport.updated === 0)
-                                ? 'linear-gradient(135deg, #dc2626, #b91c1c)'
+                                ? 'linear-gradient(135deg, #B4463C, #9C3A31)'
                                 : importReport.warnings.length > 0
-                                    ? 'linear-gradient(135deg, #d97706, #b45309)'
-                                    : 'linear-gradient(135deg, #059669, #047857)',
+                                    ? 'linear-gradient(135deg, #8C6A3D, #8C6A3D)'
+                                    : 'linear-gradient(135deg, #2F6E4E, #275A40)',
                             color: 'white', padding: '1.5rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
                         }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -4516,11 +4544,11 @@ ${sectionsHTML}
 
                             {/* ── Success Summary ── */}
                             {(importReport.success > 0 || importReport.updated > 0) && (
-                                <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: '10px', padding: '1rem 1.25rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                    <CheckCircle size={20} color="#059669" style={{ flexShrink: 0 }} />
+                                <div style={{ background: '#EFF6F1', border: '1px solid #B5D7C1', borderRadius: '10px', padding: '1rem 1.25rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                    <CheckCircle size={20} color="#2F6E4E" style={{ flexShrink: 0 }} />
                                     <div>
-                                        <div style={{ fontWeight: 700, color: '#065f46', fontSize: '0.95rem' }}>Successfully Processed</div>
-                                        <div style={{ fontSize: '0.82rem', color: '#047857', marginTop: '0.15rem' }}>
+                                        <div style={{ fontWeight: 700, color: '#204834', fontSize: '0.95rem' }}>Successfully Processed</div>
+                                        <div style={{ fontSize: '0.82rem', color: '#275A40', marginTop: '0.15rem' }}>
                                             {importReport.success > 0 && <span>{importReport.success} new student{importReport.success !== 1 ? 's' : ''} added. </span>}
                                             {importReport.updated > 0 && <span>{importReport.updated} student{importReport.updated !== 1 ? 's' : ''} updated.</span>}
                                         </div>
@@ -4532,13 +4560,13 @@ ${sectionsHTML}
                             {importReport.errors.length > 0 && (
                                 <div style={{ marginBottom: '1.25rem' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                                        <XCircle size={16} color="#dc2626" />
-                                        <span style={{ fontWeight: 700, color: '#991b1b', fontSize: '0.9rem' }}>{importReport.errors.length} Error{importReport.errors.length !== 1 ? 's' : ''} — Rows Skipped</span>
+                                        <XCircle size={16} color="#B4463C" />
+                                        <span style={{ fontWeight: 700, color: '#7F2F28', fontSize: '0.9rem' }}>{importReport.errors.length} Error{importReport.errors.length !== 1 ? 's' : ''} — Rows Skipped</span>
                                     </div>
-                                    <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', overflow: 'hidden' }}>
+                                    <div style={{ background: '#FAF9F6', border: '1px solid #F5DEDA', borderRadius: '10px', overflow: 'hidden' }}>
                                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
                                             <thead>
-                                                <tr style={{ background: '#fee2e2', color: '#991b1b', textAlign: 'left', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                                <tr style={{ background: '#FBF1EF', color: '#7F2F28', textAlign: 'left', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                     <th style={{ padding: '0.6rem 0.75rem', width: '50px' }}>Row</th>
                                                     <th style={{ padding: '0.6rem 0.75rem', width: '100px' }}>Field</th>
                                                     <th style={{ padding: '0.6rem 0.75rem' }}>Issue</th>
@@ -4546,16 +4574,16 @@ ${sectionsHTML}
                                             </thead>
                                             <tbody>
                                                 {importReport.errors.slice(0, 25).map((err, i) => (
-                                                    <tr key={i} style={{ borderTop: i > 0 ? '1px solid #fecaca' : 'none' }}>
-                                                        <td style={{ padding: '0.5rem 0.75rem', fontWeight: 700, color: '#b91c1c' }}>{err.row}</td>
-                                                        <td style={{ padding: '0.5rem 0.75rem', fontWeight: 600, color: '#991b1b' }}>{err.field}</td>
-                                                        <td style={{ padding: '0.5rem 0.75rem', color: '#7f1d1d' }}>{err.message}</td>
+                                                    <tr key={i} style={{ borderTop: i > 0 ? '1px solid #F5DEDA' : 'none' }}>
+                                                        <td style={{ padding: '0.5rem 0.75rem', fontWeight: 700, color: '#9C3A31' }}>{err.row}</td>
+                                                        <td style={{ padding: '0.5rem 0.75rem', fontWeight: 600, color: '#7F2F28' }}>{err.field}</td>
+                                                        <td style={{ padding: '0.5rem 0.75rem', color: '#7F2F28' }}>{err.message}</td>
                                                     </tr>
                                                 ))}
                                             </tbody>
                                         </table>
                                         {importReport.errors.length > 25 && (
-                                            <div style={{ padding: '0.5rem 0.75rem', color: '#991b1b', fontSize: '0.75rem', fontWeight: 600, borderTop: '1px solid #fecaca' }}>...and {importReport.errors.length - 25} more errors</div>
+                                            <div style={{ padding: '0.5rem 0.75rem', color: '#7F2F28', fontSize: '0.75rem', fontWeight: 600, borderTop: '1px solid #F5DEDA' }}>...and {importReport.errors.length - 25} more errors</div>
                                         )}
                                     </div>
                                 </div>
@@ -4565,13 +4593,13 @@ ${sectionsHTML}
                             {importReport.warnings.length > 0 && (
                                 <div style={{ marginBottom: '1rem' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                                        <AlertTriangle size={16} color="#d97706" />
-                                        <span style={{ fontWeight: 700, color: '#92400e', fontSize: '0.9rem' }}>{importReport.warnings.length} Warning{importReport.warnings.length !== 1 ? 's' : ''} — Imported but Check Values</span>
+                                        <AlertTriangle size={16} color="#8C6A3D" />
+                                        <span style={{ fontWeight: 700, color: '#6F5332', fontSize: '0.9rem' }}>{importReport.warnings.length} Warning{importReport.warnings.length !== 1 ? 's' : ''} — Imported but Check Values</span>
                                     </div>
-                                    <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '10px', overflow: 'hidden' }}>
+                                    <div style={{ background: '#FAF5EC', border: '1px solid #E6D0A8', borderRadius: '10px', overflow: 'hidden' }}>
                                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
                                             <thead>
-                                                <tr style={{ background: '#fef3c7', color: '#92400e', textAlign: 'left', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                                <tr style={{ background: '#F3E8D3', color: '#6F5332', textAlign: 'left', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                     <th style={{ padding: '0.6rem 0.75rem', width: '50px' }}>Row</th>
                                                     <th style={{ padding: '0.6rem 0.75rem', width: '100px' }}>Field</th>
                                                     <th style={{ padding: '0.6rem 0.75rem' }}>Issue</th>
@@ -4579,16 +4607,16 @@ ${sectionsHTML}
                                             </thead>
                                             <tbody>
                                                 {importReport.warnings.slice(0, 25).map((warn, i) => (
-                                                    <tr key={i} style={{ borderTop: i > 0 ? '1px solid #fde68a' : 'none' }}>
-                                                        <td style={{ padding: '0.5rem 0.75rem', fontWeight: 700, color: '#b45309' }}>{warn.row}</td>
-                                                        <td style={{ padding: '0.5rem 0.75rem', fontWeight: 600, color: '#92400e' }}>{warn.field}</td>
-                                                        <td style={{ padding: '0.5rem 0.75rem', color: '#78350f' }}>{warn.message}</td>
+                                                    <tr key={i} style={{ borderTop: i > 0 ? '1px solid #E6D0A8' : 'none' }}>
+                                                        <td style={{ padding: '0.5rem 0.75rem', fontWeight: 700, color: '#8C6A3D' }}>{warn.row}</td>
+                                                        <td style={{ padding: '0.5rem 0.75rem', fontWeight: 600, color: '#6F5332' }}>{warn.field}</td>
+                                                        <td style={{ padding: '0.5rem 0.75rem', color: '#57422A' }}>{warn.message}</td>
                                                     </tr>
                                                 ))}
                                             </tbody>
                                         </table>
                                         {importReport.warnings.length > 25 && (
-                                            <div style={{ padding: '0.5rem 0.75rem', color: '#92400e', fontSize: '0.75rem', fontWeight: 600, borderTop: '1px solid #fde68a' }}>...and {importReport.warnings.length - 25} more warnings</div>
+                                            <div style={{ padding: '0.5rem 0.75rem', color: '#6F5332', fontSize: '0.75rem', fontWeight: 600, borderTop: '1px solid #E6D0A8' }}>...and {importReport.warnings.length - 25} more warnings</div>
                                         )}
                                     </div>
                                 </div>
@@ -4596,8 +4624,8 @@ ${sectionsHTML}
 
                             {/* ── Tip for clean imports ── */}
                             {(importReport.errors.length > 0 || importReport.warnings.length > 0) && (
-                                <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '8px', padding: '0.75rem 1rem', display: 'flex', alignItems: 'flex-start', gap: '0.6rem', fontSize: '0.8rem', color: '#0c4a6e' }}>
-                                    <Info size={16} style={{ flexShrink: 0, marginTop: '0.1rem' }} color="#0284c7" />
+                                <div style={{ background: '#FAF9F6', border: '1px solid #E1EAE4', borderRadius: '8px', padding: '0.75rem 1rem', display: 'flex', alignItems: 'flex-start', gap: '0.6rem', fontSize: '0.8rem', color: '#24493B' }}>
+                                    <Info size={16} style={{ flexShrink: 0, marginTop: '0.1rem' }} color="#4A7561" />
                                     <div>
                                         <strong>Tip:</strong> Download the class template for the correct column format.
                                         CNIC/B-Form should be <strong>XXXXX-XXXXXXX-X</strong>, phone should be <strong>03XXXXXXXXX</strong>, and gender should be <strong>Male</strong>, <strong>Female</strong>, or <strong>Others</strong>.
@@ -4607,7 +4635,7 @@ ${sectionsHTML}
                         </div>
 
                         {/* Footer */}
-                        <div style={{ padding: '1rem 2rem', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'flex-end' }}>
+                        <div style={{ padding: '1rem 2rem', borderTop: '1px solid #F3F1EC', display: 'flex', justifyContent: 'flex-end' }}>
                             <button onClick={() => setImportReport(null)} className="btn btn-primary" style={{ padding: '0.6rem 1.75rem', fontWeight: 700 }}>
                                 Close
                             </button>
@@ -4619,33 +4647,33 @@ ${sectionsHTML}
             {/* ── Change Admin Password Modal ── */}
             {showChangePwd && (
                 <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-                    <div className="card animate-fade-in" style={{ maxWidth: '420px', width: '100%', padding: '2rem', borderTop: '4px solid #2563eb' }}>
-                        <div style={{ fontWeight: 800, fontSize: '1.2rem', color: '#1e293b', marginBottom: '0.25rem' }}>🔐 Change Admin Credentials</div>
-                        <p style={{ color: '#64748b', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Update the admin username and password stored in the database.</p>
+                    <div className="card animate-fade-in" style={{ maxWidth: '420px', width: '100%', padding: '2rem', borderTop: '4px solid #6E9580' }}>
+                        <div style={{ fontWeight: 800, fontSize: '1.2rem', color: '#2E2B27', marginBottom: '0.25rem' }}>Change Admin Credentials</div>
+                        <p style={{ color: '#7A746A', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Update the admin username and password stored in the database.</p>
                         <div style={{ marginBottom: '1rem' }}>
-                            <label style={{ display: 'block', fontWeight: 600, color: '#475569', fontSize: '0.85rem', marginBottom: '0.4rem' }}>New Username</label>
+                            <label style={{ display: 'block', fontWeight: 600, color: '#5C574F', fontSize: '0.85rem', marginBottom: '0.4rem' }}>New Username</label>
                             <input className="form-input" value={newAdminUser} onChange={e => setNewAdminUser(e.target.value)} placeholder={adminCredentials.username || 'admin'} style={{ width: '100%' }} />
                         </div>
                         <div style={{ marginBottom: '1rem' }}>
-                            <label style={{ display: 'block', fontWeight: 600, color: '#475569', fontSize: '0.85rem', marginBottom: '0.4rem' }}>New Password</label>
+                            <label style={{ display: 'block', fontWeight: 600, color: '#5C574F', fontSize: '0.85rem', marginBottom: '0.4rem' }}>New Password</label>
                             <input className="form-input" type="password" value={newAdminPwd} onChange={e => setNewAdminPwd(e.target.value)} placeholder="New password" style={{ width: '100%' }} />
                         </div>
                         <div style={{ marginBottom: '1.5rem' }}>
-                            <label style={{ display: 'block', fontWeight: 600, color: '#475569', fontSize: '0.85rem', marginBottom: '0.4rem' }}>Confirm Password</label>
+                            <label style={{ display: 'block', fontWeight: 600, color: '#5C574F', fontSize: '0.85rem', marginBottom: '0.4rem' }}>Confirm Password</label>
                             <input className="form-input" type="password" value={newAdminPwdConfirm} onChange={e => setNewAdminPwdConfirm(e.target.value)} placeholder="Confirm password" style={{ width: '100%' }} />
                             {newAdminPwd && newAdminPwdConfirm && newAdminPwd !== newAdminPwdConfirm && (
-                                <div style={{ color: '#dc2626', fontSize: '0.8rem', marginTop: '0.4rem' }}>⚠ Passwords do not match</div>
+                                <div style={{ color: '#B4463C', fontSize: '0.8rem', marginTop: '0.4rem' }}>Passwords do not match</div>
                             )}
                         </div>
                         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-                            <button onClick={() => { setShowChangePwd(false); setNewAdminUser(''); setNewAdminPwd(''); setNewAdminPwdConfirm(''); }} style={{ padding: '0.6rem 1.25rem', borderRadius: '8px', border: '1px solid #e2e8f0', background: 'white', color: '#475569', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
+                            <button onClick={() => { setShowChangePwd(false); setNewAdminUser(''); setNewAdminPwd(''); setNewAdminPwdConfirm(''); }} style={{ padding: '0.6rem 1.25rem', borderRadius: '8px', border: '1px solid #F3F1EC', background: 'white', color: '#5C574F', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
                             <button onClick={async () => {
                                 if (!newAdminUser.trim() || !newAdminPwd.trim()) { alert('Username and password cannot be empty.'); return; }
                                 if (newAdminPwd !== newAdminPwdConfirm) { alert('Passwords do not match.'); return; }
                                 const { error } = await changeAdminPassword(newAdminUser.trim(), newAdminPwd.trim());
-                                if (!error) { showSaveMessage('✅ Admin credentials updated!'); setShowChangePwd(false); setNewAdminUser(''); setNewAdminPwd(''); setNewAdminPwdConfirm(''); }
+                                if (!error) { showSaveMessage('Admin credentials updated!'); setShowChangePwd(false); setNewAdminUser(''); setNewAdminPwd(''); setNewAdminPwdConfirm(''); }
                                 else alert('Error updating: ' + error.message);
-                            }} style={{ padding: '0.6rem 1.25rem', borderRadius: '8px', border: 'none', background: '#2563eb', color: 'white', fontWeight: 700, cursor: 'pointer' }}
+                            }} style={{ padding: '0.6rem 1.25rem', borderRadius: '8px', border: 'none', background: '#6E9580', color: 'white', fontWeight: 700, cursor: 'pointer' }}
                                 disabled={newAdminPwd !== newAdminPwdConfirm && !!newAdminPwdConfirm}>
                                 Save Changes
                             </button>
@@ -4697,314 +4725,181 @@ ${sectionsHTML}
             {/* ── MOBILE OVERLAY ── */}
             <div className={`sidebar-overlay ${isSidebarOpen ? 'open' : ''}`} onClick={() => setIsSidebarOpen(false)}></div>
 
-            {/* ── LEFT SIDEBAR (MINIMAL ENTERPRISE DW & BI NAVIGATION) ── */}
-            <aside className={`dashboard-sidebar ${isSidebarOpen ? 'open' : ''}`} style={{ background: '#0f172a', borderRight: '1px solid #1e293b' }}>
-                <div style={{ padding: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #1e293b' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                        <div style={{ background: '#2563eb', color: 'white', padding: '0.45rem', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <Database size={18} strokeWidth={2.2} />
-                        </div>
-                        <div>
-                            <div style={{ fontWeight: 700, fontSize: '0.94rem', color: '#f8fafc', letterSpacing: '-0.01em', lineHeight: 1.2 }}>ACS Enterprise</div>
-                            <div style={{ fontSize: '0.66rem', color: '#94a3b8', fontWeight: 600, letterSpacing: '0.06em' }}>DW &amp; BI WORKSPACE</div>
-                        </div>
-                    </div>
-                    <button className="mobile-menu-btn" style={{ color: '#f8fafc' }} onClick={() => setIsSidebarOpen(false)}>
+            {/* ── SIDEBAR ── */}
+            <aside className={`dashboard-sidebar admin-side ${isSidebarOpen ? 'open' : ''}`}>
+                <div className="admin-side__brand">
+                    <span className="admin-side__crest">
+                        <img src="/logo.png" alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                    </span>
+                    <span className="admin-side__brand-text">
+                        <strong>ACS School &amp; College</strong>
+                        <small>Administration</small>
+                    </span>
+                    <button className="mobile-menu-btn admin-side__close" onClick={() => setIsSidebarOpen(false)} aria-label="Close menu">
                         <X size={20} />
                     </button>
                 </div>
 
-                <nav style={{ padding: '0.85rem 0.75rem', display: 'flex', flexDirection: 'column', gap: '0.15rem', overflowY: 'auto', flex: 1 }}>
+                <nav className="admin-side__nav">
                     <button
                         onClick={() => { setActiveTab('dashboard'); setIsSidebarOpen(false); }}
-                        className="btn"
-                        style={{
-                            justifyContent: 'flex-start',
-                            padding: '0.6rem 0.85rem',
-                            background: activeTab === 'dashboard' ? '#1e293b' : 'transparent',
-                            color: activeTab === 'dashboard' ? '#ffffff' : '#94a3b8',
-                            fontWeight: activeTab === 'dashboard' ? 600 : 500,
-                            fontSize: '0.83rem',
-                            borderRadius: '6px',
-                            width: '100%',
-                            textAlign: 'left',
-                            transition: 'all 0.15s ease'
-                        }}
+                        className={`admin-side__link ${activeTab === 'dashboard' ? 'is-active' : ''}`}
                     >
-                        <Layout size={16} style={{ marginRight: '0.65rem', color: activeTab === 'dashboard' ? '#38bdf8' : '#64748b' }} />
-                        Executive Command
+                        <Home size={18} strokeWidth={1.8} /> <span>Dashboard</span>
                     </button>
 
-                    {['DATA WAREHOUSE & BI', 'ACADEMIC & SIS', 'FINANCE & HR', 'CAMPUS CMS'].map((category) => (
+                    {ADMIN_CATEGORIES.map((category) => (
                         <React.Fragment key={category}>
-                            <div style={{ margin: '1rem 0 0.3rem 0.75rem', fontSize: '0.65rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                                {category}
-                            </div>
-                            {adminTabs
-                                .filter((t) => t.category === category)
-                                .map((tab) => {
-                                    const isActive = activeTab === tab.id;
-                                    const isDW = tab.category === 'DATA WAREHOUSE & BI';
-                                    return (
-                                        <button
-                                            key={tab.id}
-                                            onClick={() => { setActiveTab(tab.id); setIsSidebarOpen(false); }}
-                                            className="btn"
-                                            style={{
-                                                justifyContent: 'space-between',
-                                                padding: '0.58rem 0.85rem',
-                                                background: isActive ? '#1e293b' : 'transparent',
-                                                color: isActive ? '#ffffff' : '#94a3b8',
-                                                fontWeight: isActive ? 600 : 500,
-                                                fontSize: '0.82rem',
-                                                borderRadius: '6px',
-                                                width: '100%',
-                                                textAlign: 'left',
-                                                transition: 'all 0.15s ease'
-                                            }}
-                                        >
-                                            <span style={{ display: 'flex', alignItems: 'center' }}>
-                                                <tab.icon size={16} style={{ marginRight: '0.65rem', color: isActive ? '#38bdf8' : isDW ? '#10b981' : '#64748b' }} />
-                                                {tab.label}
-                                            </span>
-                                            {tab.badge && (
-                                                <span style={{
-                                                    fontSize: '0.62rem',
-                                                    fontWeight: 700,
-                                                    padding: '1px 6px',
-                                                    borderRadius: '4px',
-                                                    background: tab.badge === 'AI' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(59, 130, 246, 0.18)',
-                                                    color: tab.badge === 'AI' ? '#34d399' : '#60a5fa'
-                                                }}>
-                                                    {tab.badge}
-                                                </span>
-                                            )}
-                                        </button>
-                                    );
-                                })}
+                            <div className="admin-side__group">{category}</div>
+                            {adminTabs.filter((t) => t.category === category).map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => { setActiveTab(tab.id); setIsSidebarOpen(false); }}
+                                    className={`admin-side__link ${activeTab === tab.id ? 'is-active' : ''}`}
+                                >
+                                    <tab.icon size={18} strokeWidth={1.8} />
+                                    <span>{tab.label}</span>
+                                    {tab.badge && <em className="admin-side__badge">{tab.badge}</em>}
+                                </button>
+                            ))}
                         </React.Fragment>
                     ))}
                 </nav>
 
-                <div style={{ padding: '0.85rem', borderTop: '1px solid #1e293b', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                    <button onClick={() => setCurrentPage('home')} className="btn" style={{ width: '100%', justifyContent: 'center', padding: '0.55rem', fontSize: '0.78rem', background: 'transparent', color: '#94a3b8', border: '1px solid #334155', borderRadius: '6px' }}>
-                        <School size={14} /> Campus Website
+                <div className="admin-side__footer">
+                    <button onClick={() => setCurrentPage('home')} className="admin-side__link admin-side__link--muted">
+                        <Globe size={17} strokeWidth={1.8} /> <span>View website</span>
                     </button>
-                    <button onClick={() => { setNewAdminUser(adminCredentials.username || ''); setShowChangePwd(true); }} className="btn" style={{ width: '100%', justifyContent: 'center', padding: '0.55rem', fontSize: '0.78rem', background: '#1e293b', color: '#cbd5e1', border: '1px solid #334155', borderRadius: '6px' }}>
-                        <Lock size={14} /> Security &amp; Credentials
+                    <button onClick={() => { setNewAdminUser(adminCredentials.username || ''); setShowChangePwd(true); }} className="admin-side__link admin-side__link--muted">
+                        <Lock size={17} strokeWidth={1.8} /> <span>Change password</span>
                     </button>
-                    <button onClick={handleLogout} className="btn" style={{ width: '100%', justifyContent: 'center', padding: '0.55rem', fontSize: '0.78rem', background: 'rgba(239, 68, 68, 0.12)', color: '#fca5a5', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '6px' }}>
-                        <LogOut size={14} /> Sign Out
+                    <button onClick={handleLogout} className="admin-side__link admin-side__link--danger">
+                        <LogOut size={17} strokeWidth={1.8} /> <span>Sign out</span>
                     </button>
                 </div>
             </aside>
 
             {/* ── MAIN CONTENT ── */}
-            <main className="dashboard-main" style={{ background: '#f8fafc' }}>
-
-                {/* Minimal Enterprise Command Header */}
-                <header className="dashboard-header" style={{ padding: '1rem 2rem', borderBottom: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                        <button className="mobile-menu-btn" onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
+            <main className="dashboard-main admin-main">
+                <header className="dashboard-header admin-topbar">
+                    <div className="admin-topbar__title">
+                        <button className="mobile-menu-btn" onClick={() => setIsSidebarOpen(!isSidebarOpen)} aria-label="Open menu">
                             <Menu size={22} />
                         </button>
                         <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                                <h1 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
-                                    {activeTab === 'dashboard' ? 'Executive DW & BI Control Center' : adminTabs.find(t => t.id === activeTab)?.label}
-                                </h1>
-                                <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0' }}>
-                                    NEON DW ONLINE • {students.length} STUDENTS
-                                </span>
-                            </div>
-                            <p style={{ color: '#64748b', margin: '0.15rem 0 0', fontSize: '0.82rem' }}>
-                                {activeTab === 'dashboard'
-                                    ? 'Unified Data Warehouse (Bronze Lake → Silver Data Vault 2.0 → Gold Kimball Star Schema) & Operational ERP'
-                                    : adminTabs.find(t => t.id === activeTab)?.desc}
-                            </p>
+                            {activeTab !== 'dashboard' && (
+                                <div className="admin-crumb">
+                                    <button onClick={() => setActiveTab('dashboard')}>Dashboard</button>
+                                    <ChevronRight size={14} />
+                                    <span>{activeMeta?.category}</span>
+                                </div>
+                            )}
+                            <h1>{activeTab === 'dashboard' ? 'Dashboard' : activeMeta?.label}</h1>
+                            {activeTab !== 'dashboard' && <p>{activeMeta?.desc}</p>}
                         </div>
                     </div>
-
-                    {/* Quick Command Strip */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('warehouse')}
-                            className="dw-btn"
-                            style={{ background: activeTab === 'warehouse' ? '#0f172a' : '#ffffff', color: activeTab === 'warehouse' ? '#fff' : '#334155', border: '1px solid #cbd5e1', padding: '7px 13px', fontSize: '0.78rem' }}
-                        >
-                            <Database size={14} /> Data Warehouse
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('bi-analytics')}
-                            className="dw-btn"
-                            style={{ background: activeTab === 'bi-analytics' ? '#0f172a' : '#ffffff', color: activeTab === 'bi-analytics' ? '#fff' : '#334155', border: '1px solid #cbd5e1', padding: '7px 13px', fontSize: '0.78rem' }}
-                        >
-                            <BarChart3 size={14} /> BI &amp; OLAP Cube
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('ai-agent')}
-                            className="dw-btn"
-                            style={{ background: '#2563eb', color: '#ffffff', border: '1px solid #1d4ed8', padding: '7px 14px', fontSize: '0.78rem' }}
-                        >
-                            <Bot size={14} /> Ask Groq AI Analyst
-                        </button>
+                    <div className="admin-topbar__actions">
+                        {dataLoading ? (
+                            <span className="admin-pill"><span className="spinner-dot" /> Loading school data…</span>
+                        ) : isDemo ? (
+                            <span className="admin-pill admin-pill--demo" title="Demo data is shown. Changes are not saved to the database. Reload the page to return to live data.">Demo data · changes not saved</span>
+                        ) : (
+                            <span className="admin-pill" title="Connected to the school database. Changes are saved."><span className="status-dot" /> Live database · {students.length} students{dataRefreshing ? " · updating…" : ""}</span>
+                        )}
+                        {activeTab !== 'ai-agent' && (
+                            <button type="button" onClick={() => setActiveTab('ai-agent')} className="btn btn-primary btn-sm">
+                                <Sparkles size={15} /> Ask AI
+                            </button>
+                        )}
                     </div>
                 </header>
 
-                <div className="dashboard-content" style={{ padding: '1.5rem 2rem' }}>
-                    {/* ── Executive Overview Dashboard ── */}
+                <div className="dashboard-content admin-content">
+                    {dataLoading && (
+                        <div className="load-notice" role="status">
+                            <span className="spinner-dot" />
+                            <span><strong>Loading the latest school records…</strong> This can take up to a minute the first time; after that the app opens instantly.</span>
+                        </div>
+                    )}
+                    {/* ── Dashboard home ── */}
                     {activeTab === 'dashboard' && (
-                        <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-
-                            {/* Enterprise Workspace Header Card */}
-                            <div className="dw-hero-banner">
+                        <div className="admin-home">
+                            <section className="admin-welcome animate-fade-in">
                                 <div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-                                        <span className="dw-pill-badge" style={{ background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} />
-                                            ACS HIGHER SECONDARY SCHOOL • DATA WAREHOUSE &amp; BI SUITE
-                                        </span>
-                                        {dataWarehouse && (
-                                            <span style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'JetBrains Mono, monospace' }}>
-                                                {(dataWarehouse.metadata?.counts?.goldTotalRows || 0).toLocaleString()} Gold Fact/Dim Rows Ready
-                                            </span>
-                                        )}
-                                    </div>
-                                    <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>
-                                        Institutional Data Warehouse, OLAP Analytics &amp; Operational ERP
-                                    </h2>
-                                    <p style={{ margin: '6px 0 0', color: '#475569', fontSize: '0.875rem', maxWidth: '720px', lineHeight: 1.55 }}>
-                                        Explore the 3-Tier Hybrid Data Warehouse (Bronze Lake, Silver Data Vault 2.0, Gold Kimball Star Schema), slice multidimensional OLAP cubes, or query the Groq AI BI Analyst.
-                                    </p>
+                                    <span className="eyebrow">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                                    <h2>{greeting}, {adminCredentials?.username ? adminCredentials.username.charAt(0).toUpperCase() + adminCredentials.username.slice(1) : 'Principal'}.</h2>
+                                    <p>Here is how the school is doing today. Choose a task below or use the menu on the left.</p>
                                 </div>
-                                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                                    <button type="button" onClick={() => setActiveTab('warehouse')} className="dw-btn dw-btn-primary">
-                                        <Database size={14} /> Open Data Warehouse
-                                    </button>
-                                    <button type="button" onClick={() => setActiveTab('bi-analytics')} className="dw-btn dw-btn-secondary">
-                                        <BarChart3 size={14} /> Launch OLAP BI Studio
-                                    </button>
-                                    <button type="button" onClick={() => setActiveTab('ai-agent')} className="dw-btn dw-btn-secondary" style={{ color: '#2563eb', borderColor: '#bfdbfe', background: '#eff6ff' }}>
-                                        <Bot size={14} /> Groq AI BI Copilot
-                                    </button>
-                                </div>
-                            </div>
+                                <button type="button" className="btn btn-gold" onClick={() => setActiveTab('ai-agent')}>
+                                    <Sparkles size={16} /> Ask the AI assistant
+                                </button>
+                            </section>
 
-                            {/* Live Executive KPI Strip */}
                             {biSummary && (
-                                <div className="dw-kpi-grid">
-                                    <div className="dw-kpi-card" onClick={() => setActiveTab('classes')} style={{ cursor: 'pointer' }}>
-                                        <div className="dw-kpi-label">ACTIVE ENROLLMENT (`dw_dim_student`)</div>
-                                        <div className="dw-kpi-value">{biSummary.kpis.totalStudents}</div>
-                                        <div className="dw-kpi-sub">{biSummary.kpis.boysCount} Boys • {biSummary.kpis.girlsCount} Girls (Pakistani Cohort)</div>
-                                    </div>
-                                    <div className="dw-kpi-card" onClick={() => setActiveTab('bi-analytics')} style={{ cursor: 'pointer' }}>
-                                        <div className="dw-kpi-label">INSTITUTION EXAM MEAN</div>
-                                        <div className="dw-kpi-value">{biSummary.kpis.overallExamAvg}%</div>
-                                        <div className="dw-kpi-sub">Pass Rate: {biSummary.kpis.overallPassRate}% • Attendance: {biSummary.kpis.overallAttendancePct}%</div>
-                                    </div>
-                                    <div className="dw-kpi-card" onClick={() => setActiveTab('fees')} style={{ cursor: 'pointer' }}>
-                                        <div className="dw-kpi-label">FEE REVENUE COLLECTED</div>
-                                        <div className="dw-kpi-value" style={{ color: '#059669' }}>PKR {(biSummary.kpis.totalCollected / 1000000).toFixed(2)}M</div>
-                                        <div className="dw-kpi-sub">Recovery Rate: {biSummary.kpis.collectionEfficiency}% • Arrears: PKR {(biSummary.kpis.totalArrears / 1000).toFixed(0)}K</div>
-                                    </div>
-                                    <div className="dw-kpi-card" onClick={() => setActiveTab('warehouse')} style={{ cursor: 'pointer' }}>
-                                        <div className="dw-kpi-label">WAREHOUSE RECORDS SYNCED</div>
-                                        <div className="dw-kpi-value">
-                                            {((dataWarehouse?.metadata?.counts?.bronzeTotalRows || 0) + (dataWarehouse?.metadata?.counts?.silverTotalRows || 0) + (dataWarehouse?.metadata?.counts?.goldTotalRows || 0)).toLocaleString()}
-                                        </div>
-                                        <div className="dw-kpi-sub">Bronze + Silver Data Vault 2.0 + Gold Star Schema</div>
-                                    </div>
-                                </div>
+                                <section className="kpi-row">
+                                    {[
+                                        { label: 'Students', value: biSummary.kpis.totalStudents, sub: `${biSummary.kpis.boysCount} boys · ${biSummary.kpis.girlsCount} girls`, tab: 'classes', icon: Users },
+                                        { label: 'Average result', value: `${biSummary.kpis.overallExamAvg}%`, sub: `${biSummary.kpis.overallPassRate}% passed`, tab: 'marks', icon: Award },
+                                        { label: 'Attendance', value: `${biSummary.kpis.overallAttendancePct}%`, sub: 'Average this session', tab: 'attendance', icon: Calendar },
+                                        { label: 'Fees collected', value: fmtPKR(biSummary.kpis.totalCollected), sub: `${fmtPKR(biSummary.kpis.totalArrears)} still due`, tab: 'fees', icon: DollarSign }
+                                    ].map((k, i) => (
+                                        <button key={k.label} type="button" className={`kpi animate-fade-up delay-${i + 1}`} onClick={() => setActiveTab(k.tab)}>
+                                            <span className="kpi__icon"><k.icon size={18} strokeWidth={1.8} /></span>
+                                            <span className="kpi__label">{k.label}</span>
+                                            <span className="kpi__value">{dataLoading ? <span className="skeleton skeleton--value" /> : k.value}</span>
+                                            <span className="kpi__sub">{dataLoading ? <span className="skeleton skeleton--line" /> : k.sub}</span>
+                                        </button>
+                                    ))}
+                                </section>
                             )}
 
-                            {/* Categorized Minimal Enterprise Module Blueprint */}
-                            {['DATA WAREHOUSE & BI', 'ACADEMIC & SIS', 'FINANCE & HR', 'CAMPUS CMS'].map((category) => (
-                                <div key={category}>
-                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-                                        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', letterSpacing: '0.07em', textTransform: 'uppercase' }}>
-                                            {category}
-                                        </span>
-                                        <div style={{ flex: 1, height: '1px', background: '#e2e8f0', marginLeft: '12px' }} />
-                                    </div>
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: '1rem' }}>
-                                        {adminTabs
-                                            .filter((t) => t.category === category)
-                                            .map((tab) => {
-                                                const isHighlight = category === 'DATA WAREHOUSE & BI';
-                                                return (
-                                                    <div
-                                                        key={tab.id}
-                                                        onClick={() => setActiveTab(tab.id)}
-                                                        style={{
-                                                            padding: '1.2rem 1.3rem',
-                                                            cursor: 'pointer',
-                                                            display: 'flex',
-                                                            flexDirection: 'column',
-                                                            gap: '0.75rem',
-                                                            background: '#ffffff',
-                                                            border: '1px solid #e2e8f0',
-                                                            borderRadius: '10px',
-                                                            boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
-                                                            transition: 'all 0.15s ease'
-                                                        }}
-                                                        onMouseEnter={(e) => {
-                                                            e.currentTarget.style.borderColor = '#94a3b8';
-                                                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(15, 23, 42, 0.06)';
-                                                        }}
-                                                        onMouseLeave={(e) => {
-                                                            e.currentTarget.style.borderColor = '#e2e8f0';
-                                                            e.currentTarget.style.boxShadow = '0 1px 2px rgba(15, 23, 42, 0.03)';
-                                                        }}
-                                                    >
-                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                                            <div style={{
-                                                                background: isHighlight ? '#eff6ff' : '#f8fafc',
-                                                                color: isHighlight ? '#2563eb' : '#334155',
-                                                                border: isHighlight ? '1px solid #bfdbfe' : '1px solid #e2e8f0',
-                                                                padding: '0.55rem',
-                                                                borderRadius: '8px',
-                                                                display: 'inline-flex'
-                                                            }}>
-                                                                <tab.icon size={18} strokeWidth={2} />
-                                                            </div>
-                                                            {tab.badge && (
-                                                                <span style={{
-                                                                    fontSize: '0.66rem',
-                                                                    fontWeight: 700,
-                                                                    padding: '2px 8px',
-                                                                    borderRadius: '6px',
-                                                                    background: '#f1f5f9',
-                                                                    color: '#334155'
-                                                                }}>
-                                                                    {tab.badge}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        <div>
-                                                            <h3 style={{ fontWeight: 600, fontSize: '0.96rem', color: '#0f172a', margin: '0 0 0.25rem', letterSpacing: '-0.01em' }}>
-                                                                {tab.label}
-                                                            </h3>
-                                                            <p style={{ color: '#64748b', fontSize: '0.81rem', lineHeight: 1.45, margin: 0 }}>
-                                                                {tab.desc}
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                    </div>
+                            <section>
+                                <div className="admin-section-title">Quick tasks</div>
+                                <div className="quick-grid">
+                                    {QUICK_ACTIONS.map((id, i) => {
+                                        const t = adminTabs.find((x) => x.id === id);
+                                        if (!t) return null;
+                                        return (
+                                            <button key={id} type="button" className={`quick animate-fade-up delay-${(i % 4) + 1}`} onClick={() => setActiveTab(id)}>
+                                                <span className="quick__icon"><t.icon size={20} strokeWidth={1.7} /></span>
+                                                <span className="quick__body">
+                                                    <strong>{t.label}</strong>
+                                                    <small>{t.desc}</small>
+                                                </span>
+                                                <ChevronRight size={18} className="quick__arrow" />
+                                            </button>
+                                        );
+                                    })}
                                 </div>
+                            </section>
+
+                            {ADMIN_CATEGORIES.map((category) => (
+                                <section key={category}>
+                                    <div className="admin-section-title">{category}</div>
+                                    <div className="module-grid">
+                                        {adminTabs.filter((t) => t.category === category).map((tab) => (
+                                            <button key={tab.id} type="button" className="module" onClick={() => setActiveTab(tab.id)}>
+                                                <tab.icon size={18} strokeWidth={1.8} />
+                                                <span>{tab.label}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </section>
                             ))}
+                        </div>
+                    )}
+
+                    {/* Power BI & Microsoft Fabric connector */}
+                    {activeTab === 'powerbi' && (
+                        <div className="animate-fade-in">
+                            <PowerBITab dataWarehouse={dataWarehouse} showToast={showToast} />
                         </div>
                     )}
 
                     {/* ── Tab Content ── */}
                     {activeTab !== 'dashboard' && (
                         <div className="animate-fade-in">
-                            <Suspense fallback={<div style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>Loading Module…</div>}>
+                            <Suspense fallback={<div style={{ textAlign: 'center', padding: '3rem', color: '#A8A196' }}>Loading Module…</div>}>
                                 {/* Enterprise Data Warehouse Workbench */}
                                 {activeTab === 'warehouse' && (
                                     <WarehouseTab
@@ -5078,6 +4973,7 @@ ${sectionsHTML}
                                         openFeeMonthRange={openFeeMonthRange}
                                         markAllPaidForMonth={markAllPaidForMonth} markAllUnpaidForMonth={markAllUnpaidForMonth}
                                         updateStudentFeeRecord={updateStudentFeeRecord}
+                                        bulkUpdateFeeRecords={bulkUpdateFeeRecords}
                                         CLASS_FEE_DEFAULTS={CLASS_FEE_DEFAULTS} updateClassFeeDefaults={updateClassFeeDefaults}
                                     />
                                 )}

@@ -61,7 +61,7 @@ const BlogTab = ({
                         <label className="form-label">Cover Image</label>
                         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                             {tempBlog?.image && (
-                                <div style={{ width: '120px', height: '80px', borderRadius: '8px', overflow: 'hidden', border: '2px solid #e2e8f0' }}>
+                                <div style={{ width: '120px', height: '80px', borderRadius: '8px', overflow: 'hidden', border: '2px solid #F3F1EC' }}>
                                     <img src={tempBlog.image} alt="Cover" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                 </div>
                             )}
@@ -69,13 +69,13 @@ const BlogTab = ({
                                 <Camera size={16} /> {tempBlog?.image ? 'Change Image' : 'Upload Image'}
                             </button>
                             {tempBlog?.image && (
-                                <button onClick={() => setTempBlog({ ...tempBlog, image: '' })} className="btn btn-sm" style={{ background: '#fef2f2', color: '#dc2626' }}>Remove Image</button>
+                                <button onClick={() => setTempBlog({ ...tempBlog, image: '' })} className="btn btn-sm" style={{ background: '#FAF9F6', color: '#B4463C' }}>Remove Image</button>
                             )}
                         </div>
                     </div>
                     <div className="flex gap-2" style={{ marginTop: '1rem' }}>
                         <button onClick={saveBlog} className="btn btn-success" style={{ flex: 1 }}><Save size={18} /> Save Blog Post</button>
-                        <button onClick={() => { setEditingBlogId(null); setTempBlog(null); }} className="btn" style={{ background: '#f1f5f9', color: '#64748b' }}>Cancel</button>
+                        <button onClick={() => { setEditingBlogId(null); setTempBlog(null); }} className="btn" style={{ background: '#FAF9F6', color: '#7A746A' }}>Cancel</button>
                     </div>
                 </div>
             </div>
@@ -91,18 +91,18 @@ const BlogTab = ({
                     )}
                     <div style={{ padding: '1.5rem' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                            <span style={{ padding: '0.25rem 0.75rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, background: blog.category === 'Events' ? '#eff6ff' : blog.category === 'Achievements' ? '#fef3c7' : blog.category === 'Campus' ? '#ecfdf5' : '#f5f3ff', color: blog.category === 'Events' ? '#2563eb' : blog.category === 'Achievements' ? '#d97706' : blog.category === 'Campus' ? '#059669' : '#7c3aed' }}>
+                            <span style={{ padding: '0.25rem 0.75rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, background: blog.category === 'Events' ? '#FAF9F6' : blog.category === 'Achievements' ? '#F3E8D3' : blog.category === 'Campus' ? '#EFF6F1' : '#FAF9F6', color: blog.category === 'Events' ? '#6E9580' : blog.category === 'Achievements' ? '#8C6A3D' : blog.category === 'Campus' ? '#2F6E4E' : '#997399' }}>
                                 {blog.category}
                             </span>
-                            <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>{new Date(blog.date).toLocaleDateString()}</span>
+                            <span style={{ fontSize: '0.8rem', color: '#A8A196' }}>{new Date(blog.date).toLocaleDateString()}</span>
                         </div>
                         <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.5rem', lineHeight: 1.4 }}>{blog.title}</h3>
-                        <p style={{ fontSize: '0.9rem', color: '#64748b', marginBottom: '1rem', lineHeight: 1.6 }}>{blog.excerpt}</p>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
-                            <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>By {blog.author} • {blog.read_time}</div>
+                        <p style={{ fontSize: '0.9rem', color: '#7A746A', marginBottom: '1rem', lineHeight: 1.6 }}>{blog.excerpt}</p>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '1rem', borderTop: '1px solid #FAF9F6' }}>
+                            <div style={{ fontSize: '0.8rem', color: '#A8A196' }}>By {blog.author} • {blog.read_time}</div>
                             <div className="flex gap-2">
-                                <button onClick={() => { setEditingBlogId(blog.id); setTempBlog(blog); }} className="btn btn-sm btn-icon" style={{ background: '#eff6ff', color: '#2563eb' }}><Edit3 size={16} /></button>
-                                <button onClick={() => deleteBlog(blog.id)} className="btn btn-sm btn-icon" style={{ background: '#fef2f2', color: '#dc2626' }}><Trash2 size={16} /></button>
+                                <button onClick={() => { setEditingBlogId(blog.id); setTempBlog(blog); }} className="btn btn-sm btn-icon" style={{ background: '#FAF9F6', color: '#6E9580' }}><Edit3 size={16} /></button>
+                                <button onClick={() => deleteBlog(blog.id)} className="btn btn-sm btn-icon" style={{ background: '#FAF9F6', color: '#B4463C' }}><Trash2 size={16} /></button>
                             </div>
                         </div>
                     </div>
@@ -111,7 +111,7 @@ const BlogTab = ({
         </div>
 
         {(schoolData.blogs || []).length === 0 && !editingBlogId && (
-            <div style={{ textAlign: 'center', padding: '4rem 0', color: '#94a3b8' }}>
+            <div style={{ textAlign: 'center', padding: '4rem 0', color: '#A8A196' }}>
                 <FileText size={48} style={{ margin: '0 auto 1rem', opacity: 0.5 }} />
                 <p style={{ fontSize: '1.1rem', fontWeight: 600 }}>No blog posts yet</p>
                 <p style={{ fontSize: '0.9rem', marginTop: '0.5rem' }}>Click "Add Blog Post" to create your first post</p>

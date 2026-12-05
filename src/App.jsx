@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -20,6 +20,9 @@ function App() {
     const [isAdmin, setIsAdmin] = useState(false);
     const [isDeveloper, setIsDeveloper] = useState(false);
     const [loggedInStudent, setLoggedInStudent] = useState(null);
+
+    // Start every page at the top
+    useEffect(() => { window.scrollTo(0, 0); }, [currentPage]);
 
     const renderPage = () => {
         switch (currentPage) {
@@ -50,6 +53,8 @@ function App() {
                     <StudentPortal
                         student={loggedInStudent}
                         setIsLoggedIn={setIsLoggedIn}
+                        setIsAdmin={setIsAdmin}
+                        setIsDeveloper={setIsDeveloper}
                         setCurrentPage={setCurrentPage}
                         setLoggedInStudent={setLoggedInStudent}
                     />
@@ -77,7 +82,7 @@ function App() {
 
     return (
         <SchoolDataProvider>
-            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#f8fafc' }}>
+            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--paper)' }}>
                 {!isDashboard && (
                     <Navbar
                         currentPage={currentPage}

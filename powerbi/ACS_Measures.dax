@@ -1,0 +1,40 @@
+// ── ACS School · starter DAX measures ──
+Total Students = DISTINCTCOUNT ( dw_dim_student[student_sk] )
+
+Average Result % = AVERAGE ( dw_fact_academic_performance[percentage] )
+
+Pass Rate % =
+DIVIDE (
+    SUM ( dw_fact_academic_performance[pass_flag] ),
+    COUNTROWS ( dw_fact_academic_performance )
+)
+
+Distinction Rate % =
+DIVIDE (
+    SUM ( dw_fact_academic_performance[distinction_flag] ),
+    COUNTROWS ( dw_fact_academic_performance )
+)
+
+Fees Billed = SUM ( dw_fact_fee_ledger[net_payable] )
+Fees Collected = SUM ( dw_fact_fee_ledger[collected_amount] )
+Fees Outstanding = SUM ( dw_fact_fee_ledger[outstanding_arrears] )
+Collection Rate % = DIVIDE ( [Fees Collected], [Fees Billed] )
+
+Defaulters =
+CALCULATE (
+    DISTINCTCOUNT ( dw_fact_fee_ledger[student_sk] ),
+    dw_fact_fee_ledger[is_defaulter] = 1
+)
+
+Attendance % =
+VAR Present = SUM ( dw_fact_daily_attendance[present_count] ) + SUM ( dw_fact_daily_attendance[late_count] )
+VAR Total = Present + SUM ( dw_fact_daily_attendance[absent_count] ) + SUM ( dw_fact_daily_attendance[leave_count] )
+RETURN DIVIDE ( Present, Total )
+
+Admission Conversion % =
+DIVIDE (
+    SUM ( dw_fact_admissions_funnel[converted_flag] ),
+    COUNTROWS ( dw_fact_admissions_funnel )
+)
+
+Net Operating Profit = SUM ( dw_fact_institutional_pnl[net_operating_profit] )

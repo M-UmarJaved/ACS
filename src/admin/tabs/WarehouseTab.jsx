@@ -1,14 +1,15 @@
 import React, { useState, useMemo } from 'react';
 import { Database, Layers, RefreshCw, GitBranch, Search, FileCode2, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { traceStudentLineage } from '../../warehouse/dwEngine';
+import { isDemoMode } from '../../dataMode';
 
 const ARCHITECTURES = [
   {
     id: 'hybrid',
     name: '3-Tier Hybrid Architecture (Selected for ACS)',
     badge: 'RECOMMENDED • ACTIVE ON NEON',
-    badgeColor: '#059669',
-    badgeBg: '#ecfdf5',
+    badgeColor: '#2F6E4E',
+    badgeBg: '#EFF6F1',
     subtitle: 'Bronze Data Lake + Silver Data Vault 2.0 + Gold Kimball Star Schema',
     score: '98 / 100',
     bestFor: 'Multi-department Educational ERP with historical auditability + sub-second BI & AI Agent queries',
@@ -25,8 +26,8 @@ const ARCHITECTURES = [
     id: 'datavault',
     name: 'Data Vault 2.0 (Dan Linstedt)',
     badge: 'SILVER ENTERPRISE CORE',
-    badgeColor: '#2563eb',
-    badgeBg: '#eff6ff',
+    badgeColor: '#6E9580',
+    badgeBg: '#FAF9F6',
     subtitle: 'Hubs (Business Keys) + Links (Relationships) + Satellites (Temporal Context)',
     score: '89 / 100',
     bestFor: 'Strict regulatory audit trails, NADRA B-Form/CNIC history tracking, and multi-source schema evolution',
@@ -42,8 +43,8 @@ const ARCHITECTURES = [
     id: 'kimball',
     name: 'Kimball Dimensional Modeling (Star Schema)',
     badge: 'GOLD OLAP MART',
-    badgeColor: '#d97706',
-    badgeBg: '#fffbeb',
+    badgeColor: '#8C6A3D',
+    badgeBg: '#FAF5EC',
     subtitle: 'Conformed Dimensions (SCD Type 2) + Quantitative Fact Tables',
     score: '91 / 100',
     bestFor: 'High-speed departmental BI dashboards, OLAP Slice & Dice, and LLM Text-to-SQL accuracy',
@@ -59,8 +60,8 @@ const ARCHITECTURES = [
     id: 'lakehouse',
     name: 'Pure Data Lake / Medallion (Raw Schema-on-Read)',
     badge: 'BRONZE INGESTION LAYER',
-    badgeColor: '#475569',
-    badgeBg: '#f1f5f9',
+    badgeColor: '#5C574F',
+    badgeBg: '#FAF9F6',
     subtitle: 'Append-Only Raw JSONB Payloads from 4 Departmental Sources',
     score: '78 / 100',
     bestFor: 'Zero-loss raw data capture, schema-on-read ingestion, and disaster recovery replay',
@@ -117,9 +118,13 @@ export default function WarehouseTab({
   };
 
   const handleReseedPakistaniData = async () => {
+    if (!isDemoMode() && !window.confirm(
+      'Load the demo dataset?\n\nThe screen will show generated demo data instead of the live school database. ' +
+      'While demo data is shown, nothing is saved to the database. Reload the page to return to live data.'
+    )) return;
     setIsSeeding(true);
     try {
-      await loadPakistaniDWDataset(false);
+      await loadPakistaniDWDataset();
     } finally {
       setIsSeeding(false);
     }
@@ -161,21 +166,21 @@ export default function WarehouseTab({
       <div className="dw-hero-banner">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-            <span className="dw-pill-badge" style={{ background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} />
+            <span className="dw-pill-badge" style={{ background: '#EFF6F1', color: '#2F6E4E', border: '1px solid #B5D7C1', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#3A845E' }} />
               NEON POSTGRESQL CONNECTED (neondb • us-east-2)
             </span>
-            <span className="dw-pill-badge" style={{ background: '#f1f5f9', color: '#334155', border: '1px solid #e2e8f0' }}>
+            <span className="dw-pill-badge" style={{ background: '#FAF9F6', color: '#45413B', border: '1px solid #F3F1EC' }}>
               MEDALLION + DATA VAULT 2.0 + KIMBALL STAR SCHEMA
             </span>
-            <span style={{ fontSize: '0.76rem', color: '#64748b', fontFamily: 'JetBrains Mono, monospace' }}>
+            <span style={{ fontSize: '0.76rem', color: '#7A746A', fontFamily: 'JetBrains Mono, monospace' }}>
               Batch: {metadata.batchId} • Latency: {metadata.buildDurationMs}ms
             </span>
           </div>
-          <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>
+          <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: '#1E1C19', letterSpacing: '-0.02em' }}>
             Enterprise Data Warehouse &amp; Lineage Workbench
           </h2>
-          <p style={{ margin: '6px 0 0', color: '#475569', fontSize: '0.875rem', maxWidth: '780px', lineHeight: 1.55 }}>
+          <p style={{ margin: '6px 0 0', color: '#5C574F', fontSize: '0.875rem', maxWidth: '780px', lineHeight: 1.55 }}>
             Unified multi-source data integration combining <strong>4 Departmental Operational Databases</strong> (SIS Admissions, BISE Exam Gradebook, Fee Ledger, HR &amp; Attendance) into an auditable 3-tier Data Warehouse on <strong>Neon Serverless PostgreSQL</strong>.
           </p>
         </div>
@@ -222,7 +227,7 @@ export default function WarehouseTab({
         </div>
         <div className="dw-kpi-card" onClick={() => setActiveLayer('lineage')} style={{ cursor: 'pointer' }}>
           <div className="dw-kpi-label">NEON CLOUD WAREHOUSE STATUS</div>
-          <div className="dw-kpi-value" style={{ color: '#059669' }}>99.4%</div>
+          <div className="dw-kpi-value" style={{ color: '#2F6E4E' }}>99.4%</div>
           <div className="dw-kpi-sub">
             NADRA CNIC Validated • 28 DW Tables Synced
           </div>
@@ -268,7 +273,7 @@ export default function WarehouseTab({
             <div className="dw-flow-grid">
               {/* Column 1: 4 Operational Sources */}
               <div className="dw-flow-col">
-                <div className="dw-flow-col-header" style={{ background: '#f1f5f9', color: '#334155' }}>
+                <div className="dw-flow-col-header" style={{ background: '#FAF9F6', color: '#45413B' }}>
                   1. Operational OLTP Sources (4 DBs)
                 </div>
                 <div className="dw-flow-node">
@@ -291,7 +296,7 @@ export default function WarehouseTab({
 
               {/* Column 2: Bronze Data Lake */}
               <div className="dw-flow-col">
-                <div className="dw-flow-col-header" style={{ background: '#f8fafc', color: '#334155', border: '1px solid #e2e8f0' }}>
+                <div className="dw-flow-col-header" style={{ background: '#FAF9F6', color: '#45413B', border: '1px solid #F3F1EC' }}>
                   2. Bronze Layer (Data Lake)
                 </div>
                 <div className="dw-flow-node" onClick={() => setActiveLayer('bronze')} style={{ cursor: 'pointer' }}>
@@ -302,15 +307,15 @@ export default function WarehouseTab({
                   <code>dw_bronze_finance_raw</code>
                   <code>dw_bronze_operations_raw</code>
                 </div>
-                <div className="dw-flow-node" style={{ background: '#f8fafc', borderColor: '#cbd5e1' }}>
+                <div className="dw-flow-node" style={{ background: '#FAF9F6', borderColor: '#E7E3DA' }}>
                   <strong>Cleansing &amp; Standardization</strong>
-                  <span>NADRA CNIC mask (`33100-XXXXXXX-X`), Pakistan mobile (`03XX-XXXXXXX`), locality normalization</span>
+                  <span>NADRA CNIC mask (<code>33100-XXXXXXX-X</code>), Pakistan mobile (<code>03XX-XXXXXXX</code>), locality normalization</span>
                 </div>
               </div>
 
               {/* Column 3: Silver Data Vault 2.0 */}
               <div className="dw-flow-col">
-                <div className="dw-flow-col-header" style={{ background: '#eff6ff', color: '#1d4ed8' }}>
+                <div className="dw-flow-col-header" style={{ background: '#FAF9F6', color: '#6E9580' }}>
                   3. Silver Layer (Data Vault 2.0)
                 </div>
                 <div className="dw-flow-node" onClick={() => { setActiveLayer('silver'); setSelectedVaultCategory('hubs'); }} style={{ cursor: 'pointer' }}>
@@ -332,7 +337,7 @@ export default function WarehouseTab({
 
               {/* Column 4: Gold Kimball Star Schema */}
               <div className="dw-flow-col">
-                <div className="dw-flow-col-header" style={{ background: '#ecfdf5', color: '#047857' }}>
+                <div className="dw-flow-col-header" style={{ background: '#EFF6F1', color: '#275A40' }}>
                   4. Gold Layer (Kimball Star Schema)
                 </div>
                 <div className="dw-flow-node" onClick={() => { setActiveLayer('gold'); setSelectedGoldCategory('dimensions'); }} style={{ cursor: 'pointer' }}>
@@ -363,12 +368,12 @@ export default function WarehouseTab({
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
               {ARCHITECTURES.map((arch) => (
                 <div
                   key={arch.id}
                   style={{
-                    border: arch.id === 'hybrid' ? '1.5px solid #059669' : '1px solid #e2e8f0',
+                    border: arch.id === 'hybrid' ? '1.5px solid #2F6E4E' : '1px solid #F3F1EC',
                     borderRadius: '10px',
                     padding: '18px',
                     background: '#ffffff',
@@ -382,7 +387,7 @@ export default function WarehouseTab({
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                       <span
                         style={{
-                          fontSize: '0.68rem',
+                          fontSize: '0.75rem',
                           fontWeight: 700,
                           padding: '3px 8px',
                           borderRadius: '6px',
@@ -392,23 +397,23 @@ export default function WarehouseTab({
                       >
                         {arch.badge}
                       </span>
-                      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, fontSize: '0.8rem', color: '#0f172a' }}>
+                      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, fontSize: '0.8rem', color: '#1E1C19' }}>
                         Fit Score: {arch.score}
                       </span>
                     </div>
-                    <h4 style={{ margin: '0 0 4px', fontSize: '1rem', color: '#0f172a', fontWeight: 700 }}>{arch.name}</h4>
-                    <div style={{ fontSize: '0.8rem', color: '#475569', fontWeight: 500, marginBottom: '10px' }}>{arch.subtitle}</div>
-                    <div style={{ fontSize: '0.8rem', color: '#334155', background: '#f8fafc', padding: '8px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', marginBottom: '10px' }}>
+                    <h4 style={{ margin: '0 0 4px', fontSize: '1rem', color: '#1E1C19', fontWeight: 700 }}>{arch.name}</h4>
+                    <div style={{ fontSize: '0.8rem', color: '#5C574F', fontWeight: 500, marginBottom: '10px' }}>{arch.subtitle}</div>
+                    <div style={{ fontSize: '0.8rem', color: '#45413B', background: '#FAF9F6', padding: '8px 10px', borderRadius: '6px', border: '1px solid #F3F1EC', marginBottom: '10px' }}>
                       <strong>Optimal Use Case:</strong> {arch.bestFor}
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: '#1e293b' }}>
-                      <strong style={{ color: '#059669' }}>Strengths in ACS ERP:</strong>
+                    <div style={{ fontSize: '0.8rem', color: '#2E2B27' }}>
+                      <strong style={{ color: '#2F6E4E' }}>Strengths in ACS ERP:</strong>
                       <ul style={{ margin: '4px 0 8px', paddingLeft: '18px' }}>
                         {arch.pros.map((p, i) => (
                           <li key={i} style={{ marginBottom: '4px' }}>{p}</li>
                         ))}
                       </ul>
-                      <strong style={{ color: '#dc2626' }}>Trade-offs:</strong>
+                      <strong style={{ color: '#B4463C' }}>Trade-offs:</strong>
                       <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
                         {arch.cons.map((c, i) => (
                           <li key={i}>{c}</li>
@@ -434,7 +439,7 @@ export default function WarehouseTab({
                 {activeLayer === 'gold' && 'Tier 3: Gold Kimball Star Schema Inspector (Dimensions & Fact Tables)'}
               </h3>
               <p className="dw-panel-subtitle">
-                Inspect live records, hash keys (`hk_*`), load timestamps (`load_dts`), and surrogate keys (`*_sk`) persisted in Neon PostgreSQL
+                Inspect live records, hash keys (<code>hk_*</code>), load timestamps (<code>load_dts</code>), and surrogate keys (<code>*_sk</code>) persisted in Neon PostgreSQL
               </p>
             </div>
 
@@ -523,7 +528,7 @@ export default function WarehouseTab({
 
           <div className="dw-table-scroll">
             {activeRows.length === 0 ? (
-              <div style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>
+              <div style={{ padding: '32px', textAlign: 'center', color: '#7A746A' }}>
                 No matching rows found in this warehouse table.
               </div>
             ) : (
@@ -550,7 +555,7 @@ export default function WarehouseTab({
                             style={{
                               fontFamily: isHashOrKey ? 'JetBrains Mono, monospace' : 'inherit',
                               fontSize: isHashOrKey ? '0.76rem' : '0.82rem',
-                              color: isHashOrKey ? '#2563eb' : '#1e293b'
+                              color: isHashOrKey ? '#6E9580' : '#2E2B27'
                             }}
                           >
                             {displayVal}
@@ -563,9 +568,9 @@ export default function WarehouseTab({
               </table>
             )}
           </div>
-          <div style={{ marginTop: '10px', fontSize: '0.78rem', color: '#64748b', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ marginTop: '10px', fontSize: '0.78rem', color: '#7A746A', display: 'flex', justifyContent: 'space-between' }}>
             <span>Showing top {activeRows.length} rows (real-time in-memory + Neon PostgreSQL synced slice)</span>
-            <span>Hash Key Standard: Deterministic 32-char Hex MD5 (`computeHashKey`)</span>
+            <span>Hash Key Standard: Deterministic 32-char Hex MD5 (<code>computeHashKey</code>)</span>
           </div>
         </div>
       )}
@@ -580,14 +585,14 @@ export default function WarehouseTab({
                 Trace how a single student entity flows from Bronze Raw JSON → Silver Data Vault Hub/Link/Satellite → Gold Kimball SCD Type 2 Dimension &amp; Fact Marts
               </p>
             </div>
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', width: '100%', maxWidth: '580px' }}>
               <input
                 type="text"
                 value={lineageQuery}
                 onChange={(e) => setLineageQuery(e.target.value)}
                 placeholder="Enter Student ID (e.g. STU001, ACS-2026-005)..."
                 className="dw-input"
-                style={{ width: '280px' }}
+                style={{ width: 'min(260px, 100%)', flex: '1 1 200px' }}
               />
               <button
                 type="button"
@@ -607,37 +612,37 @@ export default function WarehouseTab({
           </div>
 
           {!lineageResult ? (
-            <div style={{ padding: '28px', textAlign: 'center', color: '#dc2626' }}>
-              No student found matching "{lineageQuery}". Try `STU001` or `ACS-2026-002`.
+            <div style={{ padding: '28px', textAlign: 'center', color: '#B4463C' }}>
+              No student found matching "{lineageQuery}". Try <code>STU001</code> or <code>ACS-2026-002</code>.
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
               {/* Stage 1: Bronze Raw */}
-              <div style={{ border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', background: '#f8fafc' }}>
-                <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                  STAGE 1 • BRONZE RAW JSONB (`dw_bronze_admissions_raw`)
+              <div style={{ border: '1px solid #F3F1EC', borderRadius: '10px', padding: '14px', background: '#FAF9F6' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#45413B', marginBottom: '6px' }}>
+                  STAGE 1 • BRONZE RAW JSONB (<code>dw_bronze_admissions_raw</code>)
                 </div>
-                <pre style={{ margin: 0, fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace', overflowX: 'auto', color: '#1e293b' }}>
+                <pre style={{ margin: 0, fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace', overflowX: 'auto', color: '#2E2B27' }}>
                   {JSON.stringify(lineageResult.bronzeLayer, null, 2)}
                 </pre>
               </div>
 
               {/* Stage 2: Silver Data Vault 2.0 */}
-              <div style={{ border: '1px solid #bfdbfe', borderRadius: '10px', padding: '14px', background: '#eff6ff' }}>
-                <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#1d4ed8', marginBottom: '6px' }}>
-                  STAGE 2 • SILVER DATA VAULT (`dv_hub_student` + `dv_sat_student_demographics`)
+              <div style={{ border: '1px solid #E1EAE4', borderRadius: '10px', padding: '14px', background: '#FAF9F6' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#6E9580', marginBottom: '6px' }}>
+                  STAGE 2 • SILVER DATA VAULT (<code>dv_hub_student</code> + <code>dv_sat_student_demographics</code>)
                 </div>
-                <pre style={{ margin: 0, fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace', overflowX: 'auto', color: '#1e293b' }}>
+                <pre style={{ margin: 0, fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace', overflowX: 'auto', color: '#2E2B27' }}>
                   {JSON.stringify(lineageResult.silverDataVault, null, 2)}
                 </pre>
               </div>
 
               {/* Stage 3: Gold Star Schema */}
-              <div style={{ border: '1px solid #a7f3d0', borderRadius: '10px', padding: '14px', background: '#ecfdf5' }}>
-                <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#047857', marginBottom: '6px' }}>
-                  STAGE 3 • GOLD KIMBALL STAR SCHEMA (`dw_dim_student` + Aggregated Facts)
+              <div style={{ border: '1px solid #B5D7C1', borderRadius: '10px', padding: '14px', background: '#EFF6F1' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#275A40', marginBottom: '6px' }}>
+                  STAGE 3 • GOLD KIMBALL STAR SCHEMA (<code>dw_dim_student</code> + Aggregated Facts)
                 </div>
-                <pre style={{ margin: 0, fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace', overflowX: 'auto', color: '#1e293b' }}>
+                <pre style={{ margin: 0, fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace', overflowX: 'auto', color: '#2E2B27' }}>
                   {JSON.stringify(lineageResult.goldStarSchema, null, 2)}
                 </pre>
               </div>
@@ -659,8 +664,8 @@ export default function WarehouseTab({
           </div>
           <pre
             style={{
-              background: '#0f172a',
-              color: '#e2e8f0',
+              background: '#1E1C19',
+              color: '#F3F1EC',
               padding: '18px',
               borderRadius: '10px',
               fontFamily: 'JetBrains Mono, monospace',

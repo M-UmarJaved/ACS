@@ -432,27 +432,27 @@ const GradebookTab = ({
             {/* Header & Settings Button */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
-                    <h2 style={{ fontSize: '1.55rem', fontWeight: 900, margin: 0, color: '#0f172a', letterSpacing: '-0.02em' }}>📝 Manage Exams</h2>
-                    <p style={{ color: '#64748b', fontSize: '0.85rem', margin: '0.2rem 0 0' }}>
+                    <h2 style={{ fontSize: '1.55rem', fontWeight: 900, margin: 0, color: '#1E1C19', letterSpacing: '-0.02em' }}>Manage Exams</h2>
+                    <p style={{ color: '#7A746A', fontSize: '0.85rem', margin: '0.2rem 0 0' }}>
                         Cascading selection: Section ➔ Class ➔ Track ➔ Sub-track ➔ Group
                     </p>
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
                     <button onClick={() => setShowGbSettings(s => !s)} className={`btn ${showGbSettings ? 'btn-primary' : 'btn-outline'}`} style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-                        ⚙️ Setup Subjects & Terms {showGbSettings ? '▲' : '▼'}
+                        Setup Subjects & Terms {showGbSettings ? '▲' : '▼'}
                     </button>
                 </div>
             </div>
 
             {/* ── CASCADING FILTER NAVIGATION CARD ── */}
-            <div className="card" style={{ padding: '1.1rem 1.3rem', marginBottom: '1.5rem', background: '#ffffff', border: '1.5px solid #e2e8f0', boxShadow: '0 4px 15px -2px rgba(0,0,0,0.05)' }}>
+            <div className="card" style={{ padding: '1.1rem 1.3rem', marginBottom: '1.5rem', background: '#ffffff', border: '1.5px solid #F3F1EC', boxShadow: '0 4px 15px -2px rgba(0,0,0,0.05)' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
 
                     {/* Tier 1: Section Navigation Bar */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', minWidth: '85px', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                            <Layers size={13} style={{ color: '#2563eb' }} /> Section:
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', borderBottom: '1px solid #FAF9F6', paddingBottom: '0.75rem' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#5C574F', textTransform: 'uppercase', letterSpacing: '0.5px', minWidth: '85px', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                            <Layers size={13} style={{ color: '#6E9580' }} /> Section:
                         </span>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
                             {allSections.map(sec => {
@@ -464,9 +464,9 @@ const GradebookTab = ({
                                         style={{
                                             padding: '0.35rem 0.85rem',
                                             borderRadius: '8px',
-                                            border: `1.5px solid ${isCurrent ? '#2563eb' : '#e2e8f0'}`,
-                                            background: isCurrent ? '#eff6ff' : '#f8fafc',
-                                            color: isCurrent ? '#1d4ed8' : '#64748b',
+                                            border: `1.5px solid ${isCurrent ? '#6E9580' : '#F3F1EC'}`,
+                                            background: isCurrent ? '#FAF9F6' : '#FAF9F6',
+                                            color: isCurrent ? '#6E9580' : '#7A746A',
                                             fontWeight: isCurrent ? 800 : 600,
                                             fontSize: '0.82rem',
                                             cursor: 'pointer',
@@ -481,8 +481,8 @@ const GradebookTab = ({
                     </div>
 
                     {/* Tier 2: Base Class Selection Bar */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', borderBottom: (availableTracks.length > 0 || availableGroups.length > 0) ? '1px solid #f1f5f9' : 'none', paddingBottom: (availableTracks.length > 0 || availableGroups.length > 0) ? '0.75rem' : 0 }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', minWidth: '85px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', borderBottom: (availableTracks.length > 0 || availableGroups.length > 0) ? '1px solid #FAF9F6' : 'none', paddingBottom: (availableTracks.length > 0 || availableGroups.length > 0) ? '0.75rem' : 0 }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#5C574F', textTransform: 'uppercase', letterSpacing: '0.5px', minWidth: '85px' }}>
                             Class:
                         </span>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
@@ -499,9 +499,9 @@ const GradebookTab = ({
                                             style={{
                                                 padding: '0.35rem 0.85rem',
                                                 borderRadius: '8px',
-                                                border: `1.5px solid ${isCurrent ? '#1e293b' : '#e2e8f0'}`,
-                                                background: isCurrent ? '#0f172a' : 'white',
-                                                color: isCurrent ? 'white' : '#334155',
+                                                border: `1.5px solid ${isCurrent ? '#2E2B27' : '#F3F1EC'}`,
+                                                background: isCurrent ? '#1E1C19' : 'white',
+                                                color: isCurrent ? 'white' : '#45413B',
                                                 fontWeight: 800,
                                                 fontSize: '0.85rem',
                                                 cursor: 'pointer',
@@ -514,11 +514,11 @@ const GradebookTab = ({
                                         >
                                             {cls}
                                             <span style={{
-                                                fontSize: '0.68rem',
+                                                fontSize: '0.75rem',
                                                 padding: '0.1rem 0.4rem',
                                                 borderRadius: '999px',
-                                                background: isCurrent ? '#334155' : '#e2e8f0',
-                                                color: isCurrent ? 'white' : '#475569',
+                                                background: isCurrent ? '#45413B' : '#F3F1EC',
+                                                color: isCurrent ? 'white' : '#5C574F',
                                                 fontWeight: 700
                                             }}>
                                                 {stuCount}
@@ -531,8 +531,8 @@ const GradebookTab = ({
 
                     {/* Tier 3: Subject Track Selection (e.g. Biology / Computer or Pre-Medical / ICS / FA) */}
                     {availableTracks.length > 0 && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', borderBottom: (availableSubTracks.length > 0 || availableGroups.length > 0) ? '1px solid #f1f5f9' : 'none', paddingBottom: (availableSubTracks.length > 0 || availableGroups.length > 0) ? '0.75rem' : 0 }}>
-                            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', minWidth: '85px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', borderBottom: (availableSubTracks.length > 0 || availableGroups.length > 0) ? '1px solid #FAF9F6' : 'none', paddingBottom: (availableSubTracks.length > 0 || availableGroups.length > 0) ? '0.75rem' : 0 }}>
+                            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#5C574F', textTransform: 'uppercase', letterSpacing: '0.5px', minWidth: '85px' }}>
                                 Group / Track:
                             </span>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
@@ -541,9 +541,9 @@ const GradebookTab = ({
                                     style={{
                                         padding: '0.3rem 0.75rem',
                                         borderRadius: '6px',
-                                        border: `1.5px solid ${selectedTrack === 'all' ? '#059669' : '#e2e8f0'}`,
-                                        background: selectedTrack === 'all' ? '#ecfdf5' : '#f8fafc',
-                                        color: selectedTrack === 'all' ? '#047857' : '#64748b',
+                                        border: `1.5px solid ${selectedTrack === 'all' ? '#2F6E4E' : '#F3F1EC'}`,
+                                        background: selectedTrack === 'all' ? '#EFF6F1' : '#FAF9F6',
+                                        color: selectedTrack === 'all' ? '#275A40' : '#7A746A',
                                         fontWeight: selectedTrack === 'all' ? 800 : 600,
                                         fontSize: '0.78rem',
                                         cursor: 'pointer'
@@ -561,9 +561,9 @@ const GradebookTab = ({
                                             style={{
                                                 padding: '0.3rem 0.75rem',
                                                 borderRadius: '6px',
-                                                border: `1.5px solid ${isCurrent ? '#059669' : '#e2e8f0'}`,
-                                                background: isCurrent ? '#059669' : 'white',
-                                                color: isCurrent ? 'white' : '#334155',
+                                                border: `1.5px solid ${isCurrent ? '#2F6E4E' : '#F3F1EC'}`,
+                                                background: isCurrent ? '#2F6E4E' : 'white',
+                                                color: isCurrent ? 'white' : '#45413B',
                                                 fontWeight: 800,
                                                 fontSize: '0.78rem',
                                                 cursor: 'pointer',
@@ -574,11 +574,11 @@ const GradebookTab = ({
                                         >
                                             {trk}
                                             <span style={{
-                                                fontSize: '0.65rem',
+                                                fontSize: '0.75rem',
                                                 padding: '0.05rem 0.35rem',
                                                 borderRadius: '999px',
-                                                background: isCurrent ? 'rgba(255,255,255,0.25)' : '#e2e8f0',
-                                                color: isCurrent ? 'white' : '#64748b',
+                                                background: isCurrent ? 'rgba(255,255,255,0.25)' : '#F3F1EC',
+                                                color: isCurrent ? 'white' : '#7A746A',
                                                 fontWeight: 700
                                             }}>
                                                 {trkCount}
@@ -592,8 +592,8 @@ const GradebookTab = ({
 
                     {/* Tier 4: Sub-Tracks (for ICS: Physics / Economics / Statistics; FA: IT / Simple) */}
                     {availableSubTracks.length > 0 && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', borderBottom: availableGroups.length > 0 ? '1px solid #f1f5f9' : 'none', paddingBottom: availableGroups.length > 0 ? '0.75rem' : 0 }}>
-                            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#7c3aed', textTransform: 'uppercase', letterSpacing: '0.5px', minWidth: '85px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', borderBottom: availableGroups.length > 0 ? '1px solid #FAF9F6' : 'none', paddingBottom: availableGroups.length > 0 ? '0.75rem' : 0 }}>
+                            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#997399', textTransform: 'uppercase', letterSpacing: '0.5px', minWidth: '85px' }}>
                                 Sub-Parts:
                             </span>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
@@ -602,9 +602,9 @@ const GradebookTab = ({
                                     style={{
                                         padding: '0.25rem 0.65rem',
                                         borderRadius: '6px',
-                                        border: `1.5px solid ${selectedSubTrack === 'all' ? '#7c3aed' : '#e2e8f0'}`,
-                                        background: selectedSubTrack === 'all' ? '#f5f3ff' : '#f8fafc',
-                                        color: selectedSubTrack === 'all' ? '#6d28d9' : '#64748b',
+                                        border: `1.5px solid ${selectedSubTrack === 'all' ? '#997399' : '#F3F1EC'}`,
+                                        background: selectedSubTrack === 'all' ? '#FAF9F6' : '#FAF9F6',
+                                        color: selectedSubTrack === 'all' ? '#997399' : '#7A746A',
                                         fontWeight: selectedSubTrack === 'all' ? 800 : 600,
                                         fontSize: '0.75rem',
                                         cursor: 'pointer'
@@ -622,9 +622,9 @@ const GradebookTab = ({
                                             style={{
                                                 padding: '0.25rem 0.65rem',
                                                 borderRadius: '6px',
-                                                border: `1.5px solid ${isCurrent ? '#7c3aed' : '#e2e8f0'}`,
-                                                background: isCurrent ? '#7c3aed' : 'white',
-                                                color: isCurrent ? 'white' : '#475569',
+                                                border: `1.5px solid ${isCurrent ? '#997399' : '#F3F1EC'}`,
+                                                background: isCurrent ? '#997399' : 'white',
+                                                color: isCurrent ? 'white' : '#5C574F',
                                                 fontWeight: 800,
                                                 fontSize: '0.75rem',
                                                 cursor: 'pointer',
@@ -635,11 +635,11 @@ const GradebookTab = ({
                                         >
                                             {sub}
                                             <span style={{
-                                                fontSize: '0.62rem',
+                                                fontSize: '0.75rem',
                                                 padding: '0.05rem 0.3rem',
                                                 borderRadius: '999px',
-                                                background: isCurrent ? 'rgba(255,255,255,0.25)' : '#f1f5f9',
-                                                color: isCurrent ? 'white' : '#64748b'
+                                                background: isCurrent ? 'rgba(255,255,255,0.25)' : '#FAF9F6',
+                                                color: isCurrent ? 'white' : '#7A746A'
                                             }}>
                                                 {subCount}
                                             </span>
@@ -653,7 +653,7 @@ const GradebookTab = ({
                     {/* Tier 5: Custom Groups (Quaid / Iqbal) */}
                     {availableGroups.length > 0 && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#d97706', textTransform: 'uppercase', letterSpacing: '0.5px', minWidth: '85px' }}>
+                            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#8C6A3D', textTransform: 'uppercase', letterSpacing: '0.5px', minWidth: '85px' }}>
                                 Section / Group:
                             </span>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
@@ -662,9 +662,9 @@ const GradebookTab = ({
                                     style={{
                                         padding: '0.25rem 0.65rem',
                                         borderRadius: '6px',
-                                        border: `1.5px solid ${selectedGroup === 'all' ? '#d97706' : '#e2e8f0'}`,
-                                        background: selectedGroup === 'all' ? '#fffbeb' : '#f8fafc',
-                                        color: selectedGroup === 'all' ? '#b45309' : '#64748b',
+                                        border: `1.5px solid ${selectedGroup === 'all' ? '#8C6A3D' : '#F3F1EC'}`,
+                                        background: selectedGroup === 'all' ? '#FAF5EC' : '#FAF9F6',
+                                        color: selectedGroup === 'all' ? '#8C6A3D' : '#7A746A',
                                         fontWeight: selectedGroup === 'all' ? 800 : 600,
                                         fontSize: '0.75rem',
                                         cursor: 'pointer'
@@ -682,9 +682,9 @@ const GradebookTab = ({
                                             style={{
                                                 padding: '0.25rem 0.65rem',
                                                 borderRadius: '6px',
-                                                border: `1.5px solid ${isCurrent ? '#d97706' : '#e2e8f0'}`,
-                                                background: isCurrent ? '#d97706' : 'white',
-                                                color: isCurrent ? 'white' : '#475569',
+                                                border: `1.5px solid ${isCurrent ? '#8C6A3D' : '#F3F1EC'}`,
+                                                background: isCurrent ? '#8C6A3D' : 'white',
+                                                color: isCurrent ? 'white' : '#5C574F',
                                                 fontWeight: 800,
                                                 fontSize: '0.75rem',
                                                 cursor: 'pointer',
@@ -693,13 +693,13 @@ const GradebookTab = ({
                                                 gap: '0.35rem'
                                             }}
                                         >
-                                            🏆 {grp}
+                                            {grp}
                                             <span style={{
-                                                fontSize: '0.62rem',
+                                                fontSize: '0.75rem',
                                                 padding: '0.05rem 0.3rem',
                                                 borderRadius: '999px',
-                                                background: isCurrent ? 'rgba(255,255,255,0.25)' : '#fef3c7',
-                                                color: isCurrent ? 'white' : '#92400e'
+                                                background: isCurrent ? 'rgba(255,255,255,0.25)' : '#F3E8D3',
+                                                color: isCurrent ? 'white' : '#6F5332'
                                             }}>
                                                 {grpCount}
                                             </span>
@@ -714,9 +714,9 @@ const GradebookTab = ({
 
             {/* Settings Panel */}
             {showGbSettings && (
-                <div className="card" style={{ padding: '1.25rem', marginBottom: '1.25rem', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                    <h4 style={{ fontWeight: 700, marginBottom: '1rem', fontSize: '0.95rem' }}>⚙️ Gradebook Settings</h4>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                <div className="card" style={{ padding: '1.25rem', marginBottom: '1.25rem', background: '#FAF9F6', border: '1px solid #F3F1EC' }}>
+                    <h4 style={{ fontWeight: 700, marginBottom: '1rem', fontSize: '0.95rem' }}>Gradebook Settings</h4>
+                    <div className="resp-grid-2" style={{ gap: '1.5rem' }}>
                         {/* Subjects */}
                         <div>
                             <div style={{ fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.5rem' }}>
@@ -737,9 +737,9 @@ const GradebookTab = ({
                                         }
                                     }}
                                     style={{ flex: 1, minWidth: '120px', padding: '0.35rem 0.6rem' }} />
-                                <button className="btn" style={{ padding: '0.35rem 0.6rem', background: showClassPicker ? '#e0f2fe' : '#f8fafc', border: '1px solid #bae6fd', color: '#0369a1', fontSize: '0.75rem', fontWeight: 600 }}
+                                <button className="btn" style={{ padding: '0.35rem 0.6rem', background: showClassPicker ? '#F3F1EC' : '#FAF9F6', border: '1px solid #E1EAE4', color: '#2F5C4A', fontSize: '0.75rem', fontWeight: 600 }}
                                     onClick={() => setShowClassPicker(p => !p)} title="Also add to other classes">
-                                    📚 +Classes {addSubjectClasses.length > 0 ? `(${addSubjectClasses.length})` : ''}
+                                    +Classes {addSubjectClasses.length > 0 ? `(${addSubjectClasses.length})` : ''}
                                 </button>
                                 <button className="btn btn-primary" style={{ padding: '0.35rem 0.75rem' }}
                                     onClick={() => {
@@ -756,12 +756,12 @@ const GradebookTab = ({
                             </div>
                             {/* Multi-class picker */}
                             {showClassPicker && (
-                                <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '8px', padding: '0.6rem 0.75rem', marginBottom: '0.5rem' }}>
-                                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#0369a1', marginBottom: '0.4rem' }}>Also add to these classes:</div>
+                                <div style={{ background: '#FAF9F6', border: '1px solid #E1EAE4', borderRadius: '8px', padding: '0.6rem 0.75rem', marginBottom: '0.5rem' }}>
+                                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2F5C4A', marginBottom: '0.4rem' }}>Also add to these classes:</div>
                                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
                                         {sectionClasses.filter(c => c !== selectedClass).map(c => (
                                             <button key={c} onClick={() => setAddSubjectClasses(prev => prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c])}
-                                                style={{ padding: '0.2rem 0.65rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', border: '1.5px solid', background: addSubjectClasses.includes(c) ? '#0369a1' : 'white', color: addSubjectClasses.includes(c) ? 'white' : '#0369a1', borderColor: '#0369a1', transition: 'all 0.15s' }}>
+                                                style={{ padding: '0.2rem 0.65rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', border: '1.5px solid', background: addSubjectClasses.includes(c) ? '#2F5C4A' : 'white', color: addSubjectClasses.includes(c) ? 'white' : '#2F5C4A', borderColor: '#2F5C4A', transition: 'all 0.15s' }}>
                                                 {c}
                                             </button>
                                         ))}
@@ -772,7 +772,7 @@ const GradebookTab = ({
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
                                 {classSubjects.map(s => (
                                     editingSubject && editingSubject.oldName === s ? (
-                                        <span key={s} style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', background: '#fffbeb', border: '1.5px solid #f59e0b', borderRadius: '999px', padding: '0.1rem 0.4rem' }}>
+                                        <span key={s} style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', background: '#FAF5EC', border: '1.5px solid #A9844F', borderRadius: '999px', padding: '0.1rem 0.4rem' }}>
                                             <input autoFocus value={editingSubject.newName}
                                                 onChange={e => setEditingSubject(p => ({ ...p, newName: e.target.value }))}
                                                 onKeyDown={e => {
@@ -782,23 +782,23 @@ const GradebookTab = ({
                                                     }
                                                     if (e.key === 'Escape') setEditingSubject(null);
                                                 }}
-                                                style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.8rem', fontWeight: 700, color: '#92400e', width: `${Math.max(60, editingSubject.newName.length * 8)}px` }} />
+                                                style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.8rem', fontWeight: 700, color: '#6F5332', width: `${Math.max(60, editingSubject.newName.length * 8)}px` }} />
                                             <button onClick={() => { if (renameSubject && editingSubject.newName.trim()) renameSubject(editingSubject.oldName, editingSubject.newName.trim()); setEditingSubject(null); }}
-                                                style={{ background: '#f59e0b', border: 'none', cursor: 'pointer', color: 'white', display: 'flex', alignItems: 'center', borderRadius: '50%', padding: '1px' }}><Check size={11} /></button>
+                                                style={{ background: '#A9844F', border: 'none', cursor: 'pointer', color: 'white', display: 'flex', alignItems: 'center', borderRadius: '50%', padding: '1px' }}><Check size={11} /></button>
                                             <button onClick={() => setEditingSubject(null)}
-                                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#92400e', display: 'flex', alignItems: 'center' }}><X size={11} /></button>
+                                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6F5332', display: 'flex', alignItems: 'center' }}><X size={11} /></button>
                                         </span>
                                     ) : (
-                                        <span key={s} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#e0f2fe', color: '#0369a1', borderRadius: '999px', padding: '0.2rem 0.5rem 0.2rem 0.7rem', fontSize: '0.8rem', fontWeight: 600 }}>
+                                        <span key={s} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#F3F1EC', color: '#2F5C4A', borderRadius: '999px', padding: '0.2rem 0.5rem 0.2rem 0.7rem', fontSize: '0.8rem', fontWeight: 600 }}>
                                             {s}
                                             <button onClick={() => setEditingSubject({ oldName: s, newName: s })} title="Rename subject"
-                                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#0369a1', display: 'flex', alignItems: 'center', opacity: 0.7, padding: '1px' }}><Edit3 size={11} /></button>
+                                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#2F5C4A', display: 'flex', alignItems: 'center', opacity: 0.7, padding: '1px' }}><Edit3 size={11} /></button>
                                             <button onClick={() => updateClassSubjects(classSubjects.filter(x => x !== s))}
-                                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', display: 'flex', alignItems: 'center' }}><X size={12} /></button>
+                                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#C96C5F', display: 'flex', alignItems: 'center' }}><X size={12} /></button>
                                         </span>
                                     )
                                 ))}
-                                {classSubjects.length === 0 && <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontStyle: 'italic' }}>No subjects yet. Add one above.</span>}
+                                {classSubjects.length === 0 && <span style={{ fontSize: '0.8rem', color: '#A8A196', fontStyle: 'italic' }}>No subjects yet. Add one above.</span>}
                             </div>
                         </div>
                         {/* Terms */}
@@ -816,27 +816,27 @@ const GradebookTab = ({
                             </div>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
                                 {classTerms.map(t => (
-                                    <span key={t} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#f3e8ff', color: '#7c3aed', borderRadius: '999px', padding: '0.2rem 0.7rem', fontSize: '0.8rem', fontWeight: 600 }}>
+                                    <span key={t} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#F6F1F6', color: '#997399', borderRadius: '999px', padding: '0.2rem 0.7rem', fontSize: '0.8rem', fontWeight: 600 }}>
                                         {t}
-                                        <button onClick={() => handleUpdateClassTerms(classTerms.filter(x => x !== t))} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#7c3aed', display: 'flex', alignItems: 'center' }}><X size={12} /></button>
+                                        <button onClick={() => handleUpdateClassTerms(classTerms.filter(x => x !== t))} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#997399', display: 'flex', alignItems: 'center' }}><X size={12} /></button>
                                     </span>
                                 ))}
                             </div>
                         </div>
                     </div>
                     {/* Subject Totals */}
-                    <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0' }}>
+                    <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #F3F1EC' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-                            <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>📝 Subject Total Marks</div>
+                            <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>Subject Total Marks</div>
                             {gbTerm && (
-                                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1d4ed8', background: '#dbeafe', borderRadius: '999px', padding: '0.15rem 0.6rem' }}>
+                                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6E9580', background: '#F3F1EC', borderRadius: '999px', padding: '0.15rem 0.6rem' }}>
                                     Grand Total: {classSubjectsVisible.reduce((s, sub) => s + getSubjectTotal(sub), 0)} marks
                                 </span>
                             )}
                         </div>
                         {!gbTerm ? (
-                            <div style={{ padding: '0.75rem', background: '#fffbeb', border: '1px dashed #f59e0b', borderRadius: '8px', color: '#92400e', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
-                                ⚠️ Select a term from the main view first to set total marks for its subjects.
+                            <div style={{ padding: '0.75rem', background: '#FAF5EC', border: '1px dashed #A9844F', borderRadius: '8px', color: '#6F5332', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+                                Select a term from the main view first to set total marks for its subjects.
                             </div>
                         ) : (
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: '0.5rem' }}>
@@ -855,7 +855,7 @@ const GradebookTab = ({
                                     const excluded = isExcluded(sub, currentTerm);
 
                                     return (
-                                        <div key={sub} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'white', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0.4rem 0.6rem', opacity: excluded ? 0.6 : 1 }}>
+                                        <div key={sub} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'white', border: '1px solid #F3F1EC', borderRadius: '8px', padding: '0.4rem 0.6rem', opacity: excluded ? 0.6 : 1 }}>
                                             <input type="checkbox" checked={!excluded} 
                                                 onChange={e => {
                                                     const checked = e.target.checked;
@@ -891,7 +891,7 @@ const GradebookTab = ({
                                                 title={excluded ? "Turn ON for this term" : "Turn OFF for this term"}
                                                 style={{ cursor: 'pointer' }}
                                             />
-                                            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#374151', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>
+                                            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#45413B', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>
                                             {!excluded && (
                                                 <input type="number" min="1" max="9999" value={currentW} placeholder={fallbackW}
                                                     onChange={e => {
@@ -916,11 +916,11 @@ const GradebookTab = ({
                                                         }
                                                         updateWeights(newW);
                                                     }}
-                                                    style={{ width: '60px', padding: '0.25rem 0.35rem', border: '1px solid #d1d5db', borderRadius: '6px', textAlign: 'center', fontSize: '0.82rem', fontWeight: 700 }}
+                                                    style={{ width: '60px', padding: '0.25rem 0.35rem', border: '1px solid #E7E3DA', borderRadius: '6px', textAlign: 'center', fontSize: '0.82rem', fontWeight: 700 }}
                                                 />
                                             )}
-                                            {!excluded && <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>pts</span>}
-                                            {excluded && <span style={{ fontSize: '0.7rem', color: '#ef4444', fontWeight: 700 }}>OFF</span>}
+                                            {!excluded && <span style={{ fontSize: '0.75rem', color: '#A8A196' }}>pts</span>}
+                                            {excluded && <span style={{ fontSize: '0.75rem', color: '#C96C5F', fontWeight: 700 }}>OFF</span>}
                                         </div>
                                     );
                                 })}
@@ -928,8 +928,8 @@ const GradebookTab = ({
                         )}
                         {migrateWeightsToClassScoped && (
                             <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'flex-end' }}>
-                                <button onClick={migrateWeightsToClassScoped} className="btn" style={{ background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a', fontSize: '0.8rem', padding: '0.4rem 0.8rem', fontWeight: 700 }}>
-                                    ⚡ Migrate Old Global Weights
+                                <button onClick={migrateWeightsToClassScoped} className="btn" style={{ background: '#F3E8D3', color: '#8C6A3D', border: '1px solid #E6D0A8', fontSize: '0.8rem', padding: '0.4rem 0.8rem', fontWeight: 700 }}>
+                                    Migrate Old Global Weights
                                 </button>
                             </div>
                         )}
@@ -941,12 +941,12 @@ const GradebookTab = ({
             {!termLabel && (
                 <div style={{ marginBottom: '2.5rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                        <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '1.5px', margin: 0 }}>
+                        <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#5C574F', textTransform: 'uppercase', letterSpacing: '1.5px', margin: 0 }}>
                             Select Term / Exam Type
                         </h3>
                     </div>
                     {classTerms.length === 0 ? (
-                        <div className="card" style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
+                        <div className="card" style={{ textAlign: 'center', padding: '3rem', color: '#A8A196' }}>
                             No terms added yet. Open settings above to add a new term.
                         </div>
                     ) : (
@@ -961,12 +961,12 @@ const GradebookTab = ({
                                         style={{
                                             padding: '1.75rem 1rem',
                                             borderRadius: '16px',
-                                            border: isSelected ? '2px solid #2563eb' : '2px solid transparent',
-                                            background: isSelected ? '#eff6ff' : 'white',
-                                            color: isSelected ? '#1d4ed8' : '#475569',
+                                            border: isSelected ? '2px solid #6E9580' : '2px solid transparent',
+                                            background: isSelected ? '#FAF9F6' : 'white',
+                                            color: isSelected ? '#6E9580' : '#5C574F',
                                             fontWeight: isSelected ? 800 : 600,
                                             fontSize: '1.1rem',
-                                            boxShadow: isSelected ? '0 8px 20px rgba(37,99,235,0.15)' : '0 4px 12px rgba(0,0,0,0.05)',
+                                            boxShadow: isSelected ? '0 8px 20px rgba(110, 149, 128,0.15)' : '0 4px 12px rgba(0,0,0,0.05)',
                                             cursor: 'pointer',
                                             transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
                                             display: 'flex',
@@ -977,7 +977,7 @@ const GradebookTab = ({
                                         }}
                                     >
                                         <span style={{ fontSize: '1.75rem', transition: 'transform 0.3s' }} className={isSelected ? 'scale-110' : ''}>
-                                            {isSelected ? '📂' : '📁'}
+                                            {isSelected ? '' : ''}
                                         </span>
                                         {term}
                                     </button>
@@ -990,15 +990,15 @@ const GradebookTab = ({
 
             {/* Active Term Detail Area */}
             {termLabel && classTerms.includes(termLabel) && (
-                <div className="animate-slide-in" style={{ background: 'white', borderRadius: '20px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 10px 30px -5px rgba(0,0,0,0.05)' }}>
+                <div className="animate-slide-in" style={{ background: 'white', borderRadius: '20px', border: '1px solid #F3F1EC', overflow: 'hidden', boxShadow: '0 10px 30px -5px rgba(0,0,0,0.05)' }}>
                     {/* Header of Term Area */}
-                    <div style={{ padding: '1.5rem 2rem', borderBottom: '1px solid #e2e8f0', background: 'linear-gradient(to right, #f8fafc, white)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1.5rem' }}>
+                    <div style={{ padding: '1.5rem 2rem', borderBottom: '1px solid #F3F1EC', background: 'linear-gradient(to right, #FAF9F6, white)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1.5rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                            <button onClick={() => setGbTerm('')} className="btn btn-outline" style={{ padding: '0.4rem 0.75rem', borderRadius: '8px', color: '#64748b' }}>
+                            <button onClick={() => setGbTerm('')} className="btn btn-outline" style={{ padding: '0.4rem 0.75rem', borderRadius: '8px', color: '#7A746A' }}>
                                 ← Back
                             </button>
-                            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, margin: 0, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                <span style={{ background: '#dbeafe', color: '#1d4ed8', padding: '0.2rem 0.6rem', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 700 }}>{selectedClass}</span>
+                            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, margin: 0, color: '#1E1C19', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                <span style={{ background: '#F3F1EC', color: '#6E9580', padding: '0.2rem 0.6rem', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 700 }}>{selectedClass}</span>
                                 {termLabel} Results
                             </h3>
                         </div>
@@ -1006,21 +1006,21 @@ const GradebookTab = ({
 
                     <div style={{ padding: '2rem' }}>
                         {/* Gender Tabs */}
-                        <div style={{ display: 'flex', marginBottom: '1.5rem', borderRadius: '12px 12px 0 0', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
+                        <div style={{ display: 'flex', marginBottom: '1.5rem', borderRadius: '12px 12px 0 0', overflow: 'hidden', border: '1px solid #F3F1EC' }}>
                             {[
-                                { id: 'boys', label: '👦 Boys', count: boysCount, color: '#0369a1', bg: '#e0f2fe' },
-                                { id: 'girls', label: '👧 Girls', count: girlsCount, color: '#be185d', bg: '#fce7f3' },
-                                { id: 'all', label: '👥 All Students', count: allClassStudents.length, color: '#475569', bg: '#f1f5f9' }
+                                { id: 'boys', label: 'Boys', count: boysCount, color: '#2F5C4A', bg: '#F3F1EC' },
+                                { id: 'girls', label: 'Girls', count: girlsCount, color: '#7D5A7D', bg: '#F6F1F6' },
+                                { id: 'all', label: 'All Students', count: allClassStudents.length, color: '#5C574F', bg: '#FAF9F6' }
                             ].map(tab => (
                                 <button key={tab.id} onClick={() => setGbGenderTab(tab.id)} style={{
                                     flex: 1, padding: '0.85rem 1rem', fontWeight: gbGenderTab === tab.id ? 800 : 600, fontSize: '0.95rem',
-                                    color: gbGenderTab === tab.id ? tab.color : '#94a3b8',
+                                    color: gbGenderTab === tab.id ? tab.color : '#A8A196',
                                     background: gbGenderTab === tab.id ? tab.bg : 'transparent', border: 'none',
                                     borderBottom: gbGenderTab === tab.id ? `3px solid ${tab.color}` : '3px solid transparent',
                                     cursor: 'pointer', transition: 'all 0.2s ease', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem'
                                 }}>
                                     {tab.label}
-                                    <span style={{ background: gbGenderTab === tab.id ? tab.color : '#cbd5e1', color: 'white', borderRadius: '999px', padding: '0.15rem 0.6rem', fontSize: '0.75rem', fontWeight: 700 }}>
+                                    <span style={{ background: gbGenderTab === tab.id ? tab.color : '#E7E3DA', color: 'white', borderRadius: '999px', padding: '0.15rem 0.6rem', fontSize: '0.75rem', fontWeight: 700 }}>
                                         {tab.count}
                                     </span>
                                 </button>
@@ -1032,13 +1032,13 @@ const GradebookTab = ({
                             <button onClick={saveGradebook} disabled={gbSaving} className="btn btn-primary" style={{ padding: '0.5rem 1.25rem' }}>
                                 <Save size={16} /> {gbSaving ? 'Saving…' : 'Save Details'}
                             </button>
-                            <button onClick={downloadGradebookTemplate} className="btn" style={{ background: '#10b981', color: 'white', borderColor: '#10b981', padding: '0.5rem 1rem' }}>
+                            <button onClick={downloadGradebookTemplate} className="btn" style={{ background: '#3A845E', color: 'white', borderColor: '#3A845E', padding: '0.5rem 1rem' }}>
                                 <Download size={16} /> Template
                             </button>
-                            <button onClick={() => gbImportFileRef.current.click()} className="btn" style={{ background: '#3b82f6', color: 'white', borderColor: '#3b82f6', padding: '0.5rem 1rem' }}>
+                            <button onClick={() => gbImportFileRef.current.click()} className="btn" style={{ background: '#9DB8A8', color: 'white', borderColor: '#9DB8A8', padding: '0.5rem 1rem' }}>
                                 <Upload size={16} /> Import
                             </button>
-                            <button onClick={exportGradebookExcel} className="btn" style={{ background: '#217346', color: 'white', borderColor: '#217346', padding: '0.5rem 1rem' }}>
+                            <button onClick={exportGradebookExcel} className="btn" style={{ background: '#2F6E4E', color: 'white', borderColor: '#2F6E4E', padding: '0.5rem 1rem' }}>
                                 <Download size={16} /> Export Term
                             </button>
                             <button onClick={() => exportResultPDF(
@@ -1048,24 +1048,24 @@ const GradebookTab = ({
                                 selectedTrack,
                                 selectedSubTrack,
                                 groups
-                            )} className="btn" style={{ background: '#dc2626', color: 'white', borderColor: '#dc2626', padding: '0.5rem 1rem' }}>
-                                📄 PDF Reports
+                            )} className="btn" style={{ background: '#B4463C', color: 'white', borderColor: '#B4463C', padding: '0.5rem 1rem' }}>
+                                PDF Reports
                             </button>
                         </div>
 
                         {/* Class Statistics */}
                         <div style={{ marginBottom: '1.5rem' }}>
-                            <button onClick={() => setShowGbStats(s => !s)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 800, fontSize: '0.95rem', color: '#334155', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', padding: '0.5rem', borderRadius: '8px', transition: 'background 0.2s', ...(showGbStats ? {} : { background: '#f8fafc', border: '1px solid #e2e8f0' }) }}>
-                                📈 Class Statistics {showGbStats ? '▲' : '▼'}
+                            <button onClick={() => setShowGbStats(s => !s)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 800, fontSize: '0.95rem', color: '#45413B', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', padding: '0.5rem', borderRadius: '8px', transition: 'background 0.2s', ...(showGbStats ? {} : { background: '#FAF9F6', border: '1px solid #F3F1EC' }) }}>
+                                Class Statistics {showGbStats ? '▲' : '▼'}
                             </button>
                             {showGbStats && (
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
-                                    <div style={{ background: 'linear-gradient(135deg, #1e3a5f, #2563eb)', color: 'white', borderRadius: '12px', padding: '1rem' }}>
+                                    <div style={{ background: 'linear-gradient(135deg, #2F5C4A, #6E9580)', color: 'white', borderRadius: '12px', padding: '1rem' }}>
                                         <div style={{ fontSize: '0.75rem', opacity: 0.8, marginBottom: '0.2rem' }}>Class Average</div>
                                         <div style={{ fontSize: '2rem', fontWeight: 800 }}>{overallAvg}%</div>
                                         <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>{classStudents.length} students • {calcGrade(overallAvg)} overall</div>
                                     </div>
-                                    <div style={{ background: 'linear-gradient(135deg, #059669, #10b981)', color: 'white', borderRadius: '12px', padding: '1rem' }}>
+                                    <div style={{ background: 'linear-gradient(135deg, #2F6E4E, #3A845E)', color: 'white', borderRadius: '12px', padding: '1rem' }}>
                                         <div style={{ fontSize: '0.75rem', opacity: 0.8, marginBottom: '0.2rem' }}>Pass Rate</div>
                                         <div style={{ fontSize: '2rem', fontWeight: 800 }}>{classStudents.length ? Math.round((passCount / classStudents.length) * 100) : 0}%</div>
                                         <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>{passCount} / {classStudents.length} passed (≥40%)</div>
@@ -1073,14 +1073,14 @@ const GradebookTab = ({
                                     {subjectStats.map(({ sub, avg, high, pass, total }) => {
                                         const gc = gradeColor(avg);
                                         return (
-                                            <div key={sub} style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '1rem' }}>
-                                                <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.4rem', color: '#1e293b' }}>{sub}</div>
-                                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#64748b' }}>
+                                            <div key={sub} style={{ background: 'white', border: '1px solid #F3F1EC', borderRadius: '12px', padding: '1rem' }}>
+                                                <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.4rem', color: '#2E2B27' }}>{sub}</div>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#7A746A' }}>
                                                     <span>Avg: <b style={{ color: gc.text }}>{avg}%</b></span>
-                                                    <span>High: <b style={{ color: '#15803d' }}>{high}%</b></span>
+                                                    <span>High: <b style={{ color: '#2F6E4E' }}>{high}%</b></span>
                                                     <span>Pass: <b>{pass}/{total}</b></span>
                                                 </div>
-                                                <div style={{ height: '6px', background: '#f1f5f9', borderRadius: '999px', overflow: 'hidden', marginTop: '0.5rem' }}>
+                                                <div style={{ height: '6px', background: '#FAF9F6', borderRadius: '999px', overflow: 'hidden', marginTop: '0.5rem' }}>
                                                     <div style={{ width: `${avg}%`, height: '100%', background: gc.text, borderRadius: '999px', transition: 'width 0.8s ease' }} />
                                                 </div>
                                             </div>
@@ -1092,16 +1092,16 @@ const GradebookTab = ({
 
                         {/* Gradebook Table */}
                         {classStudents.length === 0 ? (
-                            <div className="card" style={{ textAlign: 'center', padding: '4rem 2rem', color: '#94a3b8', border: '1px dashed #cbd5e1', boxShadow: 'none' }}>
-                                <Users size={56} style={{ margin: '0 auto 1.5rem', color: '#e2e8f0' }} />
-                                <h3 style={{ fontSize: '1.2rem', color: '#475569', marginBottom: '0.5rem' }}>No Students Found</h3>
+                            <div className="card" style={{ textAlign: 'center', padding: '4rem 2rem', color: '#A8A196', border: '1px dashed #E7E3DA', boxShadow: 'none' }}>
+                                <Users size={56} style={{ margin: '0 auto 1.5rem', color: '#F3F1EC' }} />
+                                <h3 style={{ fontSize: '1.2rem', color: '#5C574F', marginBottom: '0.5rem' }}>No Students Found</h3>
                                 <p style={{ fontSize: '0.95rem' }}>There are no {gbGenderTab !== 'all' ? gbGenderTab : 'students'} in {selectedClass} yet.</p>
                             </div>
                         ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
                                 {Object.keys(gbEdits).length > 0 && (
-                                    <div className="animate-fade-in" style={{ padding: '0.75rem 1.25rem', background: '#fef9c3', border: '1px solid #fef08a', borderRadius: '12px', color: '#854d0e', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#eab308', animation: 'pulse 2s infinite' }} />
+                                    <div className="animate-fade-in" style={{ padding: '0.75rem 1.25rem', background: '#F3E8D3', border: '1px solid #E6D0A8', borderRadius: '12px', color: '#6F5332', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#A9844F', animation: 'pulse 2s infinite' }} />
                                         You have unsaved changes. Click <b>Save Details</b> to apply.
                                     </div>
                                 )}
@@ -1122,11 +1122,11 @@ const GradebookTab = ({
                                     }).length;
 
                                     return (
-                                        <div key={group.trackKey} style={{ background: 'white', borderRadius: '16px', border: '1.5px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 4px 14px rgba(0,0,0,0.03)' }}>
+                                        <div key={group.trackKey} style={{ background: 'white', borderRadius: '16px', border: '1.5px solid #F3F1EC', overflow: 'hidden', boxShadow: '0 4px 14px rgba(0,0,0,0.03)' }}>
                                             {/* Track Box Header */}
                                             <div style={{
                                                 padding: '0.9rem 1.25rem',
-                                                background: 'linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%)',
+                                                background: 'linear-gradient(135deg, #1E1C19 0%, #2F5C4A 100%)',
                                                 color: 'white',
                                                 display: 'flex',
                                                 justifyContent: 'space-between',
@@ -1135,39 +1135,39 @@ const GradebookTab = ({
                                                 gap: '0.75rem'
                                             }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                                                    <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#38bdf8' }} />
-                                                    <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: 0, letterSpacing: '-0.01em', color: '#f8fafc' }}>
+                                                    <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#6890AC' }} />
+                                                    <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: 0, letterSpacing: '-0.01em', color: '#FAF9F6' }}>
                                                         {group.trackName}
                                                     </h3>
-                                                    <span style={{ fontSize: '0.8rem', background: 'rgba(255,255,255,0.15)', padding: '0.2rem 0.6rem', borderRadius: '20px', fontWeight: 700, color: '#e2e8f0' }}>
+                                                    <span style={{ fontSize: '0.8rem', background: 'rgba(255,255,255,0.15)', padding: '0.2rem 0.6rem', borderRadius: '20px', fontWeight: 700, color: '#F3F1EC' }}>
                                                         {grpStudents.length} {grpStudents.length === 1 ? 'student' : 'students'}
                                                     </span>
                                                 </div>
                                                 <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                                                    <span style={{ fontSize: '0.8rem', background: 'rgba(255,255,255,0.1)', padding: '0.25rem 0.65rem', borderRadius: '8px', color: '#cbd5e1' }}>
-                                                        Avg: <b style={{ color: '#67e8f9' }}>{grpOverallAvg}%</b>
+                                                    <span style={{ fontSize: '0.8rem', background: 'rgba(255,255,255,0.1)', padding: '0.25rem 0.65rem', borderRadius: '8px', color: '#E7E3DA' }}>
+                                                        Avg: <b style={{ color: '#8FAEC4' }}>{grpOverallAvg}%</b>
                                                     </span>
-                                                    <span style={{ fontSize: '0.8rem', background: 'rgba(255,255,255,0.1)', padding: '0.25rem 0.65rem', borderRadius: '8px', color: '#cbd5e1' }}>
-                                                        Pass Rate: <b style={{ color: '#86efac' }}>{grpStudents.length ? Math.round((grpPassCount / grpStudents.length) * 100) : 0}%</b> ({grpPassCount}/{grpStudents.length})
+                                                    <span style={{ fontSize: '0.8rem', background: 'rgba(255,255,255,0.1)', padding: '0.25rem 0.65rem', borderRadius: '8px', color: '#E7E3DA' }}>
+                                                        Pass Rate: <b style={{ color: '#B5D7C1' }}>{grpStudents.length ? Math.round((grpPassCount / grpStudents.length) * 100) : 0}%</b> ({grpPassCount}/{grpStudents.length})
                                                     </span>
                                                 </div>
                                             </div>
 
                                             {/* Track Table */}
-                                            <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '60vh', borderBottom: '1px solid #e2e8f0' }}>
+                                            <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '60vh', borderBottom: '1px solid #F3F1EC' }}>
                                                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: `${280 + grpSubjects.length * 110}px` }}>
                                                     <thead>
-                                                        <tr style={{ background: '#1e293b', color: 'white' }}>
-                                                            <th style={{ padding: '0.85rem 1rem', textAlign: 'left', fontWeight: 700, fontSize: '0.82rem', position: 'sticky', left: 0, top: 0, background: '#1e293b', zIndex: 20, minWidth: '170px' }}>
+                                                        <tr style={{ background: '#2E2B27', color: 'white' }}>
+                                                            <th style={{ padding: '0.85rem 1rem', textAlign: 'left', fontWeight: 700, fontSize: '0.82rem', position: 'sticky', left: 0, top: 0, background: '#2E2B27', zIndex: 20, minWidth: '170px' }}>
                                                                 Student
                                                             </th>
                                                             {grpSubjects.map(sub => (
-                                                                <th key={sub} style={{ padding: '0.85rem 0.5rem', textAlign: 'center', fontWeight: 700, fontSize: '0.82rem', minWidth: '105px', position: 'sticky', top: 0, background: '#1e293b', zIndex: 10 }}>
-                                                                    {sub}<br /><span style={{ opacity: 0.7, fontWeight: 500, fontSize: '0.72rem' }}>/{getSubjectTotal(sub, gbTerm)}</span>
+                                                                <th key={sub} style={{ padding: '0.85rem 0.5rem', textAlign: 'center', fontWeight: 700, fontSize: '0.82rem', minWidth: '105px', position: 'sticky', top: 0, background: '#2E2B27', zIndex: 10 }}>
+                                                                    {sub}<br /><span style={{ opacity: 0.7, fontWeight: 500, fontSize: '0.75rem' }}>/{getSubjectTotal(sub, gbTerm)}</span>
                                                                 </th>
                                                             ))}
-                                                            <th style={{ padding: '0.85rem 0.5rem', textAlign: 'center', fontWeight: 700, fontSize: '0.82rem', minWidth: '85px', background: '#0f172a', position: 'sticky', top: 0, zIndex: 10 }}>Total Obt.</th>
-                                                            <th style={{ padding: '0.85rem 0.5rem', textAlign: 'center', fontWeight: 700, fontSize: '0.82rem', minWidth: '70px', background: '#0f172a', position: 'sticky', top: 0, zIndex: 10 }}>Grade</th>
+                                                            <th style={{ padding: '0.85rem 0.5rem', textAlign: 'center', fontWeight: 700, fontSize: '0.82rem', minWidth: '85px', background: '#1E1C19', position: 'sticky', top: 0, zIndex: 10 }}>Total Obt.</th>
+                                                            <th style={{ padding: '0.85rem 0.5rem', textAlign: 'center', fontWeight: 700, fontSize: '0.82rem', minWidth: '70px', background: '#1E1C19', position: 'sticky', top: 0, zIndex: 10 }}>Grade</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -1184,18 +1184,18 @@ const GradebookTab = ({
                                                             const rowTotalObtained = subResults.reduce((sum, r) => sum + r.obtained, 0);
                                                             const rowMaxMarks = subResults.reduce((sum, r) => sum + getSubjectTotal(r.subject), 0);
                                                             const rowGrade = rowAvg !== null ? calcGrade(rowAvg) : '—';
-                                                            const rowGc = rowAvg !== null ? gradeColor(rowAvg) : { bg: '#f8fafc', text: '#94a3b8' };
+                                                            const rowGc = rowAvg !== null ? gradeColor(rowAvg) : { bg: '#FAF9F6', text: '#A8A196' };
 
                                                             return (
-                                                                <tr key={student.id} style={{ borderTop: '1px solid #e2e8f0', background: rowIdx % 2 === 0 ? 'white' : '#f8fafc', transition: 'background 0.2s' }}>
-                                                                    <td style={{ padding: '0.7rem 1rem', position: 'sticky', left: 0, background: rowIdx % 2 === 0 ? 'white' : '#f8fafc', zIndex: 1, borderRight: '1px solid #e2e8f0' }}>
+                                                                <tr key={student.id} style={{ borderTop: '1px solid #F3F1EC', background: rowIdx % 2 === 0 ? 'white' : '#FAF9F6', transition: 'background 0.2s' }}>
+                                                                    <td style={{ padding: '0.7rem 1rem', position: 'sticky', left: 0, background: rowIdx % 2 === 0 ? 'white' : '#FAF9F6', zIndex: 1, borderRight: '1px solid #F3F1EC' }}>
                                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                                                                            <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontWeight: 700, fontSize: '0.75rem', flexShrink: 0 }}>
+                                                                            <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: '#F3F1EC', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#7A746A', fontWeight: 700, fontSize: '0.75rem', flexShrink: 0 }}>
                                                                                 {student.name.charAt(0)}
                                                                             </div>
                                                                             <div>
-                                                                                <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#1e293b', lineHeight: 1.2 }}>{student.name}</div>
-                                                                                <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '2px' }}>{student.id}</div>
+                                                                                <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#2E2B27', lineHeight: 1.2 }}>{student.name}</div>
+                                                                                <div style={{ fontSize: '0.75rem', color: '#7A746A', marginTop: '2px' }}>{student.id}</div>
                                                                             </div>
                                                                         </div>
                                                                     </td>
@@ -1206,7 +1206,7 @@ const GradebookTab = ({
                                                                         const val = isDirty ? gbEdits[student.id][sub] : rawVal;
                                                                         const isAbsent = typeof val === 'string' && val.trim().toUpperCase() === 'A';
                                                                         const pct = (val !== '' && val !== undefined && val !== null) ? (isAbsent ? 0 : Math.round((Number(val) / subTotal) * 100)) : null;
-                                                                        const gc = pct !== null ? gradeColor(pct) : { bg: 'transparent', text: '#94a3b8' };
+                                                                        const gc = pct !== null ? gradeColor(pct) : { bg: 'transparent', text: '#A8A196' };
                                                                         const inputId = `input-${encodeURIComponent(group.trackKey)}-${encodeURIComponent(sub)}-${rowIdx}`;
 
                                                                         return (
@@ -1235,10 +1235,10 @@ const GradebookTab = ({
                                                                                         }}
                                                                                         placeholder="-"
                                                                                         onChange={e => handleCellEdit(student.id, sub, e.target.value)}
-                                                                                        style={{ width: '68px', padding: '0.35rem', textAlign: 'center', borderRadius: '8px', border: isDirty ? '2px solid #3b82f6' : '1px solid #cbd5e1', background: gc.bg, color: gc.text, fontWeight: 700, fontSize: '0.9rem', outline: 'none', transition: 'all 0.2s' }}
+                                                                                        style={{ width: '68px', padding: '0.35rem', textAlign: 'center', borderRadius: '8px', border: isDirty ? '2px solid #9DB8A8' : '1px solid #E7E3DA', background: gc.bg, color: gc.text, fontWeight: 700, fontSize: '0.9rem', outline: 'none', transition: 'all 0.2s' }}
                                                                                     />
                                                                                     {pct !== null && (
-                                                                                        <div style={{ fontSize: '0.68rem', color: gc.text, fontWeight: 700, marginTop: '3px' }}>
+                                                                                        <div style={{ fontSize: '0.75rem', color: gc.text, fontWeight: 700, marginTop: '3px' }}>
                                                                                             {isAbsent ? 'Absent' : `${pct}%`} · {isAbsent ? 'F' : calcGrade(pct)}
                                                                                         </div>
                                                                                     )}
@@ -1248,7 +1248,7 @@ const GradebookTab = ({
                                                                     })}
                                                                     <td style={{ padding: '0.65rem 0.4rem', textAlign: 'center', background: rowGc.bg }}>
                                                                         <div style={{ fontWeight: 800, fontSize: '1rem', color: rowGc.text }}>{rowAvg !== null ? `${rowTotalObtained}` : '—'}</div>
-                                                                        {rowAvg !== null && <div style={{ fontSize: '0.68rem', color: rowGc.text, opacity: 0.8 }}>/ {rowMaxMarks}</div>}
+                                                                        {rowAvg !== null && <div style={{ fontSize: '0.75rem', color: rowGc.text, opacity: 0.8 }}>/ {rowMaxMarks}</div>}
                                                                     </td>
                                                                     <td style={{ padding: '0.65rem 0.4rem', textAlign: 'center', background: rowGc.bg }}>
                                                                         <span style={{ display: 'inline-block', background: rowGc.text, color: 'white', borderRadius: '7px', padding: '0.2rem 0.55rem', fontWeight: 800, fontSize: '0.85rem', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>{rowGrade}</span>
@@ -1264,9 +1264,9 @@ const GradebookTab = ({
                                 })}
 
                                 {/* Global Grading Scale */}
-                                <div style={{ padding: '0.85rem 1.25rem', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                                    <span style={{ fontSize: '0.85rem', color: '#475569', fontWeight: 800 }}>Grading Scale:</span>
-                                    {[['A+', '≥90', '#dcfce7', '#15803d'], ['A', '≥80', '#dcfce7', '#15803d'], ['B+', '≥70', '#dbeafe', '#1d4ed8'], ['B', '≥60', '#dbeafe', '#1d4ed8'], ['C', '≥50', '#fef9c3', '#a16207'], ['D', '≥40', '#ffedd5', '#c2410c'], ['F', '<40', '#fee2e2', '#dc2626']].map(([g, r, bg, col]) => (
+                                <div style={{ padding: '0.85rem 1.25rem', background: '#FAF9F6', borderRadius: '12px', border: '1px solid #F3F1EC', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                                    <span style={{ fontSize: '0.85rem', color: '#5C574F', fontWeight: 800 }}>Grading Scale:</span>
+                                    {[['A+', '≥90', '#EFF6F1', '#2F6E4E'], ['A', '≥80', '#EFF6F1', '#2F6E4E'], ['B+', '≥70', '#F3F1EC', '#6E9580'], ['B', '≥60', '#F3F1EC', '#6E9580'], ['C', '≥50', '#F3E8D3', '#6F5332'], ['D', '≥40', '#F3E8D3', '#8C6A3D'], ['F', '<40', '#FBF1EF', '#B4463C']].map(([g, r, bg, col]) => (
                                         <span key={g} style={{ background: bg, color: col, border: `1px solid ${col}33`, borderRadius: '6px', padding: '0.2rem 0.6rem', fontSize: '0.8rem', fontWeight: 700 }}>{g} {r}%</span>
                                     ))}
                                 </div>

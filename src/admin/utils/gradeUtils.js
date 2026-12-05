@@ -12,11 +12,11 @@ export const calcGrade = (pct) => {
 };
 
 export const gradeColor = (pct) => {
-    if (pct >= 80) return { bg: '#dcfce7', text: '#15803d' };
-    if (pct >= 60) return { bg: '#dbeafe', text: '#1d4ed8' };
-    if (pct >= 50) return { bg: '#fef9c3', text: '#a16207' };
-    if (pct >= 40) return { bg: '#ffedd5', text: '#c2410c' };
-    return { bg: '#fee2e2', text: '#dc2626' };
+    if (pct >= 80) return { bg: '#EFF6F1', text: '#2F6E4E' };
+    if (pct >= 60) return { bg: '#F3F1EC', text: '#6E9580' };
+    if (pct >= 50) return { bg: '#F3E8D3', text: '#6F5332' };
+    if (pct >= 40) return { bg: '#F3E8D3', text: '#8C6A3D' };
+    return { bg: '#FBF1EF', text: '#B4463C' };
 };
 
 export const calcOverallPct = (results, getSubjectTotal) => {

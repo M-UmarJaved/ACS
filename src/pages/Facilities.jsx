@@ -17,31 +17,31 @@ const Facilities = () => {
             : facilitiesList.filter((f) => f.category === selectedCategory);
 
     return (
-        <div style={{ background: '#f8fafc', color: '#0f172a', minHeight: '75vh' }}>
+        <div style={{ background: '#FAF9F6', color: '#1E1C19', minHeight: '75vh' }}>
             {/* Header */}
             <section
                 style={{
-                    background: '#0f172a',
+                    background: 'radial-gradient(700px 300px at 90% 0%, rgba(194, 155, 92, 0.22), transparent 60%), linear-gradient(160deg, #183129, #0F201B)',
                     color: '#ffffff',
                     padding: '3.5rem 0 3rem',
-                    borderBottom: '1px solid #1e293b'
+                    borderBottom: '1px solid rgba(255,255,255,0.06)'
                 }}
             >
                 <div className="container">
-                    <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.4rem' }}>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#A8A196', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.4rem' }}>
                         Campus Infrastructure
                     </div>
-                    <h1 style={{ fontSize: 'clamp(1.85rem, 3.5vw, 2.5rem)', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>
+                    <h1 style={{ fontSize: 'clamp(1.85rem, 3.5vw, 2.5rem)', fontWeight: 700, color: '#FAF9F6', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>
                         Laboratories, Library &amp; Campus Facilities
                     </h1>
-                    <p style={{ fontSize: '0.98rem', color: '#94a3b8', maxWidth: '620px', lineHeight: 1.6, margin: 0 }}>
+                    <p style={{ fontSize: '0.98rem', color: '#A8A196', maxWidth: '620px', lineHeight: 1.6, margin: 0 }}>
                         Purpose-built academic classrooms, science &amp; computer laboratories, and student amenities at our Painsra campus.
                     </p>
                 </div>
             </section>
 
             {/* Category Filter */}
-            <section style={{ padding: '1.25rem 0', background: '#ffffff', borderBottom: '1px solid #e2e8f0' }}>
+            <section style={{ padding: '1.25rem 0', background: '#ffffff', borderBottom: '1px solid #F3F1EC' }}>
                 <div className="container">
                     <div className="dw-subnav">
                         {categories.map((cat) => (
@@ -64,7 +64,7 @@ const Facilities = () => {
                     <div
                         style={{
                             display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
                             gap: '1.5rem'
                         }}
                     >
@@ -86,8 +86,8 @@ const Facilities = () => {
                                         height: '220px',
                                         overflow: 'hidden',
                                         position: 'relative',
-                                        background: '#f1f5f9',
-                                        borderBottom: '1px solid #e2e8f0'
+                                        background: '#FAF9F6',
+                                        borderBottom: '1px solid #F3F1EC'
                                     }}
                                 >
                                     {facility.image ? (
@@ -101,16 +101,16 @@ const Facilities = () => {
                                             }}
                                         />
                                     ) : (
-                                        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
+                                        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#7A746A' }}>
                                             <Building2 size={36} />
                                         </div>
                                     )}
                                     <div style={{ position: 'absolute', top: '0.75rem', right: '0.75rem' }}>
                                         <span
                                             style={{
-                                                background: 'rgba(15, 23, 42, 0.85)',
+                                                background: 'rgba(30, 28, 25, 0.85)',
                                                 color: '#ffffff',
-                                                fontSize: '0.72rem',
+                                                fontSize: '0.75rem',
                                                 fontWeight: 600,
                                                 padding: '3px 9px',
                                                 borderRadius: '5px'
@@ -122,10 +122,10 @@ const Facilities = () => {
                                 </div>
 
                                 <div style={{ padding: '1.25rem 1.35rem' }}>
-                                    <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: '0.45rem', color: '#0f172a' }}>
+                                    <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: '0.45rem', color: '#1E1C19' }}>
                                         {facility.name}
                                     </h3>
-                                    <p style={{ color: '#475569', lineHeight: 1.6, fontSize: '0.88rem', margin: 0 }}>
+                                    <p style={{ color: '#5C574F', lineHeight: 1.6, fontSize: '0.88rem', margin: 0 }}>
                                         {facility.description}
                                     </p>
                                 </div>
@@ -141,7 +141,7 @@ const Facilities = () => {
                     style={{
                         position: 'fixed',
                         inset: 0,
-                        background: 'rgba(15, 23, 42, 0.8)',
+                        background: 'rgba(30, 28, 25, 0.8)',
                         zIndex: 1000,
                         display: 'flex',
                         alignItems: 'center',
@@ -157,7 +157,7 @@ const Facilities = () => {
                             background: '#ffffff',
                             borderRadius: '10px',
                             overflow: 'hidden',
-                            border: '1px solid #e2e8f0'
+                            border: '1px solid #F3F1EC'
                         }}
                         onClick={(e) => e.stopPropagation()}
                     >
@@ -174,7 +174,7 @@ const Facilities = () => {
                         )}
                         <div style={{ padding: '1.5rem' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                                <h3 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>
+                                <h3 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#1E1C19', margin: 0 }}>
                                     {lightboxImage.name}
                                 </h3>
                                 <button
@@ -185,7 +185,7 @@ const Facilities = () => {
                                     <X size={14} /> Close
                                 </button>
                             </div>
-                            <p style={{ fontSize: '0.94rem', color: '#475569', lineHeight: 1.7, margin: 0 }}>
+                            <p style={{ fontSize: '0.94rem', color: '#5C574F', lineHeight: 1.7, margin: 0 }}>
                                 {lightboxImage.description}
                             </p>
                         </div>

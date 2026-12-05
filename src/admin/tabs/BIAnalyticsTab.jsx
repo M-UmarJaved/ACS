@@ -161,21 +161,21 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
       <div className="dw-hero-banner">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-            <span className="dw-pill-badge" style={{ background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} />
+            <span className="dw-pill-badge" style={{ background: '#EFF6F1', color: '#2F6E4E', border: '1px solid #B5D7C1', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#3A845E' }} />
               NEON POSTGRESQL OLAP CUBE
             </span>
-            <span className="dw-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>
+            <span className="dw-pill-badge" style={{ background: '#FAF9F6', color: '#6E9580', border: '1px solid #E1EAE4' }}>
               KIMBALL STAR SCHEMA • STUDENT 360° ANALYTICS
             </span>
-            <span style={{ fontSize: '0.76rem', color: '#64748b', fontFamily: 'JetBrains Mono, monospace' }}>
+            <span style={{ fontSize: '0.76rem', color: '#7A746A', fontFamily: 'JetBrains Mono, monospace' }}>
               Active Cohort: {kpis.totalStudents} Students • Session 2025-2026
             </span>
           </div>
-          <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>
+          <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: '#1E1C19', letterSpacing: '-0.02em' }}>
             Executive Business Intelligence &amp; Multidimensional OLAP Studio
           </h2>
-          <p style={{ margin: '6px 0 0', color: '#475569', fontSize: '0.875rem', maxWidth: '780px', lineHeight: 1.55 }}>
+          <p style={{ margin: '6px 0 0', color: '#5C574F', fontSize: '0.875rem', maxWidth: '780px', lineHeight: 1.55 }}>
             Perform interactive <strong>Roll-up, Drill-down, Slice &amp; Dice, and Cross-Domain Risk Mining</strong> across Academic Performance, Fee Recovery, Attendance, and Institutional P&amp;L.
           </p>
         </div>
@@ -193,7 +193,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
       </div>
 
       {/* 6 Executive KPI Cards */}
-      <div className="dw-kpi-grid" style={{ marginBottom: '20px', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+      <div className="dw-kpi-grid" style={{ marginBottom: '20px', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))' }}>
         <div className="dw-kpi-card">
           <div className="dw-kpi-label">INSTITUTION ACADEMIC MEAN</div>
           <div className="dw-kpi-value">{kpis.overallExamAvg}%</div>
@@ -201,12 +201,12 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
         </div>
         <div className="dw-kpi-card">
           <div className="dw-kpi-label">FEE RECOVERY RATE</div>
-          <div className="dw-kpi-value" style={{ color: '#059669' }}>{kpis.collectionEfficiency}%</div>
+          <div className="dw-kpi-value" style={{ color: '#2F6E4E' }}>{kpis.collectionEfficiency}%</div>
           <div className="dw-kpi-sub">Collected: PKR {(kpis.totalCollected / 1000000).toFixed(2)}M</div>
         </div>
         <div className="dw-kpi-card">
           <div className="dw-kpi-label">FEE RECEIVABLES (ARREARS)</div>
-          <div className="dw-kpi-value" style={{ color: '#dc2626' }}>PKR {(kpis.totalArrears / 1000).toFixed(0)}K</div>
+          <div className="dw-kpi-value" style={{ color: '#B4463C' }}>PKR {(kpis.totalArrears / 1000).toFixed(0)}K</div>
           <div className="dw-kpi-sub">{kpis.defaultersCount} accounts with open balance</div>
         </div>
         <div className="dw-kpi-card">
@@ -221,7 +221,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
         </div>
         <div className="dw-kpi-card">
           <div className="dw-kpi-label">HIGH / CRITICAL RISK COHORT</div>
-          <div className="dw-kpi-value" style={{ color: '#dc2626' }}>{kpis.criticalRiskStudents}</div>
+          <div className="dw-kpi-value" style={{ color: '#B4463C' }}>{kpis.criticalRiskStudents}</div>
           <div className="dw-kpi-sub">Multi-fact early warning intervention cohort</div>
         </div>
       </div>
@@ -276,7 +276,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
 
           {/* Quick Roll-Up Dimension Hierarchy Selector */}
           <div style={{ marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#5C574F', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Roll-Up Hierarchy:
             </span>
             {[
@@ -300,9 +300,9 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                   borderRadius: '6px',
                   fontSize: '0.8rem',
                   fontWeight: dimension === btn.id ? 600 : 500,
-                  background: dimension === btn.id ? '#0f172a' : '#f1f5f9',
-                  color: dimension === btn.id ? '#ffffff' : '#334155',
-                  border: dimension === btn.id ? '1px solid #0f172a' : '1px solid #e2e8f0',
+                  background: dimension === btn.id ? '#1E1C19' : '#FAF9F6',
+                  color: dimension === btn.id ? '#ffffff' : '#45413B',
+                  border: dimension === btn.id ? '1px solid #1E1C19' : '1px solid #F3F1EC',
                   cursor: 'pointer',
                   transition: 'all 0.15s'
                 }}
@@ -318,10 +318,10 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
               gap: '12px',
-              background: '#f8fafc',
+              background: '#FAF9F6',
               padding: '14px',
               borderRadius: '10px',
-              border: '1px solid #e2e8f0',
+              border: '1px solid #F3F1EC',
               marginBottom: '16px'
             }}
           >
@@ -419,28 +419,28 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                       onClick={() => setDrilldownKey(isSelected ? null : grp.dimensionKey)}
                       style={{
                         cursor: 'pointer',
-                        background: isSelected ? '#eff6ff' : undefined
+                        background: isSelected ? '#FAF9F6' : undefined
                       }}
                     >
-                      <td style={{ fontWeight: 600, color: '#0f172a' }}>{grp.dimensionKey}</td>
+                      <td style={{ fontWeight: 600, color: '#1E1C19' }}>{grp.dimensionKey}</td>
                       <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 600 }}>{grp.studentCount}</td>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: grp.avgExamPct >= 75 ? '#059669' : grp.avgExamPct < 60 ? '#dc2626' : '#d97706' }}>
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: grp.avgExamPct >= 75 ? '#2F6E4E' : grp.avgExamPct < 60 ? '#B4463C' : '#8C6A3D' }}>
                         {grp.avgExamPct}%
                       </td>
                       <td style={{ minWidth: '140px' }}>
-                        <div style={{ height: '7px', background: '#e2e8f0', borderRadius: '999px', overflow: 'hidden' }}>
+                        <div style={{ height: '7px', background: '#F3F1EC', borderRadius: '999px', overflow: 'hidden' }}>
                           <div
                             style={{
                               width: `${Math.min(100, grp.avgExamPct)}%`,
                               height: '100%',
-                              background: grp.avgExamPct >= 75 ? '#10b981' : grp.avgExamPct < 60 ? '#ef4444' : '#f59e0b'
+                              background: grp.avgExamPct >= 75 ? '#3A845E' : grp.avgExamPct < 60 ? '#C96C5F' : '#A9844F'
                             }}
                           />
                         </div>
                       </td>
                       <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{grp.avgAttendancePct}%</td>
                       <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{grp.netBilled.toLocaleString()}</td>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: grp.arrears > 0 ? '#dc2626' : '#059669', fontWeight: 600 }}>
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: grp.arrears > 0 ? '#B4463C' : '#2F6E4E', fontWeight: 600 }}>
                         {grp.arrears.toLocaleString()}
                       </td>
                       <td>
@@ -448,10 +448,10 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                           style={{
                             padding: '2px 8px',
                             borderRadius: '999px',
-                            fontSize: '0.74rem',
+                            fontSize: '0.75rem',
                             fontWeight: 600,
-                            background: grp.highRiskCount > 0 ? '#fef2f2' : '#f0fdf4',
-                            color: grp.highRiskCount > 0 ? '#dc2626' : '#059669'
+                            background: grp.highRiskCount > 0 ? '#FAF9F6' : '#EFF6F1',
+                            color: grp.highRiskCount > 0 ? '#B4463C' : '#2F6E4E'
                           }}
                         >
                           {grp.highRiskCount} students
@@ -467,10 +467,10 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                 })}
               </tbody>
               <tfoot>
-                <tr style={{ background: '#f8fafc', fontWeight: 700, borderTop: '2px solid #cbd5e1' }}>
-                  <td style={{ color: '#0f172a' }}>GRAND TOTAL ({olapGroups.length} Groups)</td>
+                <tr style={{ background: '#FAF9F6', fontWeight: 700, borderTop: '2px solid #E7E3DA' }}>
+                  <td style={{ color: '#1E1C19' }}>GRAND TOTAL ({olapGroups.length} Groups)</td>
                   <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{olapTotals.studentCount}</td>
-                  <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#2563eb' }}>
+                  <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#6E9580' }}>
                     {olapTotals.studentCount > 0 ? (olapTotals.sumExam / olapTotals.studentCount).toFixed(1) : 0}%
                   </td>
                   <td>—</td>
@@ -478,8 +478,8 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                     {olapTotals.studentCount > 0 ? (olapTotals.sumAtt / olapTotals.studentCount).toFixed(1) : 0}%
                   </td>
                   <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>PKR {olapTotals.netBilled.toLocaleString()}</td>
-                  <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#dc2626' }}>PKR {olapTotals.arrears.toLocaleString()}</td>
-                  <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#dc2626' }}>{olapTotals.highRiskCount}</td>
+                  <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#B4463C' }}>PKR {olapTotals.arrears.toLocaleString()}</td>
+                  <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#B4463C' }}>{olapTotals.highRiskCount}</td>
                   <td>—</td>
                 </tr>
               </tfoot>
@@ -488,9 +488,9 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
 
           {/* Drill-Down Student Slice Drawer */}
           {drilldownKey && (
-            <div style={{ marginTop: '18px', padding: '16px', background: '#f8fafc', borderRadius: '10px', border: '1px solid #cbd5e1' }}>
+            <div style={{ marginTop: '18px', padding: '16px', background: '#FAF9F6', borderRadius: '10px', border: '1px solid #E7E3DA' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <h4 style={{ margin: 0, fontSize: '0.95rem', color: '#0f172a' }}>
+                <h4 style={{ margin: 0, fontSize: '0.95rem', color: '#1E1C19' }}>
                   Drill-Down Fact Records for <strong>{dimension} = "{drilldownKey}"</strong> ({drilledStudents.length} students)
                 </h4>
                 <button type="button" className="dw-btn-mini" onClick={() => setDrilldownKey(null)}>
@@ -516,7 +516,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                   <tbody>
                     {drilledStudents.slice(0, 50).map((s) => (
                       <tr key={s.student_id}>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#2563eb' }}>{s.student_id}</td>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#6E9580' }}>{s.student_id}</td>
                         <td style={{ fontWeight: 600 }}>{s.full_name}</td>
                         <td>{s.father_name}</td>
                         <td>{s.base_class} ({s.section_name})</td>
@@ -524,7 +524,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                         <td>{s.locality}</td>
                         <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}>{s.avgExamPct}%</td>
                         <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{s.attendancePct}%</td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: s.totalArrears > 0 ? '#dc2626' : '#059669' }}>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: s.totalArrears > 0 ? '#B4463C' : '#2F6E4E' }}>
                           PKR {s.totalArrears.toLocaleString()}
                         </td>
                         <td>
@@ -532,10 +532,10 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                             style={{
                               padding: '2px 8px',
                               borderRadius: '999px',
-                              fontSize: '0.72rem',
+                              fontSize: '0.75rem',
                               fontWeight: 700,
-                              background: s.riskTier === 'Critical' || s.riskTier === 'High' ? '#fef2f2' : '#f0fdf4',
-                              color: s.riskTier === 'Critical' || s.riskTier === 'High' ? '#dc2626' : '#059669'
+                              background: s.riskTier === 'Critical' || s.riskTier === 'High' ? '#FAF9F6' : '#EFF6F1',
+                              color: s.riskTier === 'Critical' || s.riskTier === 'High' ? '#B4463C' : '#2F6E4E'
                             }}
                           >
                             {s.riskTier}
@@ -555,7 +555,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
       {activeSubView === 'academics' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Top: Grade Distribution & Top Merit Position Holders */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '20px' }}>
             {/* Grade Distribution Histogram */}
             <div className="dw-panel">
               <div className="dw-panel-header">
@@ -564,24 +564,24 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                   <p className="dw-panel-subtitle">BISE Faisalabad letter grade cohorts across 360 students</p>
                 </div>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px', padding: '16px 0 8px', textAlign: 'center' }}>
+              <div className="resp-grid-6" style={{ padding: '16px 0 8px', textAlign: 'center' }}>
                 {[
-                  { grade: 'A+', label: '90-100%', color: '#059669', bg: '#ecfdf5' },
-                  { grade: 'A', label: '80-89%', color: '#10b981', bg: '#f0fdf4' },
-                  { grade: 'B', label: '70-79%', color: '#2563eb', bg: '#eff6ff' },
-                  { grade: 'C', label: '60-69%', color: '#d97706', bg: '#fffbeb' },
-                  { grade: 'D', label: '50-59%', color: '#ea580c', bg: '#fff7ed' },
-                  { grade: 'F', label: '< 50%', color: '#dc2626', bg: '#fef2f2' }
+                  { grade: 'A+', label: '90-100%', color: '#2F6E4E', bg: '#EFF6F1' },
+                  { grade: 'A', label: '80-89%', color: '#3A845E', bg: '#EFF6F1' },
+                  { grade: 'B', label: '70-79%', color: '#6E9580', bg: '#FAF9F6' },
+                  { grade: 'C', label: '60-69%', color: '#8C6A3D', bg: '#FAF5EC' },
+                  { grade: 'D', label: '50-59%', color: '#A9844F', bg: '#FAF5EC' },
+                  { grade: 'F', label: '< 50%', color: '#B4463C', bg: '#FAF9F6' }
                 ].map((item) => {
                   const count = gradeDistribution[item.grade] || 0;
                   const pct = ((count / student360.length) * 100).toFixed(1);
                   return (
                     <div key={item.grade} style={{ padding: '12px 6px', borderRadius: '8px', background: item.bg, border: `1px solid ${item.color}30` }}>
                       <div style={{ fontSize: '1.15rem', fontWeight: 800, color: item.color }}>{item.grade}</div>
-                      <div style={{ fontSize: '1.3rem', fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: '#0f172a', margin: '4px 0' }}>
+                      <div style={{ fontSize: '1.3rem', fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: '#1E1C19', margin: '4px 0' }}>
                         {count}
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748b' }}>{pct}% ({item.label})</div>
+                      <div style={{ fontSize: '0.75rem', color: '#7A746A' }}>{pct}% ({item.label})</div>
                     </div>
                   );
                 })}
@@ -610,16 +610,16 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                   <tbody>
                     {topMeritStudents.map((s, idx) => (
                       <tr key={s.student_id}>
-                        <td style={{ fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: idx < 3 ? '#0f172a' : '#64748b' }}>
+                        <td style={{ fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: idx < 3 ? '#1E1C19' : '#7A746A' }}>
                           #{idx + 1}
                         </td>
                         <td style={{ fontWeight: 600 }}>{s.full_name} ({s.student_id})</td>
                         <td>{s.base_class} ({s.subject_track})</td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#059669' }}>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#2F6E4E' }}>
                           {s.avgExamPct}%
                         </td>
                         <td>
-                          <span style={{ padding: '2px 8px', borderRadius: '999px', fontSize: '0.72rem', fontWeight: 700, background: '#ecfdf5', color: '#059669' }}>
+                          <span style={{ padding: '2px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, background: '#EFF6F1', color: '#2F6E4E' }}>
                             {s.overallGrade}
                           </span>
                         </td>
@@ -632,7 +632,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
           </div>
 
           {/* Bottom: Subject Performance & Academic Track Comparison */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '20px' }}>
             {/* Subject Bottleneck Chart */}
             <div className="dw-panel">
               <div className="dw-panel-header">
@@ -643,20 +643,20 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {subjectPerformance.map((sub) => (
-                  <div key={sub.subject} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                  <div key={sub.subject} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #F3F1EC', background: '#FAF9F6' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px', fontSize: '0.84rem' }}>
                       <span>
-                        <strong>{sub.subject}</strong> <span style={{ color: '#64748b', fontSize: '0.75rem' }}>({sub.category})</span>
+                        <strong>{sub.subject}</strong> <span style={{ color: '#7A746A', fontSize: '0.75rem' }}>({sub.category})</span>
                       </span>
                       <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 600 }}>
                         Mean: {sub.avgPct}% • Pass: {sub.passRate}% • A+: {sub.distinctionRate}%
                       </span>
                     </div>
-                    <div style={{ height: '7px', background: '#e2e8f0', borderRadius: '999px', overflow: 'hidden', display: 'flex' }}>
+                    <div style={{ height: '7px', background: '#F3F1EC', borderRadius: '999px', overflow: 'hidden', display: 'flex' }}>
                       <div
                         style={{
                           width: `${Math.min(100, sub.avgPct)}%`,
-                          background: sub.avgPct >= 75 ? '#10b981' : sub.avgPct >= 66 ? '#2563eb' : '#f59e0b'
+                          background: sub.avgPct >= 75 ? '#3A845E' : sub.avgPct >= 66 ? '#6E9580' : '#A9844F'
                         }}
                       />
                     </div>
@@ -689,9 +689,9 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                       <tr key={tr.trackLabel}>
                         <td style={{ fontWeight: 600 }}>{tr.trackLabel}</td>
                         <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{tr.students}</td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#2563eb' }}>{tr.avgExamPct}%</td>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#6E9580' }}>{tr.avgExamPct}%</td>
                         <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{tr.avgAttendancePct}%</td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#dc2626' }}>{tr.arrears.toLocaleString()}</td>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#B4463C' }}>{tr.arrears.toLocaleString()}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -709,7 +709,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
           <div className="dw-panel">
             <div className="dw-panel-header">
               <div>
-                <h3 className="dw-panel-title">6-Month Institutional P&amp;L Fact Cube (`dw_fact_institutional_pnl`)</h3>
+                <h3 className="dw-panel-title">6-Month Institutional P&amp;L Fact Cube (<code>dw_fact_institutional_pnl</code>)</h3>
                 <p className="dw-panel-subtitle">Monthly Tuition Revenue vs. Faculty Payroll &amp; Campus Operating Expenses (May 2026 – October 2026)</p>
               </div>
             </div>
@@ -731,25 +731,25 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                   {monthlyPnL.map((m) => (
                     <tr key={m.month_label}>
                       <td style={{ fontWeight: 600 }}>{m.month_label}</td>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{m.gross_fee_billed.toLocaleString()}</td>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#64748b' }}>{m.discount_scholarships.toLocaleString()}</td>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#059669', fontWeight: 700 }}>
-                        {m.fee_revenue_collected.toLocaleString()}
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{(m.gross_fee_billed ?? 0).toLocaleString()}</td>
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#7A746A' }}>{(m.scholarships_given ?? m.discount_scholarships ?? 0).toLocaleString()}</td>
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#2F6E4E', fontWeight: 700 }}>
+                        {(m.fee_revenue_collected ?? 0).toLocaleString()}
                       </td>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#d97706' }}>
-                        {m.uncollected_arrears.toLocaleString()}
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#8C6A3D' }}>
+                        {(m.uncollected_arrears ?? 0).toLocaleString()}
                       </td>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#dc2626' }}>
-                        {m.total_expenses.toLocaleString()}
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#B4463C' }}>
+                        {(m.total_expenses ?? 0).toLocaleString()}
                       </td>
                       <td
                         style={{
                           fontFamily: 'JetBrains Mono, monospace',
                           fontWeight: 700,
-                          color: m.net_operating_profit >= 0 ? '#059669' : '#dc2626'
+                          color: (m.net_operating_profit ?? 0) >= 0 ? '#2F6E4E' : '#B4463C'
                         }}
                       >
-                        {m.net_operating_profit.toLocaleString()}
+                        {(m.net_operating_profit ?? 0).toLocaleString()}
                       </td>
                       <td>
                         <span
@@ -758,11 +758,11 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                             borderRadius: '999px',
                             fontSize: '0.75rem',
                             fontWeight: 700,
-                            background: m.profit_margin_pct >= 25 ? '#ecfdf5' : '#fffbeb',
-                            color: m.profit_margin_pct >= 25 ? '#059669' : '#d97706'
+                            background: (m.profit_margin_pct ?? 0) >= 25 ? '#EFF6F1' : '#FAF5EC',
+                            color: (m.profit_margin_pct ?? 0) >= 25 ? '#2F6E4E' : '#8C6A3D'
                           }}
                         >
-                          {m.profit_margin_pct}%
+                          {m.profit_margin_pct ?? 0}%
                         </span>
                       </td>
                     </tr>
@@ -773,7 +773,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
           </div>
 
           {/* Class-wise Fee Recovery Bars & Section Roll-Up */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '20px' }}>
             {/* Class-wise Fee Recovery Progress */}
             <div className="dw-panel">
               <div className="dw-panel-header">
@@ -784,19 +784,19 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {classRollup.map((c) => (
-                  <div key={c.base_class} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                  <div key={c.base_class} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #F3F1EC', background: '#FAF9F6' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px', fontSize: '0.84rem' }}>
                       <span style={{ fontWeight: 600 }}>{c.base_class} ({c.studentCount} students)</span>
-                      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 600, color: c.collectionPct >= 85 ? '#059669' : '#d97706' }}>
+                      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 600, color: c.collectionPct >= 85 ? '#2F6E4E' : '#8C6A3D' }}>
                         {c.collectionPct}% Collected • Pending: PKR {c.arrears.toLocaleString()}
                       </span>
                     </div>
-                    <div style={{ height: '7px', background: '#e2e8f0', borderRadius: '999px', overflow: 'hidden' }}>
+                    <div style={{ height: '7px', background: '#F3F1EC', borderRadius: '999px', overflow: 'hidden' }}>
                       <div
                         style={{
                           width: `${Math.min(100, c.collectionPct)}%`,
                           height: '100%',
-                          background: c.collectionPct >= 90 ? '#10b981' : c.collectionPct >= 80 ? '#2563eb' : '#ef4444'
+                          background: c.collectionPct >= 90 ? '#3A845E' : c.collectionPct >= 80 ? '#6E9580' : '#C96C5F'
                         }}
                       />
                     </div>
@@ -809,7 +809,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
             <div className="dw-panel">
               <div className="dw-panel-header">
                 <div>
-                  <h3 className="dw-panel-title">Institutional Section Roll-Up (`sectionRollup`)</h3>
+                  <h3 className="dw-panel-title">Institutional Section Roll-Up (<code>sectionRollup</code>)</h3>
                   <p className="dw-panel-subtitle">Primary, Middle, Matric, and Intermediate performance matrix</p>
                 </div>
               </div>
@@ -831,11 +831,11 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                         <td style={{ fontWeight: 600 }}>{sec.section_name}</td>
                         <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{sec.studentCount}</td>
                         <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{sec.avgExamPct}%</td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#059669', fontWeight: 700 }}>{sec.collectionPct}%</td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#dc2626' }}>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#2F6E4E', fontWeight: 700 }}>{sec.collectionPct}%</td>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#B4463C' }}>
                           {sec.arrears.toLocaleString()}
                         </td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#dc2626' }}>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#B4463C' }}>
                           {sec.atRiskCount}
                         </td>
                       </tr>
@@ -854,42 +854,42 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
           {/* Risk Tier Distribution Strip */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
             {[
-              { tier: 'CRITICAL', count: student360.filter((s) => s.riskTier === 'Critical').length, desc: 'Score >= 60 | Immediate Principal Review', color: '#dc2626', bg: '#fef2f2' },
-              { tier: 'HIGH', count: student360.filter((s) => s.riskTier === 'High').length, desc: 'Score 35-59 | Counselor & Parent Alert', color: '#ea580c', bg: '#fff7ed' },
-              { tier: 'MODERATE', count: student360.filter((s) => s.riskTier === 'Moderate').length, desc: 'Score 18-34 | Academic Remedial Class', color: '#d97706', bg: '#fffbeb' },
-              { tier: 'LOW', count: student360.filter((s) => s.riskTier === 'Low').length, desc: 'Score < 18 | Satisfactory Progress', color: '#059669', bg: '#ecfdf5' }
+              { tier: 'CRITICAL', count: student360.filter((s) => s.riskTier === 'Critical').length, desc: 'Score >= 60 | Immediate Principal Review', color: '#B4463C', bg: '#FAF9F6' },
+              { tier: 'HIGH', count: student360.filter((s) => s.riskTier === 'High').length, desc: 'Score 35-59 | Counselor & Parent Alert', color: '#A9844F', bg: '#FAF5EC' },
+              { tier: 'MODERATE', count: student360.filter((s) => s.riskTier === 'Moderate').length, desc: 'Score 18-34 | Academic Remedial Class', color: '#8C6A3D', bg: '#FAF5EC' },
+              { tier: 'LOW', count: student360.filter((s) => s.riskTier === 'Low').length, desc: 'Score < 18 | Satisfactory Progress', color: '#2F6E4E', bg: '#EFF6F1' }
             ].map((r) => (
               <div key={r.tier} style={{ padding: '14px', borderRadius: '10px', background: r.bg, border: `1px solid ${r.color}35` }}>
                 <div style={{ fontSize: '0.75rem', fontWeight: 700, color: r.color, letterSpacing: '0.06em' }}>{r.tier} RISK</div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: '#0f172a', margin: '4px 0' }}>
-                  {r.count} <span style={{ fontSize: '0.82rem', fontWeight: 500, color: '#64748b' }}>Students</span>
+                <div style={{ fontSize: '1.5rem', fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: '#1E1C19', margin: '4px 0' }}>
+                  {r.count} <span style={{ fontSize: '0.82rem', fontWeight: 500, color: '#7A746A' }}>Students</span>
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#475569' }}>{r.desc}</div>
+                <div style={{ fontSize: '0.75rem', color: '#5C574F' }}>{r.desc}</div>
               </div>
             ))}
           </div>
 
           {/* Diagnostic Indicators & Recommended Counselor Interventions */}
-          <div className="dw-panel" style={{ background: '#f8fafc' }}>
-            <h4 style={{ margin: '0 0 10px', fontSize: '0.92rem', color: '#0f172a' }}>
+          <div className="dw-panel" style={{ background: '#FAF9F6' }}>
+            <h4 style={{ margin: '0 0 10px', fontSize: '0.92rem', color: '#1E1C19' }}>
               Multi-Fact Risk Diagnostic Criteria &amp; Counselor Action Protocols
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-              <div style={{ padding: '10px 14px', borderRadius: '8px', background: '#ffffff', border: '1px solid #e2e8f0' }}>
-                <div style={{ fontWeight: 700, color: '#dc2626', fontSize: '0.82rem' }}>1. Academic Failure Trigger (&lt; 50% Mean)</div>
-                <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '4px' }}>
+              <div style={{ padding: '10px 14px', borderRadius: '8px', background: '#ffffff', border: '1px solid #F3F1EC' }}>
+                <div style={{ fontWeight: 700, color: '#B4463C', fontSize: '0.82rem' }}>1. Academic Failure Trigger (&lt; 50% Mean)</div>
+                <div style={{ fontSize: '0.78rem', color: '#7A746A', marginTop: '4px' }}>
                   Student enrolled in remedial tutorial sessions for Physics, Mathematics &amp; Chemistry. Bi-weekly progress review by Subject Head.
                 </div>
               </div>
-              <div style={{ padding: '10px 14px', borderRadius: '8px', background: '#ffffff', border: '1px solid #e2e8f0' }}>
-                <div style={{ fontWeight: 700, color: '#ea580c', fontSize: '0.82rem' }}>2. Chronic Absenteeism (&lt; 75% Attendance)</div>
-                <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '4px' }}>
+              <div style={{ padding: '10px 14px', borderRadius: '8px', background: '#ffffff', border: '1px solid #F3F1EC' }}>
+                <div style={{ fontWeight: 700, color: '#A9844F', fontSize: '0.82rem' }}>2. Chronic Absenteeism (&lt; 75% Attendance)</div>
+                <div style={{ fontSize: '0.78rem', color: '#7A746A', marginTop: '4px' }}>
                   Automated SMS &amp; telephonic call to guardian. Formal undertaking required before BISE board registration card issuance.
                 </div>
               </div>
-              <div style={{ padding: '10px 14px', borderRadius: '8px', background: '#ffffff', border: '1px solid #e2e8f0' }}>
-                <div style={{ fontWeight: 700, color: '#d97706', fontSize: '0.82rem' }}>3. Fee Default (&gt; 2 Months / &gt; PKR 8,000)</div>
-                <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '4px' }}>
+              <div style={{ padding: '10px 14px', borderRadius: '8px', background: '#ffffff', border: '1px solid #F3F1EC' }}>
+                <div style={{ fontWeight: 700, color: '#8C6A3D', fontSize: '0.82rem' }}>3. Fee Default (&gt; 2 Months / &gt; PKR 8,000)</div>
+                <div style={{ fontSize: '0.78rem', color: '#7A746A', marginTop: '4px' }}>
                   Finance office counseling with installment plan options or need-based scholarship evaluation to prevent student dropout.
                 </div>
               </div>
@@ -926,17 +926,17 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                 <tbody>
                   {atRiskStudents.map((s) => (
                     <tr key={s.student_id}>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#2563eb' }}>{s.student_id}</td>
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#6E9580' }}>{s.student_id}</td>
                       <td style={{ fontWeight: 600 }}>{s.full_name}</td>
                       <td>{s.base_class} ({s.subject_track})</td>
                       <td>{s.locality}</td>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: s.avgExamPct < 55 ? '#dc2626' : '#1e293b', fontWeight: 700 }}>
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: s.avgExamPct < 55 ? '#B4463C' : '#2E2B27', fontWeight: 700 }}>
                         {s.avgExamPct}%
                       </td>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: s.attendancePct < 78 ? '#dc2626' : '#1e293b', fontWeight: 700 }}>
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: s.attendancePct < 78 ? '#B4463C' : '#2E2B27', fontWeight: 700 }}>
                         {s.attendancePct}%
                       </td>
-                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: s.totalArrears > 0 ? '#dc2626' : '#059669', fontWeight: 700 }}>
+                      <td style={{ fontFamily: 'JetBrains Mono, monospace', color: s.totalArrears > 0 ? '#B4463C' : '#2F6E4E', fontWeight: 700 }}>
                         {s.totalArrears.toLocaleString()}
                       </td>
                       <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}>{s.riskScore} / 100</td>
@@ -945,17 +945,17 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                           style={{
                             padding: '3px 9px',
                             borderRadius: '999px',
-                            fontSize: '0.73rem',
+                            fontSize: '0.75rem',
                             fontWeight: 700,
-                            background: s.riskTier === 'Critical' ? '#fef2f2' : '#fffbeb',
-                            color: s.riskTier === 'Critical' ? '#dc2626' : '#d97706',
-                            border: `1px solid ${s.riskTier === 'Critical' ? '#fecaca' : '#fde68a'}`
+                            background: s.riskTier === 'Critical' ? '#FAF9F6' : '#FAF5EC',
+                            color: s.riskTier === 'Critical' ? '#B4463C' : '#8C6A3D',
+                            border: `1px solid ${s.riskTier === 'Critical' ? '#F5DEDA' : '#E6D0A8'}`
                           }}
                         >
                           {s.riskTier}
                         </span>
                       </td>
-                      <td style={{ fontSize: '0.76rem', color: '#475569' }}>{s.riskReasons}</td>
+                      <td style={{ fontSize: '0.76rem', color: '#5C574F' }}>{s.riskReasons}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -977,7 +977,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
             </div>
             <div className="dw-kpi-card">
               <div className="dw-kpi-label">CONFIRMED ENROLLMENTS</div>
-              <div className="dw-kpi-value" style={{ color: '#059669' }}>{kpis.confirmedInquiries}</div>
+              <div className="dw-kpi-value" style={{ color: '#2F6E4E' }}>{kpis.confirmedInquiries}</div>
               <div className="dw-kpi-sub">Registered students in cohort</div>
             </div>
             <div className="dw-kpi-card">
@@ -992,7 +992,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '20px' }}>
             {/* Geographic Catchment Table */}
             <div className="dw-panel">
               <div className="dw-panel-header">
@@ -1016,14 +1016,14 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                   <tbody>
                     {localityCatchment.map((loc) => (
                       <tr key={loc.locality}>
-                        <td style={{ fontWeight: 600, color: '#0f172a' }}>{loc.locality}</td>
+                        <td style={{ fontWeight: 600, color: '#1E1C19' }}>{loc.locality}</td>
                         <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{loc.students}</td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#2563eb' }}>{loc.avgExam}%</td>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#6E9580' }}>{loc.avgExam}%</td>
                         <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{loc.avgAtt}%</td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#059669', fontWeight: 700 }}>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#2F6E4E', fontWeight: 700 }}>
                           {loc.totalPaid.toLocaleString()}
                         </td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: loc.totalArrears > 0 ? '#dc2626' : '#059669' }}>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: loc.totalArrears > 0 ? '#B4463C' : '#2F6E4E' }}>
                           {loc.totalArrears.toLocaleString()}
                         </td>
                       </tr>
@@ -1037,7 +1037,7 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
             <div className="dw-panel">
               <div className="dw-panel-header">
                 <div>
-                  <h3 className="dw-panel-title">Admissions Funnel by Class Cohort (`dw_fact_admissions_funnel`)</h3>
+                  <h3 className="dw-panel-title">Admissions Funnel by Class Cohort (<code>dw_fact_admissions_funnel</code>)</h3>
                   <p className="dw-panel-subtitle">Inquiries, confirmed admissions, and conversion efficiency</p>
                 </div>
               </div>
@@ -1057,8 +1057,8 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                       <tr key={f.base_class}>
                         <td style={{ fontWeight: 600 }}>{f.base_class}</td>
                         <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{f.totalInquiries}</td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#059669', fontWeight: 700 }}>{f.confirmed}</td>
-                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#d97706' }}>{f.pending}</td>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#2F6E4E', fontWeight: 700 }}>{f.confirmed}</td>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#8C6A3D' }}>{f.pending}</td>
                         <td>
                           <span
                             style={{
@@ -1066,8 +1066,8 @@ export default function BIAnalyticsTab({ dataWarehouse, biSummary, onNavigateTab
                               borderRadius: '999px',
                               fontSize: '0.75rem',
                               fontWeight: 700,
-                              background: f.conversionRate >= 60 ? '#ecfdf5' : '#fffbeb',
-                              color: f.conversionRate >= 60 ? '#059669' : '#d97706'
+                              background: f.conversionRate >= 60 ? '#EFF6F1' : '#FAF5EC',
+                              color: f.conversionRate >= 60 ? '#2F6E4E' : '#8C6A3D'
                             }}
                           >
                             {f.conversionRate}%

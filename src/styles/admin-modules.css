@@ -1,0 +1,153 @@
+/* =====================================================================
+   ADMIN MODULE DESIGN LAYER
+   The older admin modules use inline styles. These rules bring them in
+   line with the design system (type, tables, inputs, badges) without
+   touching their logic. Scoped to .admin-content so print templates and
+   the public site are unaffected.
+   ===================================================================== */
+
+.admin-content { font-size: 0.95rem; color: var(--ink); }
+
+/* ---------- Typography ---------- */
+.admin-content h2,
+.admin-content h3 {
+  font-family: var(--font-display) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.admin-content h4,
+.admin-content h5 { font-family: var(--font-sans) !important; font-weight: 600 !important; }
+
+/* Tone down very heavy inline weights */
+.admin-content [style*="font-weight: 900"],
+.admin-content [style*="font-weight: 800"] { font-weight: 700 !important; }
+
+/* ---------- Tables ---------- */
+.admin-content table { border-collapse: collapse !important; font-size: 0.92rem; }
+
+.admin-content thead tr,
+.admin-content thead th {
+  background: var(--paper) !important;
+  background-image: none !important;
+  color: var(--ink-3) !important;
+}
+
+.admin-content thead th {
+  font-family: var(--font-sans) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase !important;
+  padding-top: 0.8rem !important;
+  padding-bottom: 0.8rem !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-top: none !important;
+  white-space: nowrap;
+}
+
+.admin-content thead th * { color: inherit !important; }
+
+.admin-content tbody td {
+  border-color: var(--paper-2) !important;
+  vertical-align: middle;
+}
+
+.admin-content tbody tr { transition: background-color var(--transition-fast); }
+.admin-content tbody tr:hover > td { background-color: rgba(247, 245, 239, 0.7); }
+
+/* Keep IDs, dates and codes on one line */
+.admin-content .nowrap, .admin-content td.nowrap { white-space: nowrap; }
+.admin-content tbody td:first-child { white-space: nowrap; }
+
+/* ---------- Form controls ---------- */
+.admin-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([style*="border-style: none"]):not([style*="border: none"]),
+.admin-content select:not([style*="border-style: none"]),
+.admin-content textarea:not([style*="border-style: none"]) {
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 10px !important;
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-sans) !important;
+  box-shadow: none !important;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.admin-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
+.admin-content select { min-height: 40px; }
+
+.admin-content table input:not([type="checkbox"]):not([type="radio"]),
+.admin-content table select { min-height: 34px; border-radius: 8px !important; }
+
+.admin-content input:focus,
+.admin-content select:focus,
+.admin-content textarea:focus {
+  outline: none !important;
+  border-color: var(--forest-600) !important;
+  box-shadow: 0 0 0 3px rgba(47, 92, 74, 0.14) !important;
+}
+
+.admin-content input::placeholder,
+.admin-content textarea::placeholder { color: var(--color-gray-400) !important; }
+
+.admin-content input[type="checkbox"],
+.admin-content input[type="radio"] { accent-color: var(--forest-700); width: 16px; height: 16px; }
+
+.admin-content label { color: var(--ink-2); }
+
+/* ---------- Cards & surfaces ---------- */
+.admin-content .card {
+  border-radius: 16px !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.admin-content [style*="border-radius: 12px"][style*="box-shadow"],
+.admin-content [style*="border-radius: 14px"][style*="box-shadow"],
+.admin-content [style*="border-radius: 16px"][style*="box-shadow"] {
+  box-shadow: var(--shadow-sm) !important;
+  border-color: var(--line) !important;
+}
+
+/* Near-black panels/headers from the old design become forest */
+.admin-content :not(th):not(td)[style*="background: rgb(30, 28, 25)"],
+.admin-content :not(th):not(td)[style*="background-color: rgb(30, 28, 25)"] {
+  background: var(--forest-900) !important;
+}
+
+/* ---------- Buttons ---------- */
+.admin-content button { font-family: var(--font-sans); letter-spacing: 0; }
+.admin-content button:disabled { opacity: 0.55; cursor: not-allowed; }
+.admin-content [style*="border-radius: 4px"],
+.admin-content [style*="border-radius: 5px"],
+.admin-content [style*="border-radius: 6px"] { border-radius: 8px !important; }
+
+/* ---------- Large money figures never wrap awkwardly ---------- */
+.admin-content [style*="font-size: 1.75rem"],
+.admin-content [style*="font-size: 2rem"],
+.admin-content [style*="font-size: 1.8rem"] {
+  font-size: clamp(1.2rem, 1.6vw, 1.55rem) !important;
+  white-space: nowrap;
+}
+
+/* ---------- Status pills used across modules ---------- */
+.admin-content [style*="text-transform: uppercase"][style*="border-radius: 999px"],
+.admin-content [style*="text-transform: uppercase"][style*="border-radius: 9999px"],
+.admin-content [style*="text-transform: uppercase"][style*="border-radius: 20px"] {
+  letter-spacing: 0.04em !important;
+  white-space: nowrap;
+}
+
+/* ---------- Scrollable areas inside modules ---------- */
+.admin-content [style*="overflow-x: auto"],
+.admin-content [style*="overflow: auto"] { scrollbar-width: thin; }
+
+@media (max-width: 900px) {
+  .admin-content tbody td:first-child { white-space: normal; }
+}
+
+/* Headings take their container's colour (white on coloured banners); inline colours still win */
+.admin-content h1, .admin-content h2, .admin-content h3, .admin-content h4, .admin-content h5 { color: inherit; }
+.admin-content .panel__title, .admin-content .kpi__value { color: var(--forest-950); }
+.admin-content .md-h2, .admin-content .ai-empty__title { color: var(--forest-950); }
+.admin-content .md-h3 { color: var(--ink); }

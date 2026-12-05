@@ -206,11 +206,11 @@ const AdmissionsTab = ({
     return (
         <div className="animate-fade-in">
             {/* ── Sub-Tab Navigation ── */}
-            <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '2rem', background: '#f1f5f9', padding: '0.5rem', borderRadius: '12px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '2rem', background: '#FAF9F6', padding: '0.5rem', borderRadius: '12px' }}>
                 {[
-                    { id: 'dashboard', label: 'Inquiry Dashboard', icon: LayoutDashboard, color: '#1e3a8a' },
-                    { id: 'inquiry', label: 'New Inquiry Form', icon: PlusCircle, color: '#0891b2' },
-                    { id: 'admission', label: 'Official Admission Form', icon: ClipboardList, color: '#10b981' },
+                    { id: 'dashboard', label: 'Inquiry Dashboard', icon: LayoutDashboard, color: '#4A7561' },
+                    { id: 'inquiry', label: 'New Inquiry Form', icon: PlusCircle, color: '#3B5E79' },
+                    { id: 'admission', label: 'Official Admission Form', icon: ClipboardList, color: '#3A845E' },
                 ].map(tab => (
                     <button 
                         key={tab.id}
@@ -220,7 +220,7 @@ const AdmissionsTab = ({
                             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.6rem',
                             fontWeight: 700, fontSize: '0.9rem', transition: 'all 0.2s',
                             background: activeSubTab === tab.id ? tab.color : 'transparent',
-                            color: activeSubTab === tab.id ? 'white' : '#64748b',
+                            color: activeSubTab === tab.id ? 'white' : '#7A746A',
                             boxShadow: activeSubTab === tab.id ? '0 4px 12px rgba(0,0,0,0.1)' : 'none'
                         }}
                     >
@@ -234,17 +234,17 @@ const AdmissionsTab = ({
                 <div className="animate-fade-in">
                     <div className="flex-between" style={{ marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
                         <div>
-                            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1e293b' }}>📝 Inquiries Tracking</h2>
-                            <p style={{ color: '#64748b', fontSize: '0.9rem' }}>Manage prospective students and conversions</p>
+                            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#2E2B27' }}>Inquiries Tracking</h2>
+                            <p style={{ color: '#7A746A', fontSize: '0.9rem' }}>Manage prospective students and conversions</p>
                         </div>
                         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
                             <div style={{ position: 'relative' }}>
-                                <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                                <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#A8A196' }} />
                                 <input 
                                     type="text" 
                                     placeholder="Search inquiries..." 
                                     className="form-input" 
-                                    style={{ paddingLeft: '2.5rem', width: '250px' }}
+                                    style={{ paddingLeft: '2.5rem', width: 'min(250px, 100%)' }}
                                     value={inquirySearch}
                                     onChange={e => setInquirySearch(e.target.value)}
                                 />
@@ -255,54 +255,54 @@ const AdmissionsTab = ({
                                 onChange={e => setInquiryStatusFilter(e.target.value)}
                                 style={{ minWidth: '150px' }}
                             >
-                                <option value="pending">⏳ Pending Only</option>
-                                <option value="confirmed">✅ Confirmed Only</option>
-                                <option value="all">🌐 All Inquiries</option>
+                                <option value="pending">Pending Only</option>
+                                <option value="confirmed">Confirmed Only</option>
+                                <option value="all">All Inquiries</option>
                             </select>
                         </div>
                     </div>
 
-                    <div className="card" style={{ padding: 0, overflow: 'hidden', border: '1px solid #e2e8f0' }}>
+                    <div className="card" style={{ padding: 0, overflow: 'hidden', border: '1px solid #F3F1EC' }}>
                         <div style={{ overflowX: 'auto' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                                 <thead>
-                                    <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                                        <th style={{ padding: '1.25rem', textAlign: 'left', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b', fontWeight: 800 }}>Inquiry #</th>
-                                        <th style={{ padding: '1.25rem', textAlign: 'left', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b', fontWeight: 800 }}>Student Detail</th>
-                                        <th style={{ padding: '1.25rem', textAlign: 'center', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b', fontWeight: 800 }}>Class</th>
-                                        <th style={{ padding: '1.25rem', textAlign: 'center', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b', fontWeight: 800 }}>Fee Details</th>
-                                        <th style={{ padding: '1.25rem', textAlign: 'center', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b', fontWeight: 800 }}>Status</th>
-                                        <th style={{ padding: '1.25rem', textAlign: 'right', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b', fontWeight: 800 }}>Actions</th>
+                                    <tr style={{ background: '#FAF9F6', borderBottom: '2px solid #F3F1EC' }}>
+                                        <th style={{ padding: '1.25rem', textAlign: 'left', fontSize: '0.75rem', textTransform: 'uppercase', color: '#7A746A', fontWeight: 800 }}>Inquiry #</th>
+                                        <th style={{ padding: '1.25rem', textAlign: 'left', fontSize: '0.75rem', textTransform: 'uppercase', color: '#7A746A', fontWeight: 800 }}>Student Detail</th>
+                                        <th style={{ padding: '1.25rem', textAlign: 'center', fontSize: '0.75rem', textTransform: 'uppercase', color: '#7A746A', fontWeight: 800 }}>Class</th>
+                                        <th style={{ padding: '1.25rem', textAlign: 'center', fontSize: '0.75rem', textTransform: 'uppercase', color: '#7A746A', fontWeight: 800 }}>Fee Details</th>
+                                        <th style={{ padding: '1.25rem', textAlign: 'center', fontSize: '0.75rem', textTransform: 'uppercase', color: '#7A746A', fontWeight: 800 }}>Status</th>
+                                        <th style={{ padding: '1.25rem', textAlign: 'right', fontSize: '0.75rem', textTransform: 'uppercase', color: '#7A746A', fontWeight: 800 }}>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {filteredInquiries.map((inq, idx) => (
-                                        <tr key={inq.id} style={{ borderBottom: '1px solid #f1f5f9', background: idx % 2 === 0 ? 'white' : '#fcfcfd', transition: 'background 0.2s' }} onMouseEnter={e => e.currentTarget.style.background = '#f1f5ff'}>
+                                        <tr key={inq.id} style={{ borderBottom: '1px solid #FAF9F6', background: idx % 2 === 0 ? 'white' : '#FAF9F6', transition: 'background 0.2s' }} onMouseEnter={e => e.currentTarget.style.background = '#FAF9F6'}>
                                             <td style={{ padding: '1rem 1.25rem' }}>
-                                                <div style={{ fontWeight: 800, color: '#1e3a8a', fontSize: '0.95rem' }}>{inq.inquiry_no}</div>
-                                                <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{new Date(inq.created_at).toLocaleDateString('en-GB')}</div>
+                                                <div style={{ fontWeight: 800, color: '#4A7561', fontSize: '0.95rem' }}>{inq.inquiry_no}</div>
+                                                <div style={{ fontSize: '0.75rem', color: '#A8A196' }}>{new Date(inq.created_at).toLocaleDateString('en-GB')}</div>
                                             </td>
                                             <td style={{ padding: '1rem 1.25rem' }}>
-                                                <div style={{ fontWeight: 700, color: '#1e293b' }}>{inq.name}</div>
-                                                <div style={{ fontSize: '0.85rem', color: '#64748b' }}>📞 {inq.contact}</div>
+                                                <div style={{ fontWeight: 700, color: '#2E2B27' }}>{inq.name}</div>
+                                                <div style={{ fontSize: '0.85rem', color: '#7A746A' }}>{inq.contact}</div>
                                             </td>
                                             <td style={{ padding: '1rem 1.25rem', textAlign: 'center' }}>
-                                                <span style={{ padding: '0.25rem 0.75rem', background: '#eff6ff', color: '#1e40af', borderRadius: '6px', fontWeight: 700, fontSize: '0.8rem' }}>{inq.class_applying}</span>
+                                                <span style={{ padding: '0.25rem 0.75rem', background: '#FAF9F6', color: '#4A7561', borderRadius: '6px', fontWeight: 700, fontSize: '0.8rem' }}>{inq.class_applying}</span>
                                             </td>
                                             <td style={{ padding: '1rem 1.25rem', textAlign: 'center' }}>
-                                                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#059669' }}>Total: Rs. {inq.quoted_fee || 0}</div>
-                                                <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '2px' }}>
+                                                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#2F6E4E' }}>Total: Rs. {inq.quoted_fee || 0}</div>
+                                                <div style={{ fontSize: '0.75rem', color: '#7A746A', marginTop: '2px' }}>
                                                     Adm: {inq.admission_fee || 0} • Mon: {inq.monthly_fee || 0} • Ppr: {inq.paper_fund || 0}
                                                 </div>
                                             </td>
                                             <td style={{ padding: '1rem 1.25rem', textAlign: 'center' }}>
                                                 <span style={{ 
                                                     padding: '0.4rem 0.8rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 800,
-                                                    background: inq.status === 'pending' ? '#fffbeb' : '#ecfdf5',
-                                                    color: inq.status === 'pending' ? '#b45309' : '#059669',
-                                                    border: `1px solid ${inq.status === 'pending' ? '#fde68a' : '#a7f3d0'}`
+                                                    background: inq.status === 'pending' ? '#FAF5EC' : '#EFF6F1',
+                                                    color: inq.status === 'pending' ? '#8C6A3D' : '#2F6E4E',
+                                                    border: `1px solid ${inq.status === 'pending' ? '#E6D0A8' : '#B5D7C1'}`
                                                 }}>
-                                                    {inq.status === 'pending' ? '⏳ PENDING' : '✅ CONFIRMED'}
+                                                    {inq.status === 'pending' ? 'PENDING' : 'CONFIRMED'}
                                                 </span>
                                             </td>
                                             <td style={{ padding: '1rem 1.25rem', textAlign: 'right' }}>
@@ -317,17 +317,17 @@ const AdmissionsTab = ({
                                                         }); 
                                                     }} 
                                                         title="Print Fee Voucher"
-                                                        style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid #bfdbfe', color: '#2563eb', background: '#eff6ff', cursor: 'pointer' }}>
+                                                        style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid #E1EAE4', color: '#6E9580', background: '#FAF9F6', cursor: 'pointer' }}>
                                                         <Banknote size={16} />
                                                     </button>
                                                     <button onClick={() => printInquiryRecord(inq)} title="Print Inquiry Record"
-                                                        style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid #e2e8f0', color: '#64748b', background: 'white', cursor: 'pointer' }}>
+                                                        style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid #F3F1EC', color: '#7A746A', background: 'white', cursor: 'pointer' }}>
                                                         <Printer size={16} />
                                                     </button>
                                                     {inq.status === 'pending' && (
                                                         <button 
                                                             onClick={() => confirmAdmissionFromInquiry(inq)}
-                                                            style={{ padding: '0.5rem 1rem', borderRadius: '8px', border: 'none', background: '#10b981', color: 'white', fontWeight: 700, cursor: 'pointer', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+                                                            style={{ padding: '0.5rem 1rem', borderRadius: '8px', border: 'none', background: '#3A845E', color: 'white', fontWeight: 700, cursor: 'pointer', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
                                                         >
                                                             Confirm Admission <ArrowRight size={14} />
                                                         </button>
@@ -338,7 +338,7 @@ const AdmissionsTab = ({
                                     ))}
                                     {filteredInquiries.length === 0 && (
                                         <tr>
-                                            <td colSpan="6" style={{ padding: '4rem', textAlign: 'center', color: '#94a3b8', fontStyle: 'italic' }}>
+                                            <td colSpan="6" style={{ padding: '4rem', textAlign: 'center', color: '#A8A196', fontStyle: 'italic' }}>
                                                 No inquiries found matching your filters.
                                             </td>
                                         </tr>
@@ -352,17 +352,17 @@ const AdmissionsTab = ({
 
             {/* ── INQUIRY FORM ── */}
             {activeSubTab === 'inquiry' && (
-                <div className="animate-fade-in card" style={{ padding: '2.5rem', borderTop: '6px solid #0891b2' }}>
+                <div className="animate-fade-in card" style={{ padding: '2.5rem', borderTop: '6px solid #3B5E79' }}>
                     <div style={{ marginBottom: '2rem' }}>
-                        <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1e293b' }}>New Student Inquiry</h2>
-                        <p style={{ color: '#64748b' }}>Capture details for prospective students. These will not affect your main student database until confirmed.</p>
+                        <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#2E2B27' }}>New Student Inquiry</h2>
+                        <p style={{ color: '#7A746A' }}>Capture details for prospective students. These will not affect your main student database until confirmed.</p>
                     </div>
 
                     <div className="grid grid-cols-2" style={{ gap: '2rem' }}>
                         <div className="col-span-2">
-                            <div style={{ background: '#f0f9ff', padding: '1rem', borderRadius: '10px', border: '1px solid #bae6fd', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <div style={{ fontWeight: 700, color: '#0369a1' }}>Assigning Inquiry Number:</div>
-                                <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0369a1', letterSpacing: '1px' }}>{generateInquiryNo()}</div>
+                            <div style={{ background: '#FAF9F6', padding: '1rem', borderRadius: '10px', border: '1px solid #E1EAE4', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div style={{ fontWeight: 700, color: '#2F5C4A' }}>Assigning Inquiry Number:</div>
+                                <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#2F5C4A', letterSpacing: '1px' }}>{generateInquiryNo()}</div>
                             </div>
                         </div>
 
@@ -409,7 +409,7 @@ const AdmissionsTab = ({
                         <div>
                             <label className="form-label">Total Agreed Fee (Rs.)</label>
                             <input type="number" className="form-input" placeholder="Calculated total" readOnly
-                                value={inquiryForm.quoted_fee} style={{ background: '#f8fafc', fontWeight: 800, color: '#1e3a8a' }} />
+                                value={inquiryForm.quoted_fee} style={{ background: '#FAF9F6', fontWeight: 800, color: '#4A7561' }} />
                         </div>
                         <div className="col-span-2">
                             <label className="form-label">Additional Notes / Observation</label>
@@ -418,22 +418,22 @@ const AdmissionsTab = ({
                         </div>
                     </div>
 
-                    <div style={{ marginTop: '2.5rem', display: 'flex', gap: '1rem', justifyContent: 'flex-end', borderTop: '1px solid #f1f5f9', paddingTop: '2rem' }}>
+                    <div style={{ marginTop: '2.5rem', display: 'flex', gap: '1rem', justifyContent: 'flex-end', borderTop: '1px solid #FAF9F6', paddingTop: '2rem' }}>
                         <button 
                             onClick={() => setActiveSubTab('dashboard')} 
-                            className="btn" style={{ background: 'white', color: '#64748b', border: '1px solid #e2e8f0' }}>
+                            className="btn" style={{ background: 'white', color: '#7A746A', border: '1px solid #F3F1EC' }}>
                             Cancel
                         </button>
                         <button 
                             onClick={() => handleSaveInquiry(false)} 
                             disabled={savingInquiry}
-                            className="btn" style={{ background: '#0891b2', color: 'white', border: 'none', padding: '0.75rem 2rem' }}>
-                            {savingInquiry ? 'Saving...' : '💾 Save Inquiry'}
+                            className="btn" style={{ background: '#3B5E79', color: 'white', border: 'none', padding: '0.75rem 2rem' }}>
+                            {savingInquiry ? 'Saving...' : 'Save Inquiry'}
                         </button>
                         <button 
                             onClick={() => handleSaveInquiry(true)} 
                             disabled={savingInquiry}
-                            className="btn" style={{ background: '#1e3a8a', color: 'white', border: 'none', padding: '0.75rem 2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            className="btn" style={{ background: '#4A7561', color: 'white', border: 'none', padding: '0.75rem 2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             {savingInquiry ? 'Saving...' : <><Printer size={18} /> Save & Print Record</>}
                         </button>
                     </div>
@@ -445,9 +445,9 @@ const AdmissionsTab = ({
                 <div className="animate-fade-in">
                     <div className="flex-between" style={{ marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
                         <div>
-                            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#10b981' }}>Official Admission Form</h2>
+                            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#3A845E' }}>Official Admission Form</h2>
                             {admissionData.inquiryNo && (
-                                <div style={{ background: '#fef2f2', color: '#dc2626', padding: '0.4rem 1rem', borderRadius: '6px', fontSize: '0.9rem', fontWeight: 800, display: 'inline-block', marginTop: '0.5rem', border: '1px solid #fee2e2' }}>
+                                <div style={{ background: '#FAF9F6', color: '#B4463C', padding: '0.4rem 1rem', borderRadius: '6px', fontSize: '0.9rem', fontWeight: 800, display: 'inline-block', marginTop: '0.5rem', border: '1px solid #FBF1EF' }}>
                                     Converting Inquiry: {admissionData.inquiryNo}
                                 </div>
                             )}
@@ -456,10 +456,10 @@ const AdmissionsTab = ({
                             <button onClick={() => setAdmissionData(admissionInitialState)} className="btn" style={{ background: 'white', border: '1px solid var(--color-gray-300)', color: 'var(--color-gray-600)' }}>
                                 <Trash2 size={16} /> Reset Form
                             </button>
-                            <button onClick={() => setShowBulkModal(true)} className="btn" style={{ background: '#eff6ff', border: '1.5px solid #1e3a8a', color: '#1e3a8a', fontWeight: 700 }}>
+                            <button onClick={() => setShowBulkModal(true)} className="btn" style={{ background: '#FAF9F6', border: '1.5px solid #4A7561', color: '#4A7561', fontWeight: 700 }}>
                                 <Printer size={16} /> Print Forms <ChevronDown size={14} />
                             </button>
-                            <button onClick={printAdmissionForm} className="btn btn-primary" style={{ background: '#10b981', borderColor: '#10b981', padding: '0.75rem 2rem', fontSize: '1rem' }}>
+                            <button onClick={printAdmissionForm} className="btn btn-primary" style={{ background: '#3A845E', borderColor: '#3A845E', padding: '0.75rem 2rem', fontSize: '1rem' }}>
                                 <Save size={18} /> Confirm & Print Form
                             </button>
                         </div>
@@ -529,7 +529,7 @@ const AdmissionsTab = ({
                                         <label className="form-label">Class Group (e.g. Quaid, Iqbal)</label>
                                         <select className="form-input" value={admissionData.group || ''} onChange={e => update('group', e.target.value)}>
                                             <option value="">Default (No Group)</option>
-                                            {groupsForClass.map(g => <option key={g} value={g}>🏆 {g}</option>)}
+                                            {groupsForClass.map(g => <option key={g} value={g}>{g}</option>)}
                                         </select>
                                     </div>
                                 );
@@ -588,8 +588,8 @@ const AdmissionsTab = ({
                                 <div>
                                     <label className="form-label">Student Photograph</label>
                                     <div className="flex gap-4" style={{ alignItems: 'center' }}>
-                                        <div style={{ width: '60px', height: '80px', background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: '4px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                            {admissionData.photo ? <img src={admissionData.photo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Camera size={20} style={{ margin: 'auto', color: '#94a3b8' }} />}
+                                        <div style={{ width: '60px', height: '80px', background: '#FAF9F6', border: '1px dashed #E7E3DA', borderRadius: '4px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                            {admissionData.photo ? <img src={admissionData.photo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Camera size={20} style={{ margin: 'auto', color: '#A8A196' }} />}
                                         </div>
                                         <button onClick={() => photoFileRef.current.click()} className="btn btn-sm" style={{ background: 'var(--color-primary)', color: 'white' }}>
                                             <Camera size={14} /> Upload Photo
@@ -712,10 +712,10 @@ const AdmissionsTab = ({
             {/* ── Fee Voucher Modal ── */}
             {showVoucherModal && (
                 <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-                    <div className="card animate-fade-in" style={{ maxWidth: 450, width: '100%', padding: '2rem', position: 'relative', borderTop: '6px solid #1a3a6b' }}>
-                        <button onClick={() => setShowVoucherModal(false)} style={{ position: 'absolute', top: 15, right: 15, background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8' }}><X size={20} /></button>
-                        <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#1e293b', marginBottom: '0.5rem' }}>💰 Generate Fee Voucher</h3>
-                        <p style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '1.5rem' }}>Prepare a 3-part bank voucher for inquiry <strong>{selectedInquiryForVoucher?.inquiry_no}</strong>.</p>
+                    <div className="card animate-fade-in" style={{ maxWidth: 450, width: '100%', padding: '2rem', position: 'relative', borderTop: '6px solid #2F5C4A' }}>
+                        <button onClick={() => setShowVoucherModal(false)} style={{ position: 'absolute', top: 15, right: 15, background: 'none', border: 'none', cursor: 'pointer', color: '#A8A196' }}><X size={20} /></button>
+                        <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#2E2B27', marginBottom: '0.5rem' }}>Generate Fee Voucher</h3>
+                        <p style={{ fontSize: '0.85rem', color: '#7A746A', marginBottom: '1.5rem' }}>Prepare a 3-part bank voucher for inquiry <strong>{selectedInquiryForVoucher?.inquiry_no}</strong>.</p>
                         
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                             <div>
@@ -730,8 +730,8 @@ const AdmissionsTab = ({
                                 <label className="form-label" style={{ fontSize: '0.8rem' }}>Monthly Fee (Rs.)</label>
                                 <input type="number" className="form-input" value={voucherFees.monthlyFee} onChange={e => setVoucherFees({...voucherFees, monthlyFee: e.target.value})} placeholder="e.g. 2500" />
                             </div>
-                            <div style={{ background: '#f8fafc', padding: '1rem', borderRadius: '8px', marginTop: '0.5rem' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '1rem', color: '#1e3a8a' }}>
+                            <div style={{ background: '#FAF9F6', padding: '1rem', borderRadius: '8px', marginTop: '0.5rem' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '1rem', color: '#4A7561' }}>
                                     <span>Total Payable:</span>
                                     <span>Rs. {(Number(voucherFees.admissionFee)||0) + (Number(voucherFees.paperFund)||0) + (Number(voucherFees.monthlyFee)||0)}</span>
                                 </div>
@@ -739,8 +739,8 @@ const AdmissionsTab = ({
                         </div>
 
                         <div style={{ marginTop: '2rem', display: 'flex', gap: '0.75rem' }}>
-                            <button onClick={() => setShowVoucherModal(false)} className="btn" style={{ flex: 1, background: 'white', border: '1px solid #e2e8f0', color: '#64748b' }}>Cancel</button>
-                            <button onClick={handlePrintVoucher} className="btn" style={{ flex: 2, background: '#1a3a6b', color: 'white', border: 'none', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                            <button onClick={() => setShowVoucherModal(false)} className="btn" style={{ flex: 1, background: 'white', border: '1px solid #F3F1EC', color: '#7A746A' }}>Cancel</button>
+                            <button onClick={handlePrintVoucher} className="btn" style={{ flex: 2, background: '#2F5C4A', color: 'white', border: 'none', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
                                 <Printer size={18} /> Print 3-Part Voucher
                             </button>
                         </div>
@@ -751,22 +751,22 @@ const AdmissionsTab = ({
             {/* ── Bulk Print Modal ── */}
             {showBulkModal && (
                 <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-                    <div className="card animate-fade-in" style={{ maxWidth: 500, width: '100%', padding: '1.75rem', borderTop: '4px solid #1e3a8a', position: 'relative' }}>
-                        <button onClick={() => setShowBulkModal(false)} style={{ position: 'absolute', top: 14, right: 14, background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8' }}><X size={20} /></button>
-                        <div style={{ fontWeight: 800, fontSize: '1.15rem', color: '#1e293b', marginBottom: '0.25rem' }}>🖨 Print Admission Forms</div>
-                        <div style={{ color: '#64748b', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Choose what to print — each student gets their own A4 page</div>
+                    <div className="card animate-fade-in" style={{ maxWidth: 500, width: '100%', padding: '1.75rem', borderTop: '4px solid #4A7561', position: 'relative' }}>
+                        <button onClick={() => setShowBulkModal(false)} style={{ position: 'absolute', top: 14, right: 14, background: 'none', border: 'none', cursor: 'pointer', color: '#A8A196' }}><X size={20} /></button>
+                        <div style={{ fontWeight: 800, fontSize: '1.15rem', color: '#2E2B27', marginBottom: '0.25rem' }}>Print Admission Forms</div>
+                        <div style={{ color: '#7A746A', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Choose what to print — each student gets their own A4 page</div>
 
                         {/* Mode selector */}
                         <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem' }}>
                             {[
-                                { id: 'student', label: '👤 Single Student', sub: 'By ID' },
-                                { id: 'class', label: '🏫 By Class', sub: 'All in class' },
-                                { id: 'college', label: '🎓 Whole College', sub: `${students?.length || 0} students` },
+                                { id: 'student', label: 'Single Student', sub: 'By ID' },
+                                { id: 'class', label: 'By Class', sub: 'All in class' },
+                                { id: 'college', label: 'Whole College', sub: `${students?.length || 0} students` },
                             ].map(opt => (
                                 <button key={opt.id} onClick={() => setBulkMode(opt.id)}
-                                    style={{ flex: 1, padding: '0.65rem 0.5rem', borderRadius: '10px', border: `2px solid ${bulkMode === opt.id ? '#1e3a8a' : '#e2e8f0'}`, background: bulkMode === opt.id ? '#eff6ff' : 'white', cursor: 'pointer', textAlign: 'center', transition: 'all 0.15s' }}>
-                                    <div style={{ fontWeight: 700, fontSize: '0.82rem', color: bulkMode === opt.id ? '#1e3a8a' : '#475569' }}>{opt.label}</div>
-                                    <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '0.2rem' }}>{opt.sub}</div>
+                                    style={{ flex: 1, padding: '0.65rem 0.5rem', borderRadius: '10px', border: `2px solid ${bulkMode === opt.id ? '#4A7561' : '#F3F1EC'}`, background: bulkMode === opt.id ? '#FAF9F6' : 'white', cursor: 'pointer', textAlign: 'center', transition: 'all 0.15s' }}>
+                                    <div style={{ fontWeight: 700, fontSize: '0.82rem', color: bulkMode === opt.id ? '#4A7561' : '#5C574F' }}>{opt.label}</div>
+                                    <div style={{ fontSize: '0.75rem', color: '#A8A196', marginTop: '0.2rem' }}>{opt.sub}</div>
                                 </button>
                             ))}
                         </div>
@@ -774,15 +774,15 @@ const AdmissionsTab = ({
                         {/* Student picker */}
                         {bulkMode === 'student' && (
                             <div style={{ marginBottom: '1rem' }}>
-                                <label style={{ display: 'block', fontWeight: 600, color: '#475569', fontSize: '0.85rem', marginBottom: '0.4rem' }}>Search Student</label>
+                                <label style={{ display: 'block', fontWeight: 600, color: '#5C574F', fontSize: '0.85rem', marginBottom: '0.4rem' }}>Search Student</label>
                                 <input type="text" className="form-input" placeholder="Type name or ID..." value={bulkStudentSearch}
                                     onChange={e => { setBulkStudentSearch(e.target.value); setBulkStudentId(''); }} style={{ width: '100%', marginBottom: '0.5rem' }} />
-                                <div style={{ maxHeight: 180, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 8 }}>
+                                <div style={{ maxHeight: 180, overflowY: 'auto', border: '1px solid #F3F1EC', borderRadius: 8 }}>
                                     {students?.filter(s => s.name?.toLowerCase().includes(bulkStudentSearch.toLowerCase())).slice(0, 20).map(s => (
                                         <div key={s.id} onClick={() => { setBulkStudentId(s.id); setBulkStudentSearch(s.name); }}
-                                            style={{ padding: '0.6rem 0.9rem', cursor: 'pointer', background: bulkStudentId === s.id ? '#eff6ff' : 'transparent', borderBottom: '1px solid #f1f5f9' }}>
-                                            <div style={{ fontWeight: 600, color: '#1e293b', fontSize: '0.9rem' }}>{s.name}</div>
-                                            <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{s.id} · {s.grade}</div>
+                                            style={{ padding: '0.6rem 0.9rem', cursor: 'pointer', background: bulkStudentId === s.id ? '#FAF9F6' : 'transparent', borderBottom: '1px solid #FAF9F6' }}>
+                                            <div style={{ fontWeight: 600, color: '#2E2B27', fontSize: '0.9rem' }}>{s.name}</div>
+                                            <div style={{ fontSize: '0.75rem', color: '#A8A196' }}>{s.id} · {s.grade}</div>
                                         </div>
                                     ))}
                                 </div>
@@ -792,7 +792,7 @@ const AdmissionsTab = ({
                         {/* Class picker */}
                         {bulkMode === 'class' && (
                             <div style={{ marginBottom: '1rem' }}>
-                                <label style={{ display: 'block', fontWeight: 600, color: '#475569', fontSize: '0.85rem', marginBottom: '0.4rem' }}>Select Class</label>
+                                <label style={{ display: 'block', fontWeight: 600, color: '#5C574F', fontSize: '0.85rem', marginBottom: '0.4rem' }}>Select Class</label>
                                 <select className="form-input" value={bulkClass} onChange={e => setBulkClass(e.target.value)} style={{ width: '100%' }}>
                                     {allClasses.map(c => (
                                         <option key={c} value={c}>{c}</option>
@@ -803,7 +803,7 @@ const AdmissionsTab = ({
 
                         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
                             <button onClick={() => setShowBulkModal(false)} className="btn">Cancel</button>
-                            <button onClick={handleBulkPrint} className="btn btn-primary" style={{ background: '#1e3a8a', borderColor: '#1e3a8a' }}>
+                            <button onClick={handleBulkPrint} className="btn btn-primary" style={{ background: '#4A7561', borderColor: '#4A7561' }}>
                                 <Printer size={16} /> Print Forms
                             </button>
                         </div>
@@ -812,16 +812,16 @@ const AdmissionsTab = ({
             )}
 
             {/* ── End of Session Management (only in Admission tab for legacy reasons) ── */}
-            <div className="card" style={{ marginTop: '2.5rem', borderTop: '5px solid #7c3aed', background: 'linear-gradient(135deg, #ffffff, #f5f3ff)' }}>
+            <div className="card" style={{ marginTop: '2.5rem', borderTop: '5px solid #997399', background: 'linear-gradient(135deg, #ffffff, #FAF9F6)' }}>
                 <div style={{ padding: '2rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1.5rem' }}>
-                        <Users size={24} color="#7c3aed" />
-                        <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#4c1d95' }}>End of Session: Batch Management</h3>
+                        <Users size={24} color="#997399" />
+                        <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#664866' }}>End of Session: Batch Management</h3>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: '2.5rem' }}>
-                        <div style={{ background: '#fff', padding: '1.5rem', borderRadius: '15px', border: '1px solid #e9d5ff' }}>
-                            <div style={{ fontWeight: 800, color: '#7c3aed', marginBottom: '1rem' }}>🎓 Graduate Entire Class</div>
+                        <div style={{ background: '#fff', padding: '1.5rem', borderRadius: '15px', border: '1px solid #EADFEA' }}>
+                            <div style={{ fontWeight: 800, color: '#997399', marginBottom: '1rem' }}>Graduate Entire Class</div>
                             <select className="form-input" value={graduateClass} onChange={e => setGraduateClass(e.target.value)} style={{ width: '100%', marginBottom: '1rem' }}>
                                 {allClasses.map(c => <option key={c} value={c}>{c}</option>)}
                             </select>
@@ -835,13 +835,13 @@ const AdmissionsTab = ({
                                     await setStudents(updated);
                                     alert(`Graduated ${classStudents.length} students!`);
                                 } finally { setBatchProcessing(false); }
-                            }} disabled={batchProcessing} className="btn" style={{ width: '100%', background: '#dc2626', color: 'white', fontWeight: 700 }}>
+                            }} disabled={batchProcessing} className="btn" style={{ width: '100%', background: '#B4463C', color: 'white', fontWeight: 700 }}>
                                 {batchProcessing ? 'Processing...' : 'Graduate Class'}
                             </button>
                         </div>
 
-                        <div style={{ background: '#fff', padding: '1.5rem', borderRadius: '15px', border: '1px solid #e9d5ff' }}>
-                            <div style={{ fontWeight: 800, color: '#7c3aed', marginBottom: '1rem' }}>🚀 Bulk Promotion</div>
+                        <div style={{ background: '#fff', padding: '1.5rem', borderRadius: '15px', border: '1px solid #EADFEA' }}>
+                            <div style={{ fontWeight: 800, color: '#997399', marginBottom: '1rem' }}>Bulk Promotion</div>
                             <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
                                 <select className="form-input" value={batchClass} onChange={e => setBatchClass(e.target.value)} style={{ flex: 1 }}>
                                     {sectionClasses.map(c => <option key={c} value={c}>From: {c}</option>)}
@@ -866,7 +866,7 @@ const AdmissionsTab = ({
                                     await setStudents(updated);
                                     alert(`Promoted ${classStudents.length} students!`);
                                 } finally { setBatchProcessing(false); }
-                            }} disabled={batchProcessing} className="btn" style={{ width: '100%', background: '#1e3a8a', color: 'white', fontWeight: 700 }}>
+                            }} disabled={batchProcessing} className="btn" style={{ width: '100%', background: '#4A7561', color: 'white', fontWeight: 700 }}>
                                 {batchProcessing ? 'Processing...' : 'Promote Class'}
                             </button>
                         </div>

@@ -1,142 +1,107 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-    User, Users, Calendar, Award, BarChart3, BookOpen,
-    LogOut, TrendingUp, DollarSign, CheckCircle, XCircle,
-    ArrowUp, ArrowDown, Minus, BookMarked, Menu, X, ChevronLeft, ChevronRight, School
+    Home, Award, Calendar, BookMarked, Wallet, User, LogOut, Globe, Menu, X,
+    ArrowUp, ArrowDown, Minus, ChevronLeft, ChevronRight, CheckCircle2, AlertCircle,
+    TrendingUp, Target, Phone, HeartPulse
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
-import { calcGrade, getBaseClass, canonicalSubjectName, getStudentFullClassLabel } from '../admin/utils/gradeUtils';
+import { calcGrade, getBaseClass, canonicalSubjectName } from '../admin/utils/gradeUtils';
+
+/* ───────────────────────── helpers ───────────────────────── */
+
+const rs = (n) => `Rs ${Math.round(Number(n) || 0).toLocaleString('en-PK')}`;
+
+// 'MUHAMMAD AHMED' -> 'Muhammad Ahmed' (names are stored in capitals)
+const titleCase = (v) => String(v || '').toLowerCase().replace(/(^|[\s.'-])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+
+// '2026-10-08' -> '8 Oct 2026'; other values are shown unchanged
+const fmtDate = (v) => {
+    const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return v || '';
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+};
+
+const gradeTone = (pct) => (pct >= 80 ? 'good' : pct >= 60 ? 'fair' : pct >= 40 ? 'warn' : 'bad');
+
+const feeNet = (h) =>
+    (Number(h.tuitionFee) || 0) + (Number(h.labFee) || 0) + (Number(h.examFee) || 0) +
+    (Number(h.admissionFee) || 0) + (Number(h.annualFee) || 0) + (Number(h.transportFee) || 0) +
+    (Number(h.lateFine) || 0) - (Number(h.discount) || 0);
+
+const Ring = ({ value, size = 132, stroke = 12, label }) => {
+    const r = (size - stroke) / 2;
+    const c = 2 * Math.PI * r;
+    const pct = Math.max(0, Math.min(100, Number(value) || 0));
+    return (
+        <svg width={size} height={size} className="ring" role="img" aria-label={`${pct}% ${label || ''}`}>
+            <circle cx={size / 2} cy={size / 2} r={r} className="ring__track" strokeWidth={stroke} />
+            <circle
+                cx={size / 2} cy={size / 2} r={r}
+                className={`ring__value ring__value--${gradeTone(pct)}`}
+                strokeWidth={stroke}
+                strokeDasharray={c}
+                strokeDashoffset={c - (pct / 100) * c}
+                transform={`rotate(-90 ${size / 2} ${size / 2})`}
+            />
+            <text x="50%" y="48%" textAnchor="middle" className="ring__num">{pct}%</text>
+            {label && <text x="50%" y="64%" textAnchor="middle" className="ring__label">{label}</text>}
+        </svg>
+    );
+};
 
 const AttendanceCalendar = ({ records }) => {
-    const [currentMonth, setCurrentMonth] = useState(new Date());
+    const latest = useMemo(() => {
+        const dates = (records || []).map((r) => r.date).filter(Boolean).sort();
+        return dates.length ? new Date(`${dates[dates.length - 1]}T00:00:00`) : new Date();
+    }, [records]);
+    const [cursor, setCursor] = useState(new Date(latest.getFullYear(), latest.getMonth(), 1));
 
-    const year = currentMonth.getFullYear();
-    const month = currentMonth.getMonth(); 
-    
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0(Sun)
-    
-    const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
-    const thisMonthRecs = (records || []).filter(r => r.date.startsWith(monthPrefix));
-    
-    const presentCount = thisMonthRecs.filter(r => r.status === 'present').length;
-    const absentCount = thisMonthRecs.filter(r => r.status === 'absent').length;
-    const lateCount = thisMonthRecs.filter(r => r.status === 'late').length;
-
-    const getStatusForDay = (day) => {
-        const dStr = `${monthPrefix}-${String(day).padStart(2, '0')}`;
-        const rec = thisMonthRecs.find(r => r.date === dStr);
-        return rec ? rec.status : null;
-    };
-
-    const statusColors = {
-        present: '#10b981', 
-        absent: '#ef4444', 
-        late: '#f59e0b', 
-        leave: '#3b82f6' 
-    };
-
-    const handlePrev = () => setCurrentMonth(new Date(year, month - 1, 1));
-    const handleNext = () => setCurrentMonth(new Date(year, month + 1, 1));
-
-    // Array of days
-    const daysArr = Array.from({ length: daysInMonth }, (_, i) => i + 1);
-    const blanks = Array.from({ length: firstDayOfMonth }, (_, i) => i);
+    const year = cursor.getFullYear();
+    const month = cursor.getMonth();
+    const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+    const monthRecs = (records || []).filter((r) => String(r.date || '').startsWith(prefix));
+    const byDay = new Map(monthRecs.map((r) => [Number(String(r.date).slice(8, 10)), r.status]));
+    const days = new Date(year, month + 1, 0).getDate();
+    const blanks = new Date(year, month, 1).getDay();
+    const count = (s) => monthRecs.filter((r) => r.status === s).length;
 
     return (
-        <div style={{ background: '#0f172a', borderRadius: '16px', padding: '1.5rem', color: 'white', fontFamily: 'inherit', boxShadow: '0 10px 40px rgba(0,0,0,0.2)' }}>
-            {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <div style={{ background: 'rgba(255,255,255,0.1)', padding: '0.5rem', borderRadius: '8px' }}>
-                        <Calendar size={20} color="#3b82f6" />
-                    </div>
-                    <div>
-                        <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>Attendance Calendar</div>
-                        <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 600 }}>
-                            {currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}
+        <div className="panel">
+            <div className="cal__head">
+                <div>
+                    <div className="panel__title">{cursor.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</div>
+                    <div className="panel__sub">{count('present')} present · {count('absent')} absent · {count('late')} late · {count('leave')} leave</div>
+                </div>
+                <div className="cal__nav">
+                    <button type="button" onClick={() => setCursor(new Date(year, month - 1, 1))} aria-label="Previous month"><ChevronLeft size={18} /></button>
+                    <button type="button" onClick={() => setCursor(new Date(year, month + 1, 1))} aria-label="Next month"><ChevronRight size={18} /></button>
+                </div>
+            </div>
+            <div className="cal__grid">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <div key={d} className="cal__dow">{d}</div>)}
+                {Array.from({ length: blanks }, (_, i) => <div key={`b${i}`} />)}
+                {Array.from({ length: days }, (_, i) => {
+                    const day = i + 1;
+                    const status = byDay.get(day);
+                    return (
+                        <div key={day} className={`cal__day ${status ? `cal__day--${status}` : ''}`} title={status || 'No record'}>
+                            {day}
                         </div>
-                    </div>
-                </div>
-                {/* Scorecards */}
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '0.4rem 0.8rem', borderRadius: '8px', textAlign: 'center' }}>
-                        <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#10b981' }}>{presentCount}</div>
-                        <div style={{ fontSize: '0.6rem', fontWeight: 700, color: '#10b981', textTransform: 'uppercase' }}>Present</div>
-                    </div>
-                    <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', padding: '0.4rem 0.8rem', borderRadius: '8px', textAlign: 'center' }}>
-                        <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ef4444' }}>{absentCount}</div>
-                        <div style={{ fontSize: '0.6rem', fontWeight: 700, color: '#ef4444', textTransform: 'uppercase' }}>Absent</div>
-                    </div>
-                    <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.2)', padding: '0.4rem 0.8rem', borderRadius: '8px', textAlign: 'center' }}>
-                        <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#f59e0b' }}>{lateCount}</div>
-                        <div style={{ fontSize: '0.6rem', fontWeight: 700, color: '#f59e0b', textTransform: 'uppercase' }}>Late</div>
-                    </div>
-                </div>
+                    );
+                })}
             </div>
-
-            {/* Calendar Container */}
-            <div style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '12px', padding: '1.5rem' }}>
-                {/* Controls */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1.1rem', color: '#f8fafc' }}>
-                        {currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}
-                    </div>
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <button onClick={handlePrev} style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: 'white', padding: '0.4rem', borderRadius: '6px', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.1)'} onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,0.05)'}><ChevronLeft size={18} /></button>
-                        <button onClick={handleNext} style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: 'white', padding: '0.4rem', borderRadius: '6px', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.1)'} onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,0.05)'}><ChevronRight size={18} /></button>
-                    </div>
-                </div>
-
-                {/* Weekdays */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.5rem', marginBottom: '1rem', textAlign: 'center', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8' }}>
-                    {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => <div key={d}>{d}</div>)}
-                </div>
-
-                {/* Days Grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.5rem' }}>
-                    {blanks.map(b => <div key={`blank-${b}`} />)}
-                    {daysArr.map(day => {
-                        const status = getStatusForDay(day);
-                        const color = status ? statusColors[status] : undefined;
-                        const isToday = day === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear();
-
-                        return (
-                            <div key={day} style={{ 
-                                display: 'flex', 
-                                flexDirection: 'column',
-                                alignItems: 'center', 
-                                padding: '0.5rem', 
-                                borderRadius: '8px', 
-                                background: isToday ? 'rgba(59, 130, 246, 0.2)' : (status ? 'transparent' : 'rgba(255,255,255,0.02)'),
-                                border: isToday ? '1px solid #3b82f6' : '1px solid transparent',
-                                cursor: 'default'
-                            }}>
-                                <span style={{ fontSize: '0.9rem', fontWeight: 600, color: status ? 'white' : '#cbd5e1' }}>{day}</span>
-                                <div style={{ 
-                                    width: '6px', height: '6px', borderRadius: '50%', 
-                                    background: color || 'transparent', 
-                                    marginTop: '0.25rem',
-                                    boxShadow: color ? `0 0 8px ${color}aa` : 'none'
-                                }} />
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
-
-            {/* Legend */}
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem', marginTop: '1.5rem', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><div style={{ width: '8px', height: '8px', borderRadius: '50%', background: statusColors.present }} /> Present</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><div style={{ width: '8px', height: '8px', borderRadius: '50%', background: statusColors.absent }} /> Absent</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><div style={{ width: '8px', height: '8px', borderRadius: '50%', background: statusColors.late }} /> Late</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><div style={{ width: '8px', height: '8px', borderRadius: '50%', background: statusColors.leave }} /> On Leave</div>
+            <div className="cal__legend">
+                {['present', 'absent', 'late', 'leave'].map((s) => (
+                    <span key={s}><i className={`cal__dot cal__day--${s}`} /> {s.charAt(0).toUpperCase() + s.slice(1)}</span>
+                ))}
             </div>
         </div>
     );
 };
 
-const StudentPortal = ({ student, setIsLoggedIn, setCurrentPage, setLoggedInStudent }) => {
+/* ───────────────────────── portal ───────────────────────── */
+
+const StudentPortal = ({ student, setIsLoggedIn, setIsAdmin, setIsDeveloper, setCurrentPage, setLoggedInStudent }) => {
     const { schoolData, TERMS, WEIGHTS } = useSchoolData();
     const [activeTab, setActiveTab] = useState('overview');
     const [selectedPrevTerm, setSelectedPrevTerm] = useState(0);
@@ -148,21 +113,20 @@ const StudentPortal = ({ student, setIsLoggedIn, setCurrentPage, setLoggedInStud
 
     const handleLogout = () => {
         setIsLoggedIn(false);
+        if (setIsAdmin) setIsAdmin(false);
+        if (setIsDeveloper) setIsDeveloper(false);
         setLoggedInStudent(null);
         setCurrentPage('home');
     };
 
     useEffect(() => {
-        if (!student) {
-            setCurrentPage('login');
-        }
+        if (!student) setCurrentPage('login');
     }, [student, setCurrentPage]);
 
     if (!student) return null;
 
-    // Use live data from context if available (updated by teacher), otherwise use the student prop
-    const studentsData = schoolData?.students;
-    const rawStudent = studentsData ? studentsData.find(s => s.id === student.id) || student : student;
+    // Use live data from context (updated by teachers) when available
+    const rawStudent = (schoolData?.students || []).find((s) => s.id === student.id) || student;
 
     const getSubjectTotalForClass = (className, sub, term) => {
         const t = term || 'Current';
@@ -176,946 +140,469 @@ const StudentPortal = ({ student, setIsLoggedIn, setCurrentPage, setLoggedInStud
         return 100;
     };
 
-    // Dynamically recalculate all student results based on current weights/total marks with canonical deduplication
+    // Recalculate results against the class's current total marks, de-duplicating subjects
     const resMap = new Map();
-    (rawStudent.results || []).forEach(r => {
+    (rawStudent.results || []).forEach((r) => {
         if (!r || !r.subject) return;
         const canonSub = canonicalSubjectName(r.subject);
         const termName = r.term || 'Current';
         const key = `${termName.trim().toLowerCase()}__${canonSub.toLowerCase()}`;
         const subTotal = getSubjectTotalForClass(rawStudent.grade, canonSub, termName);
-        const obtained = r.obtained;
-        const numObtained = obtained === 'A' ? 0 : Number(obtained || 0);
+        const numObtained = r.obtained === 'A' ? 0 : Number(r.obtained || 0);
         const pct = subTotal > 0 ? Math.round((numObtained / subTotal) * 100) : 0;
-        const grade = obtained === 'A' ? 'F' : calcGrade(pct);
-        resMap.set(key, {
-            ...r,
-            subject: canonSub,
-            total: subTotal,
-            percentage: pct,
-            grade: grade
-        });
+        resMap.set(key, { ...r, subject: canonSub, total: subTotal, percentage: pct, grade: r.obtained === 'A' ? 'F' : calcGrade(pct) });
     });
-    const recalculatedResults = Array.from(resMap.values());
+    const results = Array.from(resMap.values());
 
-    const liveStudent = {
-        ...rawStudent,
-        results: recalculatedResults
+    const feeHistory = rawStudent.feeHistory || rawStudent.fee_history || [];
+    const previousResults = rawStudent.previousResults || rawStudent.previous_results || [];
+    const attendance = rawStudent.attendance && typeof rawStudent.attendance === 'object' ? rawStudent.attendance : {};
+    const att = {
+        total: Number(attendance.total) || 0,
+        present: Number(attendance.present) || 0,
+        absent: Number(attendance.absent) || 0,
+        late: Number(attendance.late) || 0,
+        percentage: Number(attendance.percentage) || 0,
+        records: Array.isArray(attendance.records) ? attendance.records : []
     };
 
-    // Get results for a specific term
-    const getTermResults = (termLabel) => {
-        return (liveStudent.results || []).filter(r => r.term === termLabel);
-    };
+    const getTermResults = (termLabel) => results.filter((r) => r.term === termLabel);
+    const termResults = selectedTerm ? getTermResults(selectedTerm) : results;
+    const avg = termResults.length ? termResults.reduce((s, r) => s + r.percentage, 0) / termResults.length : 0;
+    const sorted = [...termResults].sort((a, b) => b.percentage - a.percentage);
+    const best = sorted[0];
+    const weakest = sorted.length > 1 ? sorted[sorted.length - 1] : null;
+    const termTotals = termResults.reduce((acc, r) => ({ obt: acc.obt + (r.obtained === 'A' ? 0 : Number(r.obtained) || 0), tot: acc.tot + (Number(r.total) || 0) }), { obt: 0, tot: 0 });
 
-    // Get results for the currently selected term (or all if none selected)
-    const currentTermResults = selectedTerm ? getTermResults(selectedTerm) : (liveStudent.results || []);
-
-    // Calculate grade average for selected term
-    const avgPercentage = currentTermResults.length > 0
-        ? (currentTermResults.reduce((sum, r) => sum + r.percentage, 0) / currentTermResults.length).toFixed(1)
-        : '0.0';
-
-    // Best & weakest subjects for selected term
-    const sortedResults = [...currentTermResults].sort((a, b) => b.percentage - a.percentage);
-    const bestSubject = sortedResults[0] || { subject: 'N/A', percentage: 0, obtained: 0, total: 100, grade: '-' };
-    const weakestSubject = sortedResults[sortedResults.length - 1] || { subject: 'N/A', percentage: 0, obtained: 0, total: 100, grade: '-' };
-
-    // Attendance ring helpers
-    const attendancePercent = liveStudent.attendance.percentage;
-    const radius = 54;
-    const circumference = 2 * Math.PI * radius;
-    const offset = circumference - (attendancePercent / 100) * circumference;
-    const attendanceColor = attendancePercent >= 95 ? '#10b981' : attendancePercent >= 85 ? '#3b82f6' : attendancePercent >= 75 ? '#f59e0b' : '#ef4444';
-
-    // Grade color helper
-    const getGradeColor = (pct) => {
-        if (pct >= 90) return '#10b981';
-        if (pct >= 80) return '#3b82f6';
-        if (pct >= 70) return '#f59e0b';
-        return '#ef4444';
-    };
-
-    // Trend arrow between previous term and current selected term
     const getTrend = (subject) => {
-        const prev = liveStudent.previousResults;
-        if (!prev || prev.length === 0) return null;
-        const lastTerm = prev[prev.length - 1].results.find(r => r.subject === subject);
-        const current = currentTermResults.find(r => r.subject === subject);
-        if (!lastTerm || !current) return null;
-        const diff = current.percentage - lastTerm.percentage;
-        if (diff > 0) return { icon: ArrowUp, color: '#10b981', diff: `+${diff}%` };
-        if (diff < 0) return { icon: ArrowDown, color: '#ef4444', diff: `${diff}%` };
-        return { icon: Minus, color: '#9ca3af', diff: '0%' };
+        if (!previousResults.length) return null;
+        const last = (previousResults[previousResults.length - 1].results || []).find((r) => canonicalSubjectName(r.subject) === subject);
+        const current = termResults.find((r) => r.subject === subject);
+        if (!last || !current) return null;
+        const diff = current.percentage - Number(last.percentage || 0);
+        if (diff > 0) return { Icon: ArrowUp, tone: 'up', text: `+${diff}%` };
+        if (diff < 0) return { Icon: ArrowDown, tone: 'down', text: `${diff}%` };
+        return { Icon: Minus, tone: 'flat', text: '0%' };
     };
 
-    // Card style
-    const cardStyle = {
-        background: 'white',
-        borderRadius: '16px',
-        padding: '1.5rem',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04)',
-        border: '1px solid rgba(0,0,0,0.05)'
-    };
+    const dueMonths = feeHistory.filter((h) => h.status === 'unpaid' || h.status === 'partial');
+    const paidMonths = feeHistory.filter((h) => h.status === 'paid');
+    const outstanding = dueMonths.reduce((s, h) => s + Math.max(0, feeNet(h) - (Number(h.paidAmount) || 0)), 0);
+    const adm = rawStudent.admissions?.[0] || {};
+    const displayName = titleCase(rawStudent.name) || 'Student';
+    const firstName = displayName.split(' ')[0];
+    const initials = String(rawStudent.name || 'S').split(' ').slice(0, 2).map((p) => p.charAt(0)).join('');
 
-    const studentTabs = [
-        { id: 'overview', label: 'Dashboard', icon: BarChart3, desc: 'Your academic overview and quick stats.' },
-        { id: 'results', label: 'Term Results', icon: Award, desc: 'View your detailed grades and performance.' },
-        { id: 'attendance', label: 'Attendance Record', icon: Calendar, desc: 'Track your presence and absences.' },
-        { id: 'history', label: 'Previous Results', icon: BookMarked, desc: 'Review your historical academic performance.' },
-        { id: 'fees', label: 'Fee Status', icon: DollarSign, desc: 'Check your current fee payments.' },
-        { id: 'profile', label: 'My Profile', icon: User, desc: 'View your complete personal details.' }
+    const tabs = [
+        { id: 'overview', label: 'Overview', icon: Home, desc: 'A summary of your studies this term.' },
+        { id: 'results', label: 'Results', icon: Award, desc: 'Marks and grades for each subject.' },
+        { id: 'attendance', label: 'Attendance', icon: Calendar, desc: 'Your attendance record day by day.' },
+        { id: 'history', label: 'Past results', icon: BookMarked, desc: 'Results from earlier terms.' },
+        { id: 'fees', label: 'Fees', icon: Wallet, desc: 'Monthly fee payments and dues.' },
+        { id: 'profile', label: 'Profile', icon: User, desc: 'Your personal and family details.' }
     ];
+    const active = tabs.find((t) => t.id === activeTab);
+    const go = (id) => { setActiveTab(id); setIsSidebarOpen(false); };
+
+    const TermSwitcher = () => (
+        classTerms.length > 0 && (
+            <div className="seg" role="tablist" aria-label="Choose term">
+                {classTerms.map((t) => {
+                    const n = getTermResults(t).length;
+                    return (
+                        <button key={t} type="button" className={`seg__btn ${selectedTerm === t ? 'is-active' : ''}`} onClick={() => setSelectedTerm(t)} disabled={n === 0}>
+                            {t}{n === 0 ? ' · no marks' : ''}
+                        </button>
+                    );
+                })}
+            </div>
+        )
+    );
+
+    const ResultsTable = ({ rows, showTrend }) => (
+        <div className="table-wrap">
+            <table className="table-clean">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th style={{ textAlign: 'right' }}>Marks</th>
+                        <th style={{ width: '32%' }}>Score</th>
+                        <th style={{ textAlign: 'center' }}>Grade</th>
+                        {showTrend && <th style={{ textAlign: 'right' }}>Change</th>}
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows.map((r) => {
+                        const trend = showTrend ? getTrend(r.subject) : null;
+                        return (
+                            <tr key={r.subject}>
+                                <td className="cell-strong">{r.subject}</td>
+                                <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                                    {r.obtained === 'A' ? 'Absent' : `${r.obtained} / ${r.total}`}
+                                </td>
+                                <td>
+                                    <div className="bar"><div className={`bar__fill bar__fill--${gradeTone(r.percentage)}`} style={{ width: `${Math.max(3, r.percentage)}%` }} /></div>
+                                    <span className="bar__label">{r.percentage}%</span>
+                                </td>
+                                <td style={{ textAlign: 'center' }}><span className={`grade-pill grade-pill--${gradeTone(r.percentage)}`}>{r.grade}</span></td>
+                                {showTrend && (
+                                    <td style={{ textAlign: 'right' }}>
+                                        {trend ? <span className={`trend trend--${trend.tone}`}><trend.Icon size={14} /> {trend.text}</span> : <span className="muted">—</span>}
+                                    </td>
+                                )}
+                            </tr>
+                        );
+                    })}
+                </tbody>
+            </table>
+        </div>
+    );
+
+    const Empty = ({ icon: Icon, title, text }) => (
+        <div className="empty">
+            <span className="empty__icon"><Icon size={22} /></span>
+            <div className="empty__title">{title}</div>
+            <p>{text}</p>
+        </div>
+    );
 
     return (
         <div className="dashboard-container">
-            {/* ── MOBILE OVERLAY ── */}
-            <div className={`sidebar-overlay ${isSidebarOpen ? 'open' : ''}`} onClick={() => setIsSidebarOpen(false)}></div>
+            <div className={`sidebar-overlay ${isSidebarOpen ? 'open' : ''}`} onClick={() => setIsSidebarOpen(false)} />
 
-            {/* ── LEFT SIDEBAR (MINIMAL ENTERPRISE STUDENT PORTAL) ── */}
-            <aside className={`dashboard-sidebar ${isSidebarOpen ? 'open' : ''}`} style={{ background: '#0f172a', borderRight: '1px solid #1e293b' }}>
-                <div style={{ padding: '1.35rem 1.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.65rem', borderBottom: '1px solid #1e293b', position: 'relative' }}>
-
-                    <button className="mobile-menu-btn" style={{ position: 'absolute', top: '10px', right: '10px', color: '#f8fafc', background: 'transparent', border: 'none' }} onClick={() => setIsSidebarOpen(false)}>
-                        <X size={20} />
-                    </button>
-
-                    <div style={{
-                        width: '54px', height: '54px', borderRadius: '12px',
-                        background: '#1e293b',
-                        border: '1px solid #334155',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: '1.4rem', fontWeight: 700, color: '#38bdf8'
-                    }}>
-                        {liveStudent.name.charAt(0)}
-                    </div>
-                    <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.94rem', color: '#f8fafc' }}>{liveStudent.name}</div>
-                        <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 500, fontFamily: 'JetBrains Mono, monospace', marginTop: '2px' }}>
-                            {getStudentFullClassLabel(liveStudent)} • {liveStudent.id}
-                        </div>
-                    </div>
+            {/* ── Sidebar ── */}
+            <aside className={`dashboard-sidebar admin-side ${isSidebarOpen ? 'open' : ''}`}>
+                <div className="admin-side__brand">
+                    <span className="admin-side__crest">
+                        <img src="/logo.png" alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                    </span>
+                    <span className="admin-side__brand-text">
+                        <strong>ACS School &amp; College</strong>
+                        <small>Student portal</small>
+                    </span>
+                    <button className="mobile-menu-btn admin-side__close" onClick={() => setIsSidebarOpen(false)} aria-label="Close menu"><X size={20} /></button>
                 </div>
 
-                <nav style={{ padding: '0.85rem 0.75rem', display: 'flex', flexDirection: 'column', gap: '0.2rem', overflowY: 'auto', flex: 1 }}>
-                    <div style={{ margin: '0.25rem 0 0.4rem 0.75rem', fontSize: '0.65rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                        STUDENT ACADEMIC PORTAL
-                    </div>
+                <div className="side-profile">
+                    <span className="side-profile__avatar">
+                        {(rawStudent.photo || rawStudent.image) ? <img src={rawStudent.photo || rawStudent.image} alt="" /> : initials}
+                    </span>
+                    <span className="side-profile__text">
+                        <strong>{displayName}</strong>
+                        <small>{rawStudent.grade} · {rawStudent.id}</small>
+                    </span>
+                </div>
 
-                    {studentTabs.map((tab) => {
-                        const isActive = activeTab === tab.id;
-                        return (
-                            <button key={tab.id} onClick={() => { setActiveTab(tab.id); setIsSidebarOpen(false); }} className="btn" style={{
-                                justifyContent: 'flex-start',
-                                padding: '0.62rem 0.85rem',
-                                background: isActive ? '#1e293b' : 'transparent',
-                                color: isActive ? '#ffffff' : '#94a3b8',
-                                fontWeight: isActive ? 600 : 500,
-                                fontSize: '0.83rem',
-                                borderRadius: '6px',
-                                width: '100%',
-                                textAlign: 'left',
-                                transition: 'all 0.15s ease'
-                            }}>
-                                <tab.icon size={16} style={{ marginRight: '0.65rem', color: isActive ? '#38bdf8' : '#64748b' }} /> {tab.label}
-                            </button>
-                        );
-                    })}
+                <nav className="admin-side__nav">
+                    {tabs.map((t) => (
+                        <button key={t.id} onClick={() => go(t.id)} className={`admin-side__link ${activeTab === t.id ? 'is-active' : ''}`}>
+                            <t.icon size={18} strokeWidth={1.8} /> <span>{t.label}</span>
+                            {t.id === 'fees' && dueMonths.length > 0 && <em className="admin-side__badge admin-side__badge--alert">{dueMonths.length}</em>}
+                        </button>
+                    ))}
                 </nav>
 
-                <div style={{ padding: '0.85rem', borderTop: '1px solid #1e293b', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                    <button onClick={() => setCurrentPage('home')} className="btn" style={{ width: '100%', justifyContent: 'center', padding: '0.55rem', fontSize: '0.78rem', background: 'transparent', color: '#94a3b8', border: '1px solid #334155', borderRadius: '6px' }}>
-                        <School size={14} /> Campus Website
-                    </button>
-                    <button onClick={handleLogout} className="btn" style={{ width: '100%', justifyContent: 'center', padding: '0.55rem', fontSize: '0.78rem', background: 'rgba(239, 68, 68, 0.12)', color: '#fca5a5', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '6px' }}>
-                        <LogOut size={14} /> Sign Out
-                    </button>
+                <div className="admin-side__footer">
+                    <button onClick={() => setCurrentPage('home')} className="admin-side__link admin-side__link--muted"><Globe size={17} strokeWidth={1.8} /> <span>School website</span></button>
+                    <button onClick={handleLogout} className="admin-side__link admin-side__link--danger"><LogOut size={17} strokeWidth={1.8} /> <span>Sign out</span></button>
                 </div>
             </aside>
 
-            {/* ── MAIN CONTENT ── */}
-            <main className="dashboard-main" style={{ background: '#f8fafc' }}>
-
-                {/* Minimal Enterprise Header */}
-                <header className="dashboard-header" style={{ padding: '1.1rem 2rem', borderBottom: '1px solid #e2e8f0', background: '#ffffff' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                        <button className="mobile-menu-btn" onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
-                            <Menu size={22} />
-                        </button>
+            {/* ── Main ── */}
+            <main className="dashboard-main admin-main">
+                <header className="dashboard-header admin-topbar">
+                    <div className="admin-topbar__title">
+                        <button className="mobile-menu-btn" onClick={() => setIsSidebarOpen(!isSidebarOpen)} aria-label="Open menu"><Menu size={22} /></button>
                         <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                                <h1 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
-                                    {studentTabs.find(t => t.id === activeTab)?.label}
-                                </h1>
-                                <span style={{ fontSize: '0.68rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>
-                                    STUDENT 360° CUBE
-                                </span>
-                            </div>
-                            <p style={{ color: '#64748b', margin: '0.15rem 0 0', fontSize: '0.83rem' }}>
-                                {studentTabs.find(t => t.id === activeTab)?.desc}
-                            </p>
+                            <h1>{active?.label}</h1>
+                            <p>{active?.desc}</p>
                         </div>
+                    </div>
+                    <div className="admin-topbar__actions">
+                        <span className="admin-pill">{rawStudent.grade}{selectedTerm ? ` · ${selectedTerm}` : ''}</span>
                     </div>
                 </header>
 
-                <div className="dashboard-content" style={{ padding: '1.5rem 2rem' }}>
-
-                    {/* ════════════════ OVERVIEW TAB ════════════════ */}
+                <div className="dashboard-content admin-content">
+                    {/* ════ OVERVIEW ════ */}
                     {activeTab === 'overview' && (
-                        <div className="animate-fade-in">
-                            {/* Enterprise Student Workspace Header */}
-                            <div className="dw-hero-banner" style={{ marginBottom: '1.5rem' }}>
-                                <div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                                        <span className="dw-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>
-                                            STUDENT 360° ACADEMIC &amp; ATTENDANCE ANALYTICS
-                                        </span>
-                                    </div>
-                                    <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>
-                                        Assalam-o-Alaikum, {liveStudent.name}
-                                    </h2>
-                                    <p style={{ margin: '6px 0 0', color: '#475569', fontSize: '0.875rem' }}>
-                                        Live academic transcript, attendance metrics, and fee ledger summary for <strong>{selectedTerm}</strong>.
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* Quick Enterprise KPI Row */}
-                            <div className="dw-kpi-grid" style={{ marginBottom: '1.75rem' }}>
-                                <div className="dw-kpi-card">
-                                    <div className="dw-kpi-label">TERM AVERAGE PERCENTAGE</div>
-                                    <div className="dw-kpi-value">{avgPercentage}%</div>
-                                    <div className="dw-kpi-sub">Active Term: {selectedTerm}</div>
-                                </div>
-                                <div className="dw-kpi-card">
-                                    <div className="dw-kpi-label">CUMULATIVE ATTENDANCE</div>
-                                    <div className="dw-kpi-value">{liveStudent.attendance.percentage}%</div>
-                                    <div className="dw-kpi-sub">{liveStudent.attendance.present} Present / {liveStudent.attendance.total} Days</div>
-                                </div>
-                                <div className="dw-kpi-card">
-                                    <div className="dw-kpi-label">STRONGEST SUBJECT</div>
-                                    <div className="dw-kpi-value">{bestSubject.percentage}%</div>
-                                    <div className="dw-kpi-sub">{bestSubject.subject} (Grade {bestSubject.grade})</div>
-                                </div>
-                                <div className="dw-kpi-card">
-                                    <div className="dw-kpi-label">FEE LEDGER STATUS</div>
-                                    <div className="dw-kpi-value" style={{ textTransform: 'uppercase', color: liveStudent.feeStatus === 'paid' ? '#059669' : '#dc2626' }}>
-                                        {liveStudent.feeStatus || 'N/A'}
-                                    </div>
-                                    <div className="dw-kpi-sub">Monthly Tuition Account</div>
-                                </div>
-                            </div>
-
-                            {/* Two-column: Subject Performance + Attendance Ring */}
-                            <div className="dashboard-grid-2col">
-                                {/* Subject Performance Cards */}
-                                <div style={cardStyle}>
-                                    <h2 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '1.25rem', color: '#1e293b' }}>
-                                        Subject Performance
-                                    </h2>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                                        {currentTermResults.map((result, idx) => {
-                                            const trend = getTrend(result.subject);
-                                            return (
-                                                <div key={idx} style={{
-                                                    display: 'flex', alignItems: 'center', gap: '1rem',
-                                                    padding: '0.65rem 0',
-                                                    borderBottom: idx < currentTermResults.length - 1 ? '1px solid #f1f5f9' : 'none'
-                                                }}>
-                                                    <div style={{ width: '120px', fontWeight: 600, fontSize: '0.95rem', color: '#334155' }}>
-                                                        {result.subject}
-                                                    </div>
-                                                    {/* Progress bar */}
-                                                    <div style={{
-                                                        flex: 1, height: '10px',
-                                                        background: '#f1f5f9',
-                                                        borderRadius: '999px',
-                                                        overflow: 'hidden'
-                                                    }}>
-                                                        <div style={{
-                                                            width: `${result.percentage}%`,
-                                                            height: '100%',
-                                                            borderRadius: '999px',
-                                                            background: `linear-gradient(90deg, ${getGradeColor(result.percentage)}, ${getGradeColor(result.percentage)}cc)`,
-                                                            transition: 'width 1s ease-out'
-                                                        }} />
-                                                    </div>
-                                                    <div style={{ width: '80px', textAlign: 'right', fontWeight: 700, color: getGradeColor(result.percentage), fontSize: '0.8rem' }}>
-                                                        {result.obtained !== undefined ? `${result.obtained}/${result.total || 100}` : `${result.percentage}%`}
-                                                    </div>
-                                                    <span style={{
-                                                        background: '#f1f5f9', borderRadius: '6px',
-                                                        padding: '0.2rem 0.6rem', fontSize: '0.8rem',
-                                                        fontWeight: 700, color: getGradeColor(result.percentage)
-                                                    }}>
-                                                        {result.grade}
-                                                    </span>
-                                                    {/* Trend */}
-                                                    {trend && (
-                                                        <span style={{
-                                                            display: 'flex', alignItems: 'center', gap: '0.2rem',
-                                                            fontSize: '0.75rem', fontWeight: 600, color: trend.color
-                                                        }}>
-                                                            <trend.icon size={14} />
-                                                            {trend.diff}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            );
-                                        })}
+                        <div className="stack animate-fade-in">
+                            <section className="admin-welcome">
+                                <div className="welcome-id">
+                                    <span className="welcome-id__avatar">
+                                        {(rawStudent.photo || rawStudent.image) ? <img src={rawStudent.photo || rawStudent.image} alt="" /> : initials}
+                                    </span>
+                                    <div>
+                                        <span className="eyebrow">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+                                        <h2>Assalam-o-Alaikum, {firstName}.</h2>
+                                        <p>{rawStudent.grade} · Student ID {rawStudent.id}</p>
                                     </div>
                                 </div>
+                                <TermSwitcher />
+                            </section>
 
-                                {/* Attendance Ring */}
-                                <div style={{ ...cardStyle, textAlign: 'center' }}>
-                                    <h2 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '1rem', color: '#1e293b' }}>
-                                        Attendance Summary
-                                    </h2>
-                                    <svg width="140" height="140" style={{ margin: '0 auto', display: 'block' }}>
-                                        <circle cx="70" cy="70" r={radius} fill="none" stroke="#f1f5f9" strokeWidth="10" />
-                                        <circle
-                                            cx="70" cy="70" r={radius} fill="none"
-                                            stroke={attendanceColor} strokeWidth="10"
-                                            strokeDasharray={circumference}
-                                            strokeDashoffset={offset}
-                                            strokeLinecap="round"
-                                            transform="rotate(-90 70 70)"
-                                            style={{ transition: 'stroke-dashoffset 1.2s ease-out' }}
-                                        />
-                                        <text x="70" y="66" textAnchor="middle" fontSize="22" fontWeight="800" fill="#1e293b">
-                                            {attendancePercent}%
-                                        </text>
-                                        <text x="70" y="84" textAnchor="middle" fontSize="10" fill="#64748b">
-                                            Attendance
-                                        </text>
-                                    </svg>
+                            <section className="kpi-row">
+                                <button type="button" className="kpi" onClick={() => go('results')}>
+                                    <span className="kpi__icon"><TrendingUp size={18} /></span>
+                                    <span className="kpi__label">Term average</span>
+                                    <span className="kpi__value">{termResults.length ? `${avg.toFixed(1)}%` : '—'}</span>
+                                    <span className="kpi__sub">{termResults.length ? `${termTotals.obt} / ${termTotals.tot} marks · Grade ${calcGrade(avg)}` : 'No marks entered yet'}</span>
+                                </button>
+                                <button type="button" className="kpi" onClick={() => go('attendance')}>
+                                    <span className="kpi__icon"><Calendar size={18} /></span>
+                                    <span className="kpi__label">Attendance</span>
+                                    <span className="kpi__value">{att.total ? `${att.percentage}%` : '—'}</span>
+                                    <span className="kpi__sub">{att.present} of {att.total} days present</span>
+                                </button>
+                                <button type="button" className="kpi" onClick={() => go('results')}>
+                                    <span className="kpi__icon"><Award size={18} /></span>
+                                    <span className="kpi__label">Best subject</span>
+                                    <span className="kpi__value kpi__value--sm">{best ? best.subject : '—'}</span>
+                                    <span className="kpi__sub">{best ? `${best.percentage}% · Grade ${best.grade}` : 'No marks entered yet'}</span>
+                                </button>
+                                <button type="button" className="kpi" onClick={() => go('fees')}>
+                                    <span className={`kpi__icon ${dueMonths.length ? 'kpi__icon--alert' : ''}`}><Wallet size={18} /></span>
+                                    <span className="kpi__label">Fees</span>
+                                    <span className={`kpi__value ${dueMonths.length ? 'text-danger' : 'text-success'}`}>{dueMonths.length ? 'Due' : 'Paid'}</span>
+                                    <span className="kpi__sub">{dueMonths.length ? `${rs(outstanding)} outstanding` : `${paidMonths.length} months cleared`}</span>
+                                </button>
+                            </section>
 
-                                    <div style={{
-                                        display: 'grid', gridTemplateColumns: '1fr 1fr 1fr',
-                                        gap: '0.75rem', marginTop: '1.25rem'
-                                    }}>
+                            <div className="split-2">
+                                <div className="panel">
+                                    <div className="panel__row">
                                         <div>
-                                            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#10b981' }}>
-                                                {liveStudent.attendance.present}
-                                            </div>
-                                            <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Present</div>
+                                            <div className="panel__title">Subject scores</div>
+                                            <div className="panel__sub">{selectedTerm || 'All terms'}</div>
                                         </div>
-                                        <div>
-                                            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ef4444' }}>
-                                                {liveStudent.attendance.absent}
-                                            </div>
-                                            <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Absent</div>
-                                        </div>
-                                        <div>
-                                            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#3b82f6' }}>
-                                                {liveStudent.attendance.total}
-                                            </div>
-                                            <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Total</div>
-                                        </div>
+                                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('results')}>Full results <ChevronRight size={15} /></button>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* ════════════════ RESULTS TAB ════════════════ */}
-                    {activeTab === 'results' && (
-                        <div className="animate-fade-in">
-                            <h2 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.5rem', color: '#1e293b' }}>
-                                Term Results
-                            </h2>
-                            <p style={{ color: '#64748b', marginBottom: '1rem' }}>Your academic performance separated by term</p>
-
-                            {/* Term selector */}
-                            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-                                {classTerms.map(t => {
-                                    const termRes = getTermResults(t);
-                                    const hasData = termRes.length > 0;
-                                    return (
-                                        <button
-                                            key={t}
-                                            onClick={() => setSelectedTerm(t)}
-                                            style={{
-                                                padding: '0.6rem 1.5rem',
-                                                borderRadius: '999px',
-                                                fontWeight: 700,
-                                                fontSize: '0.9rem',
-                                                border: selectedTerm === t ? '2px solid #2563eb' : '2px solid #e2e8f0',
-                                                background: selectedTerm === t ? '#2563eb' : 'white',
-                                                color: selectedTerm === t ? 'white' : '#475569',
-                                                cursor: 'pointer',
-                                                transition: 'all 0.2s ease',
-                                                opacity: hasData ? 1 : 0.5
-                                            }}
-                                        >
-                                            {t} {hasData ? `(${termRes.length})` : '(No data)'}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-
-                            {/* Summary bar */}
-                            <div style={{
-                                ...cardStyle,
-                                display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap',
-                                gap: '1rem', marginBottom: '1.5rem',
-                                background: 'linear-gradient(135deg, #f0f9ff, #eff6ff)',
-                                border: '1px solid #bfdbfe'
-                            }}>
-                                <div style={{ textAlign: 'center' }}>
-                                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#2563eb' }}>{avgPercentage}%</div>
-                                    <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Average</div>
-                                </div>
-                                <div style={{ textAlign: 'center' }}>
-                                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#10b981' }}>{bestSubject.subject}</div>
-                                    <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Highest ({bestSubject.percentage}%)</div>
-                                </div>
-                                <div style={{ textAlign: 'center' }}>
-                                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#f59e0b' }}>{weakestSubject.subject}</div>
-                                    <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Needs Focus ({weakestSubject.obtained !== undefined ? `${weakestSubject.obtained}/${weakestSubject.total}` : `${weakestSubject.percentage}%`})</div>
-                                </div>
-                            </div>
-
-                            {/* Subject Cards Grid */}
-                            <div style={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                                gap: '1.25rem'
-                            }}>
-                                {currentTermResults.length > 0 ? currentTermResults.map((result, idx) => {
-                                    const trend = getTrend(result.subject);
-                                    return (
-                                        <div key={idx} style={{
-                                            ...cardStyle,
-                                            position: 'relative',
-                                            overflow: 'hidden'
-                                        }}>
-                                            {/* Colored top accent */}
-                                            <div style={{
-                                                position: 'absolute', top: 0, left: 0, right: 0, height: '4px',
-                                                background: getGradeColor(result.percentage)
-                                            }} />
-                                            <div className="flex-between" style={{ marginBottom: '1rem' }}>
-                                                <h3 style={{ fontWeight: 700, fontSize: '1.1rem', color: '#1e293b' }}>
-                                                    {result.subject}
-                                                </h3>
-                                                <span style={{
-                                                    background: getGradeColor(result.percentage) + '1a',
-                                                    color: getGradeColor(result.percentage),
-                                                    padding: '0.25rem 0.75rem',
-                                                    borderRadius: '999px',
-                                                    fontSize: '0.85rem',
-                                                    fontWeight: 700
-                                                }}>
-                                                    {result.grade}
-                                                </span>
-                                            </div>
-
-                                            {/* Large percentage */}
-                                            <div style={{ fontSize: '2.5rem', fontWeight: 800, color: getGradeColor(result.percentage), marginBottom: '0.2rem' }}>
-                                                {result.percentage}%
-                                            </div>
-                                            <div style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 600, marginBottom: '0.5rem' }}>
-                                                {result.obtained !== undefined ? `${result.obtained} / ${result.total || 100}` : 'Marks obtained'}
-                                            </div>
-
-                                            {/* Progress bar */}
-                                            <div style={{
-                                                height: '8px', background: '#f1f5f9',
-                                                borderRadius: '999px', overflow: 'hidden',
-                                                marginBottom: '0.75rem'
-                                            }}>
-                                                <div style={{
-                                                    width: `${result.percentage}%`,
-                                                    height: '100%',
-                                                    borderRadius: '999px',
-                                                    background: getGradeColor(result.percentage),
-                                                    transition: 'width 1s ease-out'
-                                                }} />
-                                            </div>
-
-                                            {/* Trend comparison */}
-                                            {trend && (
-                                                <div style={{
-                                                    display: 'flex', alignItems: 'center', gap: '0.4rem',
-                                                    fontSize: '0.8rem', color: trend.color, fontWeight: 600
-                                                }}>
-                                                    <trend.icon size={14} />
-                                                    {trend.diff} from last term
-                                                </div>
-                                            )}
-                                        </div>
-                                    );
-                                }) : (
-                                    <div style={{
-                                        ...cardStyle,
-                                        textAlign: 'center',
-                                        padding: '3rem',
-                                        color: '#94a3b8',
-                                        gridColumn: '1 / -1'
-                                    }}>
-                                        <Award size={48} style={{ margin: '0 auto 1rem', color: '#cbd5e1' }} />
-                                        <p style={{ fontWeight: 600 }}>No results available for {selectedTerm} yet.</p>
-                                        <p style={{ fontSize: '0.85rem' }}>Results will appear here once your teacher enters marks for this term.</p>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* ════════════════ ATTENDANCE TAB ════════════════ */}
-                    {activeTab === 'attendance' && (
-                        <div className="animate-fade-in">
-                            <h2 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.5rem', color: '#1e293b' }}>
-                                Attendance Record
-                            </h2>
-                            <p style={{ color: '#64748b', marginBottom: '1.5rem' }}>Detailed breakdown of your attendance this academic year</p>
-
-                            {/* Big ring + stat grid side by side */}
-                            <div className="dashboard-grid-2col" style={{ marginBottom: '2rem' }}>
-                                {/* Ring card */}
-                                <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                                    <svg width="200" height="200">
-                                        <circle cx="100" cy="100" r="80" fill="none" stroke="#f1f5f9" strokeWidth="14" />
-                                        <circle
-                                            cx="100" cy="100" r="80" fill="none"
-                                            stroke={attendanceColor} strokeWidth="14"
-                                            strokeDasharray={2 * Math.PI * 80}
-                                            strokeDashoffset={2 * Math.PI * 80 - (attendancePercent / 100) * 2 * Math.PI * 80}
-                                            strokeLinecap="round"
-                                            transform="rotate(-90 100 100)"
-                                            style={{ transition: 'stroke-dashoffset 1.5s ease-out' }}
-                                        />
-                                        <text x="100" y="94" textAnchor="middle" fontSize="32" fontWeight="800" fill="#1e293b">
-                                            {attendancePercent}%
-                                        </text>
-                                        <text x="100" y="118" textAnchor="middle" fontSize="13" fill="#94a3b8">
-                                            Attendance Rate
-                                        </text>
-                                    </svg>
-                                    <p style={{
-                                        marginTop: '1rem', fontSize: '0.95rem', color: '#64748b',
-                                        fontWeight: 500, textAlign: 'center'
-                                    }}>
-                                        {attendancePercent >= 95
-                                            ? '🌟 Outstanding attendance! Keep it up!'
-                                            : attendancePercent >= 85
-                                                ? '👍 Good attendance. Try to improve further!'
-                                                : '⚠️ Attendance needs improvement. Please be regular.'}
-                                    </p>
-                                </div>
-
-                                {/* Stat cards */}
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                                    {[
-                                        {
-                                            label: 'Days Present', value: liveStudent.attendance.present,
-                                            color: '#10b981', bg: '#ecfdf5', icon: CheckCircle,
-                                            desc: 'Days you attended classes'
-                                        },
-                                        {
-                                            label: 'Days Absent', value: liveStudent.attendance.absent,
-                                            color: '#ef4444', bg: '#fef2f2', icon: XCircle,
-                                            desc: 'Days you were absent'
-                                        },
-                                        {
-                                            label: 'Total School Days', value: liveStudent.attendance.total,
-                                            color: '#3b82f6', bg: '#eff6ff', icon: Calendar,
-                                            desc: 'Total working days this year'
-                                        }
-                                    ].map((stat, idx) => (
-                                        <div key={idx} style={{
-                                            ...cardStyle,
-                                            display: 'flex', alignItems: 'center', gap: '1rem',
-                                            background: stat.bg,
-                                            border: `1px solid ${stat.color}25`
-                                        }}>
-                                            <div style={{
-                                                width: '52px', height: '52px', borderRadius: '14px',
-                                                background: stat.color + '20',
-                                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                flexShrink: 0
-                                            }}>
-                                                <stat.icon size={24} color={stat.color} />
-                                            </div>
-                                            <div>
-                                                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: stat.color, lineHeight: 1 }}>
-                                                    {stat.value}
-                                                </div>
-                                                <div style={{ fontWeight: 600, color: '#475569', fontSize: '0.9rem' }}>{stat.label}</div>
-                                                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{stat.desc}</div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Monthly Calendar View */}
-                            <AttendanceCalendar records={liveStudent.attendance.records} />
-                        </div>
-                    )}
-
-                    {/* ════════════════ PREVIOUS RESULTS TAB ════════════════ */}
-                    {activeTab === 'history' && (
-                        <div className="animate-fade-in">
-                            <h2 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.5rem', color: '#1e293b' }}>
-                                Previous Results
-                            </h2>
-                            <p style={{ color: '#64748b', marginBottom: '1.5rem' }}>Review your performance across past terms</p>
-
-                            {/* Term selector */}
-                            {liveStudent.previousResults && liveStudent.previousResults.length > 0 ? (
-                                <>
-                                    <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-                                        {liveStudent.previousResults.map((term, idx) => (
-                                            <button
-                                                key={idx}
-                                                onClick={() => setSelectedPrevTerm(idx)}
-                                                style={{
-                                                    padding: '0.6rem 1.5rem',
-                                                    borderRadius: '999px',
-                                                    fontWeight: 600,
-                                                    fontSize: '0.9rem',
-                                                    border: selectedPrevTerm === idx ? '2px solid #2563eb' : '2px solid #e2e8f0',
-                                                    background: selectedPrevTerm === idx ? '#2563eb' : 'white',
-                                                    color: selectedPrevTerm === idx ? 'white' : '#475569',
-                                                    cursor: 'pointer',
-                                                    transition: 'all 0.2s ease'
-                                                }}
-                                            >
-                                                {term.term}
-                                            </button>
-                                        ))}
-                                        {/* Also add current term button */}
-                                        <button
-                                            onClick={() => setSelectedPrevTerm(-1)}
-                                            style={{
-                                                padding: '0.6rem 1.5rem',
-                                                borderRadius: '999px',
-                                                fontWeight: 600,
-                                                fontSize: '0.9rem',
-                                                border: selectedPrevTerm === -1 ? '2px solid #10b981' : '2px solid #e2e8f0',
-                                                background: selectedPrevTerm === -1 ? '#10b981' : 'white',
-                                                color: selectedPrevTerm === -1 ? 'white' : '#475569',
-                                                cursor: 'pointer',
-                                                transition: 'all 0.2s ease'
-                                            }}
-                                        >
-                                            Current Term
-                                        </button>
-                                    </div>
-
-                                    {/* Results Table */}
-                                    {(() => {
-                                        const termResults = selectedPrevTerm === -1
-                                            ? liveStudent.results
-                                            : liveStudent.previousResults[selectedPrevTerm].results;
-                                        const termAvg = (termResults.reduce((s, r) => s + r.percentage, 0) / termResults.length).toFixed(1);
-
-                                        return (
-                                            <>
-                                                {/* Term average banner */}
-                                                <div className="flex-between term-average-banner" style={{
-                                                    background: 'linear-gradient(135deg, #1e293b, #334155)',
-                                                    color: 'white',
-                                                    marginBottom: '1.5rem',
-                                                    padding: '1.5rem',
-                                                    borderRadius: '16px'
-                                                }}>
-                                                    <div>
-                                                        <div style={{ fontSize: '0.85rem', opacity: 0.7 }}>
-                                                            {selectedPrevTerm === -1 ? 'Current Term' : liveStudent.previousResults[selectedPrevTerm].term}
-                                                        </div>
-                                                        <div style={{ fontSize: '2rem', fontWeight: 800 }}>
-                                                            Average: {termAvg}%
-                                                        </div>
-                                                    </div>
-                                                    <div style={{
-                                                        fontSize: '3rem', fontWeight: 800,
-                                                        background: 'rgba(255,255,255,0.1)',
-                                                        borderRadius: '16px',
-                                                        padding: '0.5rem 1.5rem'
-                                                    }}>
-                                                        {termAvg >= 90 ? 'A' : termAvg >= 80 ? 'B' : termAvg >= 70 ? 'C' : 'D'}
-                                                    </div>
-                                                </div>
-
-                                                {/* Subject cards */}
-                                                <div style={{
-                                                    display: 'grid',
-                                                    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                                                    gap: '1.25rem'
-                                                }}>
-                                                    {termResults.map((result, idx) => (
-                                                        <div key={idx} style={{
-                                                            ...cardStyle,
-                                                            position: 'relative',
-                                                            overflow: 'hidden'
-                                                        }}>
-                                                            <div style={{
-                                                                position: 'absolute', top: 0, left: 0, right: 0, height: '4px',
-                                                                background: getGradeColor(result.percentage)
-                                                            }} />
-                                                            <div className="flex-between" style={{ marginBottom: '0.5rem' }}>
-                                                                <h3 style={{ fontWeight: 700, color: '#1e293b' }}>{result.subject}</h3>
-                                                                <span style={{
-                                                                    background: getGradeColor(result.percentage) + '1a',
-                                                                    color: getGradeColor(result.percentage),
-                                                                    padding: '0.2rem 0.7rem',
-                                                                    borderRadius: '999px',
-                                                                    fontSize: '0.85rem',
-                                                                    fontWeight: 700
-                                                                }}>{result.grade}</span>
-                                                            </div>
-                                                            <div style={{
-                                                                fontSize: '2rem', fontWeight: 800,
-                                                                color: getGradeColor(result.percentage), marginBottom: '0.5rem'
-                                                            }}>
-                                                                {result.percentage}%
-                                                            </div>
-                                                            <div style={{
-                                                                height: '6px', background: '#f1f5f9',
-                                                                borderRadius: '999px', overflow: 'hidden'
-                                                            }}>
-                                                                <div style={{
-                                                                    width: `${result.percentage}%`,
-                                                                    height: '100%',
-                                                                    borderRadius: '999px',
-                                                                    background: getGradeColor(result.percentage),
-                                                                    transition: 'width 0.8s ease-out'
-                                                                }} />
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </>
-                                        );
-                                    })()}
-                                </>
-                            ) : (
-                                <div style={{ ...cardStyle, textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
-                                    No previous results available.
-                                </div>
-                            )}
-                        </div>
-                    )
-                    }
-
-                    {/* ════════════════ FEE STATUS TAB ════════════════ */}
-                    {
-                        activeTab === 'fees' && (() => {
-                            const feeHistory = liveStudent.feeHistory || [];
-                            const unpaidMonths = feeHistory.filter(h => h.status === 'unpaid');
-                            const paidMonths = feeHistory.filter(h => h.status === 'paid');
-
-                            return (
-                                <div className="animate-fade-in">
-                                    <h2 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.5rem', color: '#1e293b' }}>
-                                        Fee History
-                                    </h2>
-                                    <p style={{ color: '#64748b', marginBottom: '1.5rem' }}>Your month-by-month fee payment records</p>
-
-                                    {/* Summary banner */}
-                                    {unpaidMonths.length > 0 ? (
-                                        <div style={{
-                                            background: 'linear-gradient(135deg, #fef2f2, #fee2e2)',
-                                            border: '1px solid #fca5a5',
-                                            borderRadius: '14px',
-                                            padding: '1.25rem 1.5rem',
-                                            marginBottom: '1.5rem',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '1rem',
-                                            flexWrap: 'wrap'
-                                        }}>
-                                            <XCircle size={32} style={{ color: '#dc2626', flexShrink: 0 }} />
-                                            <div>
-                                                <div style={{ fontWeight: 800, color: '#dc2626', fontSize: '1.1rem' }}>
-                                                    ⚠ {unpaidMonths.length} Month{unpaidMonths.length > 1 ? 's' : ''} Overdue
-                                                </div>
-                                                <div style={{ color: '#9f1239', fontSize: '0.9rem', marginTop: '0.2rem' }}>
-                                                    Please contact the school office to clear your dues: {unpaidMonths.map(h => h.month).join(', ')}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ) : feeHistory.length > 0 ? (
-                                        <div style={{
-                                            background: 'linear-gradient(135deg, #f0fdf4, #dcfce7)',
-                                            border: '1px solid #86efac',
-                                            borderRadius: '14px',
-                                            padding: '1.25rem 1.5rem',
-                                            marginBottom: '1.5rem',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '1rem'
-                                        }}>
-                                            <CheckCircle size={32} style={{ color: '#16a34a', flexShrink: 0 }} />
-                                            <div>
-                                                <div style={{ fontWeight: 800, color: '#16a34a', fontSize: '1.1rem' }}>All Fees Cleared!</div>
-                                                <div style={{ color: '#166534', fontSize: '0.9rem', marginTop: '0.2rem' }}>
-                                                    All {paidMonths.length} month{paidMonths.length > 1 ? 's' : ''} paid. Thank you!
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ) : null}
-
-                                    {/* Stats */}
-                                    {feeHistory.length > 0 && (
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.75rem', marginBottom: '1.5rem' }}>
-                                            {[
-                                                { label: 'Total Months', val: feeHistory.length, color: '#2563eb', bg: '#eff6ff' },
-                                                { label: 'Paid', val: paidMonths.length, color: '#16a34a', bg: '#f0fdf4' },
-                                                { label: 'Unpaid / Dues', val: unpaidMonths.length, color: '#dc2626', bg: '#fef2f2' },
-                                            ].map(s => (
-                                                <div key={s.label} style={{ background: s.bg, borderRadius: '10px', padding: '0.85rem', textAlign: 'center', border: `1px solid ${s.color}22` }}>
-                                                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: s.color }}>{s.val}</div>
-                                                    <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600, marginTop: '0.1rem' }}>{s.label}</div>
+                                    {termResults.length ? (
+                                        <div className="score-list">
+                                            {sorted.map((r) => (
+                                                <div key={r.subject} className="score-list__row">
+                                                    <span className="score-list__name">{r.subject}</span>
+                                                    <div className="bar"><div className={`bar__fill bar__fill--${gradeTone(r.percentage)}`} style={{ width: `${Math.max(3, r.percentage)}%` }} /></div>
+                                                    <span className="score-list__pct">{r.percentage}%</span>
+                                                    <span className={`grade-pill grade-pill--${gradeTone(r.percentage)}`}>{r.grade}</span>
                                                 </div>
                                             ))}
-                                        </div>
-                                    )}
-
-                                    {/* Month cards */}
-                                    {feeHistory.length === 0 ? (
-                                        <div style={{ ...cardStyle, textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
-                                            <DollarSign size={48} style={{ margin: '0 auto 1rem', color: '#cbd5e1' }} />
-                                            <p style={{ fontWeight: 600 }}>No fee records yet.</p>
-                                            <p style={{ fontSize: '0.85rem' }}>Your monthly fee history will appear here once the school opens fee months.</p>
                                         </div>
                                     ) : (
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '1rem' }}>
-                                            {[...feeHistory].reverse().map(h => (
-                                                <div key={h.month} style={{
-                                                    ...cardStyle,
-                                                    border: `1.5px solid ${h.status === 'paid' ? '#86efac' : '#fca5a5'}`,
-                                                    background: h.status === 'paid' ? '#f0fdf4' : '#fef2f2',
-                                                    padding: '1.25rem'
-                                                }}>
-                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
-                                                        <div style={{ fontWeight: 700, color: '#1e293b', fontSize: '0.95rem' }}>{h.month}</div>
-                                                        <span style={{
-                                                            padding: '0.2rem 0.6rem',
-                                                            borderRadius: '999px',
-                                                            fontSize: '0.72rem',
-                                                            fontWeight: 800,
-                                                            background: h.status === 'paid' ? '#dcfce7' : '#fee2e2',
-                                                            color: h.status === 'paid' ? '#16a34a' : '#dc2626'
-                                                        }}>
-                                                            {h.status === 'paid' ? '✓ PAID' : '✗ UNPAID'}
-                                                        </span>
-                                                    </div>
-                                                    {h.status === 'paid' && h.paidOn ? (
-                                                        <div style={{ fontSize: '0.8rem', color: '#16a34a', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                                                            <CheckCircle size={12} /> Paid on {h.paidOn}
-                                                        </div>
-                                                    ) : h.status === 'unpaid' ? (
-                                                        <div style={{ fontSize: '0.8rem', color: '#dc2626', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                                                            <XCircle size={12} /> Contact school office
-                                                        </div>
-                                                    ) : null}
-                                                </div>
-                                            ))}
+                                        <Empty icon={Award} title="No marks yet" text="Marks for this term will appear here once your teachers enter them." />
+                                    )}
+                                </div>
+
+                                <div className="stack">
+                                    <div className="panel panel--center">
+                                        <div className="panel__title">Attendance</div>
+                                        <Ring value={att.percentage} label="present" />
+                                        <div className="mini-stats">
+                                            <div><strong>{att.present}</strong><span>Present</span></div>
+                                            <div><strong>{att.absent}</strong><span>Absent</span></div>
+                                            <div><strong>{att.late}</strong><span>Late</span></div>
+                                        </div>
+                                    </div>
+                                    {weakest && (
+                                        <div className="callout">
+                                            <Target size={18} />
+                                            <div>
+                                                <strong>Focus area: {weakest.subject}</strong>
+                                                <p>You scored {weakest.percentage}% ({weakest.obtained} / {weakest.total}). Extra practice here will lift your overall average.</p>
+                                            </div>
                                         </div>
                                     )}
                                 </div>
-                            );
-                        })()
-                    }
+                            </div>
+                        </div>
+                    )}
 
-                    {/* ════════════════ PROFILE TAB ════════════════ */}
-                    {
-                        activeTab === 'profile' && (() => {
-                            const adm = liveStudent.admissions?.[0] || {};
-                            const DataRow = ({ label, value }) => (
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{label}</span>
-                                    <span style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1e293b' }}>{value || '—'}</span>
+                    {/* ════ RESULTS ════ */}
+                    {activeTab === 'results' && (
+                        <div className="stack animate-fade-in">
+                            <TermSwitcher />
+                            {termResults.length ? (
+                                <>
+                                    <section className="kpi-row">
+                                        <div className="kpi"><span className="kpi__label">Average</span><span className="kpi__value">{avg.toFixed(1)}%</span><span className="kpi__sub">Overall grade {calcGrade(avg)}</span></div>
+                                        <div className="kpi"><span className="kpi__label">Total marks</span><span className="kpi__value">{termTotals.obt}</span><span className="kpi__sub">out of {termTotals.tot}</span></div>
+                                        <div className="kpi"><span className="kpi__label">Highest</span><span className="kpi__value kpi__value--sm">{best?.subject}</span><span className="kpi__sub">{best?.percentage}%</span></div>
+                                        <div className="kpi"><span className="kpi__label">Needs focus</span><span className="kpi__value kpi__value--sm">{weakest?.subject || '—'}</span><span className="kpi__sub">{weakest ? `${weakest.percentage}%` : ''}</span></div>
+                                    </section>
+                                    <div className="panel">
+                                        <div className="panel__title">{selectedTerm || 'All terms'}</div>
+                                        <div className="panel__sub">Marks are shown against each subject's total for your class.</div>
+                                        <ResultsTable rows={sorted} showTrend />
+                                    </div>
+                                </>
+                            ) : (
+                                <div className="panel"><Empty icon={Award} title="No marks for this term" text="Choose another term above, or check back after your teachers enter marks." /></div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* ════ ATTENDANCE ════ */}
+                    {activeTab === 'attendance' && (
+                        <div className="stack animate-fade-in">
+                            <div className="split-2 split-2--narrow">
+                                <div className="panel panel--center">
+                                    <div className="panel__title">This session</div>
+                                    <Ring value={att.percentage} size={168} stroke={14} label="attendance" />
+                                    <p className="panel__sub" style={{ textAlign: 'center' }}>
+                                        {att.percentage >= 90 ? 'Excellent attendance — keep it up.' : att.percentage >= 75 ? 'Good, but try not to miss more days.' : 'Attendance is low. Please speak to your class teacher.'}
+                                    </p>
                                 </div>
-                            );
+                                <div className="kpi-row kpi-row--2">
+                                    <div className="kpi"><span className="kpi__label">School days</span><span className="kpi__value">{att.total}</span><span className="kpi__sub">Recorded this session</span></div>
+                                    <div className="kpi"><span className="kpi__label">Present</span><span className="kpi__value text-success">{att.present}</span><span className="kpi__sub">Days in school</span></div>
+                                    <div className="kpi"><span className="kpi__label">Absent</span><span className="kpi__value text-danger">{att.absent}</span><span className="kpi__sub">Days missed</span></div>
+                                    <div className="kpi"><span className="kpi__label">Late</span><span className="kpi__value">{att.late}</span><span className="kpi__sub">Late arrivals</span></div>
+                                </div>
+                            </div>
+                            {att.records.length ? (
+                                <AttendanceCalendar records={att.records} />
+                            ) : (
+                                <div className="panel"><Empty icon={Calendar} title="No daily records yet" text="Your day-by-day attendance will appear here." /></div>
+                            )}
+                        </div>
+                    )}
 
-                            return (
-                                <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                                    {/* Header Banner */}
-                                    <div style={{ ...cardStyle, background: 'linear-gradient(135deg, #1e3a5f, #2563eb)', color: 'white', display: 'flex', alignItems: 'center', gap: '2rem', padding: '2rem' }}>
-                                        <div style={{ width: '100px', height: '100px', borderRadius: '50%', background: '#f8fafc', border: '4px solid rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
-                                            {(liveStudent.photo || liveStudent.image) ? (
-                                                <img src={liveStudent.photo || liveStudent.image} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                            ) : (
-                                                <span style={{ fontSize: '3rem', fontWeight: 800, color: '#3b82f6' }}>{liveStudent.name.charAt(0)}</span>
-                                            )}
+                    {/* ════ PAST RESULTS ════ */}
+                    {activeTab === 'history' && (
+                        <div className="stack animate-fade-in">
+                            {previousResults.length ? (() => {
+                                const showCurrent = selectedPrevTerm === -1;
+                                const rows = (showCurrent ? results : (previousResults[selectedPrevTerm]?.results || []))
+                                    .map((r) => ({ ...r, subject: canonicalSubjectName(r.subject), percentage: Number(r.percentage) || 0, grade: r.grade || calcGrade(Number(r.percentage) || 0) }))
+                                    .sort((a, b) => b.percentage - a.percentage);
+                                const termAvg = rows.length ? rows.reduce((s, r) => s + r.percentage, 0) / rows.length : 0;
+                                return (
+                                    <>
+                                        <div className="seg">
+                                            {previousResults.map((t, idx) => (
+                                                <button key={idx} type="button" className={`seg__btn ${selectedPrevTerm === idx ? 'is-active' : ''}`} onClick={() => setSelectedPrevTerm(idx)}>{t.term}</button>
+                                            ))}
+                                            <button type="button" className={`seg__btn ${showCurrent ? 'is-active' : ''}`} onClick={() => setSelectedPrevTerm(-1)}>All current marks</button>
                                         </div>
+                                        <div className="panel">
+                                            <div className="panel__row">
+                                                <div>
+                                                    <div className="panel__title">{showCurrent ? 'Current session' : previousResults[selectedPrevTerm]?.term}</div>
+                                                    <div className="panel__sub">{rows.length} subjects</div>
+                                                </div>
+                                                <div className="avg-badge"><span>Average</span><strong>{termAvg.toFixed(1)}%</strong></div>
+                                            </div>
+                                            {rows.length ? <ResultsTable rows={rows} /> : <Empty icon={BookMarked} title="No marks recorded" text="This term has no saved marks." />}
+                                        </div>
+                                    </>
+                                );
+                            })() : (
+                                <div className="panel"><Empty icon={BookMarked} title="No past results yet" text="Results from earlier terms will appear here once they are archived by the school." /></div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* ════ FEES ════ */}
+                    {activeTab === 'fees' && (
+                        <div className="stack animate-fade-in">
+                            {feeHistory.length > 0 && (
+                                dueMonths.length ? (
+                                    <div className="banner banner--danger">
+                                        <AlertCircle size={22} />
                                         <div>
-                                            <h2 style={{ fontSize: '2rem', fontWeight: 800, margin: 0 }}>{liveStudent.name}</h2>
-                                            <div style={{ fontSize: '1rem', opacity: 0.9, marginTop: '0.2rem' }}>Class: {liveStudent.grade} | ID: {liveStudent.id}</div>
+                                            <strong>{dueMonths.length} month{dueMonths.length > 1 ? 's' : ''} with fees due · {rs(outstanding)}</strong>
+                                            <p>Please clear the balance at the school office: {dueMonths.map((h) => h.month).join(', ')}.</p>
                                         </div>
                                     </div>
-
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
-                                        {/* Personal Details */}
-                                        <div style={cardStyle}>
-                                            <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#2563eb', marginBottom: '1.5rem', display: 'flex', gap: '0.5rem', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.75rem' }}>
-                                                <User size={18} /> Personal Details
-                                            </h3>
-                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
-                                                <DataRow label="Gender" value={adm.gender} />
-                                                <DataRow label="Date of Birth" value={adm.dob} />
-                                                <DataRow label="B-Form Number" value={adm.bForm} />
-                                                <DataRow label="Nationality" value={adm.nationality} />
-                                                <DataRow label="Religion" value={adm.religion} />
-                                                <DataRow label="Admitted On" value={adm.admissionDate || '—'} />
-                                            </div>
-                                        </div>
-
-                                        {/* Father / Guardian Info */}
-                                        <div style={cardStyle}>
-                                            <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#2563eb', marginBottom: '1.5rem', display: 'flex', gap: '0.5rem', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.75rem' }}>
-                                                <Users size={18} /> Parent Information
-                                            </h3>
-                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
-                                                <div style={{ gridColumn: 'span 2' }}>
-                                                    <DataRow label="Father's Name" value={adm.fatherName} />
-                                                </div>
-                                                <DataRow label="Father's CNIC" value={adm.fatherCnic} />
-                                                <DataRow label="Contact Number" value={adm.contact} />
-                                                <DataRow label="WhatsApp" value={adm.whatsapp} />
-                                                <div style={{ gridColumn: 'span 2' }}>
-                                                    <DataRow label="Home Address" value={adm.address} />
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Health & Medical */}
-                                        <div style={cardStyle}>
-                                            <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#2563eb', marginBottom: '1.5rem', display: 'flex', gap: '0.5rem', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.75rem' }}>
-                                                <Award size={18} /> Health & Medical
-                                            </h3>
-                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1.25rem' }}>
-                                                <div>
-                                                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Allergies</div>
-                                                    {adm.allergies === 'Yes' ? (
-                                                        <div style={{ color: '#dc2626', fontWeight: 600 }}>Yes: {adm.allergiesDetails || 'Details not provided'}</div>
-                                                    ) : <div style={{ color: '#16a34a', fontWeight: 600 }}>None</div>}
-                                                </div>
-                                                <div>
-                                                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Chronic Medical Conditions</div>
-                                                    {adm.chronicCondition === 'Yes' ? (
-                                                        <div style={{ color: '#dc2626', fontWeight: 600 }}>Yes: {adm.chronicConditionDetails || 'Details not provided'}</div>
-                                                    ) : <div style={{ color: '#16a34a', fontWeight: 600 }}>None</div>}
-                                                </div>
-                                            </div>
+                                ) : (
+                                    <div className="banner banner--success">
+                                        <CheckCircle2 size={22} />
+                                        <div>
+                                            <strong>All fees are paid</strong>
+                                            <p>Thank you — all {paidMonths.length} months are cleared.</p>
                                         </div>
                                     </div>
-
-                                    <div style={{ textAlign: 'center', color: '#94a3b8', fontSize: '0.85rem', marginTop: '1rem' }}>
-                                        To update any of these details, please contact the school administration office.
+                                )
+                            )}
+                            {feeHistory.length ? (
+                                <div className="panel">
+                                    <div className="panel__title">Monthly fee record</div>
+                                    <div className="panel__sub">Newest month first.</div>
+                                    <div className="table-wrap">
+                                        <table className="table-clean">
+                                            <thead>
+                                                <tr>
+                                                    <th>Month</th>
+                                                    <th style={{ textAlign: 'right' }}>Fee</th>
+                                                    <th style={{ textAlign: 'right' }}>Paid</th>
+                                                    <th style={{ textAlign: 'right' }}>Balance</th>
+                                                    <th>Status</th>
+                                                    <th>Paid on</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {[...feeHistory].reverse().map((h) => {
+                                                    const net = feeNet(h);
+                                                    const paid = h.status === 'paid' && !h.paidAmount ? net : Number(h.paidAmount) || 0;
+                                                    const bal = Math.max(0, net - paid);
+                                                    return (
+                                                        <tr key={h.month}>
+                                                            <td className="cell-strong">{h.month}</td>
+                                                            <td style={{ textAlign: 'right' }}>{net ? rs(net) : '—'}</td>
+                                                            <td style={{ textAlign: 'right' }}>{paid ? rs(paid) : '—'}</td>
+                                                            <td style={{ textAlign: 'right' }} className={bal ? 'text-danger' : ''}>{bal ? rs(bal) : '—'}</td>
+                                                            <td><span className={`status status--${h.status === 'paid' ? 'paid' : h.status === 'partial' ? 'partial' : 'due'}`}>{h.status === 'paid' ? 'Paid' : h.status === 'partial' ? 'Part paid' : 'Due'}</span></td>
+                                                            <td className="muted">{h.paidOn ? fmtDate(h.paidOn) : '—'}</td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
-                            );
-                        })()
-                    }
-                </div >
-            </main >
-        </div >
+                            ) : (
+                                <div className="panel"><Empty icon={Wallet} title="No fee records yet" text="Your monthly fees will appear here once the school opens fee months." /></div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* ════ PROFILE ════ */}
+                    {activeTab === 'profile' && (
+                        <div className="stack animate-fade-in">
+                            <section className="admin-welcome">
+                                <div className="welcome-id">
+                                    <span className="welcome-id__avatar welcome-id__avatar--lg">
+                                        {(rawStudent.photo || rawStudent.image) ? <img src={rawStudent.photo || rawStudent.image} alt="" /> : initials}
+                                    </span>
+                                    <div>
+                                        <span className="eyebrow">Student profile</span>
+                                        <h2>{displayName}</h2>
+                                        <p>{rawStudent.grade} · ID {rawStudent.id}{adm.group ? ` · ${adm.group}` : ''}</p>
+                                    </div>
+                                </div>
+                            </section>
+                            <div className="info-grid">
+                                {[
+                                    { title: 'Personal details', icon: User, rows: [['Gender', adm.gender], ['Date of birth', fmtDate(adm.dob)], ['B-Form number', adm.bForm], ['Nationality', adm.nationality], ['Religion', adm.religion], ['Admitted on', fmtDate(adm.admissionDate)]] },
+                                    { title: 'Parent & contact', icon: Phone, rows: [["Father's name", titleCase(adm.fatherName)], ["Father's CNIC", adm.fatherCnic], ['Phone', adm.contact || adm.phone], ['WhatsApp', adm.whatsapp], ['Home address', adm.address]] },
+                                    { title: 'Health', icon: HeartPulse, rows: [['Allergies', adm.allergies === 'Yes' ? (adm.allergiesDetails || 'Yes') : 'None reported'], ['Medical conditions', adm.chronicCondition === 'Yes' ? (adm.chronicConditionDetails || 'Yes') : 'None reported']] }
+                                ].map((card) => (
+                                    <div key={card.title} className="panel">
+                                        <div className="panel__title panel__title--icon"><card.icon size={17} /> {card.title}</div>
+                                        <dl className="info-list">
+                                            {card.rows.map(([k, v]) => (
+                                                <div key={k}><dt>{k}</dt><dd>{v || '—'}</dd></div>
+                                            ))}
+                                        </dl>
+                                    </div>
+                                ))}
+                            </div>
+                            <p className="panel__sub" style={{ textAlign: 'center' }}>To correct any of these details, please contact the school office.</p>
+                        </div>
+                    )}
+                </div>
+            </main>
+        </div>
     );
 };
 

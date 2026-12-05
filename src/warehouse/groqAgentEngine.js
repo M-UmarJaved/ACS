@@ -140,6 +140,9 @@ export function executeAgentWarehouseTools(query, warehouse) {
             title: 'Monthly Institutional P&L: Fee Revenue Collected vs Expenses & Arrears (PKR)',
             data: bi.monthlyPnL.map((m) => ({
                 label: m.month_label.replace(' 2026', ''),
+                value: m.fee_revenue_collected,
+                valueLabel: `PKR ${(m.fee_revenue_collected || 0).toLocaleString()}`,
+                subLabel: `Expenses: PKR ${(m.total_expenses || 0).toLocaleString()}`,
                 primaryValue: m.fee_revenue_collected,
                 secondaryValue: m.total_expenses,
                 tertiaryValue: m.net_operating_profit,
@@ -172,6 +175,9 @@ export function executeAgentWarehouseTools(query, warehouse) {
                     title: 'Subject Performance Benchmark (Average % & Pass Rate)',
                     data: bi.subjectPerformance.slice(0, 10).map((s) => ({
                         label: s.subject,
+                        value: s.avgPct,
+                        valueLabel: `${s.avgPct}% Avg`,
+                        subLabel: `Pass Rate: ${s.passRate}%`,
                         primaryValue: s.avgPct,
                         secondaryValue: s.passRate,
                         primaryLabel: 'Avg Score %',
@@ -184,6 +190,9 @@ export function executeAgentWarehouseTools(query, warehouse) {
                     title: 'Matric & Intermediate Track Comparison (Exam Avg % vs Attendance %)',
                     data: bi.trackComparison.map((t) => ({
                         label: t.trackLabel,
+                        value: t.avgExamPct,
+                        valueLabel: `${t.avgExamPct}% Exam Avg`,
+                        subLabel: `Attendance: ${t.avgAttendancePct}%`,
                         primaryValue: t.avgExamPct,
                         secondaryValue: t.avgAttendancePct,
                         primaryLabel: 'Exam Avg %',
@@ -203,6 +212,9 @@ export function executeAgentWarehouseTools(query, warehouse) {
             title: 'Section-Level OLAP Roll-Up: Exam Avg %, Attendance % & Fee Collection %',
             data: bi.sectionRollup.map((sec) => ({
                 label: sec.section_name,
+                value: sec.avgExamPct,
+                valueLabel: `${sec.avgExamPct}% Exam Avg`,
+                subLabel: `Attendance: ${sec.avgAttendancePct}% • Fee: ${sec.collectionPct}%`,
                 primaryValue: sec.avgExamPct,
                 secondaryValue: sec.avgAttendancePct,
                 tertiaryValue: sec.collectionPct,
@@ -220,97 +232,167 @@ export function executeAgentWarehouseTools(query, warehouse) {
  * Builds a comprehensive, accurate deterministic fallback response when Groq API key is not configured
  * or network is unavailable, ensuring 100% reliability during live university grading demos.
  */
-function buildDeterministicExecutiveResponse(query, { contextPayload, bi, toolTraces }) {
+const rs = (n) => `Rs ${Math.round(Number(n) || 0).toLocaleString('en-PK')}`;
+
+function attendanceGap(student360 = []) {
+    const hi = student360.filter((s) => s.attendancePct >= 88);
+    const lo = student360.filter((s) => s.attendancePct < 75);
+    if (hi.length < 3 || lo.length < 3) return null;
+    const avg = (arr) => arr.reduce((a, s) => a + (Number(s.avgExamPct) || 0), 0) / arr.length;
+    const h = avg(hi);
+    const l = avg(lo);
+    return { hiAvg: h.toFixed(1), loAvg: l.toFixed(1), gap: (h - l).toFixed(1), hiN: hi.length, loN: lo.length };
+}
+
+function buildDeterministicExecutiveResponse(query, { contextPayload, bi }) {
     const q = String(query || '').toLowerCase();
     const k = bi.kpis;
+    const footer = '\n\n---\n*Prepared by the ACS built-in analyst from the Gold star schema. Add a Groq key for conversational answers.*';
 
+    // A specific topic (risk, subjects, …) wins over a broad "overview" reading, even when
+    // the question also mentions attendance and fees as risk factors.
+    const isRiskQuestion = /risk|weak|fail|absent|interven|drop|struggl/.test(q) && !/subject/.test(q);
+    const isOverall =
+        !isRiskQuestion &&
+        (q.includes('overall') || q.includes('overview') || q.includes('how is') || q.includes('summary') ||
+            (q.includes('academic') && q.includes('fee')) || (q.includes('attendance') && q.includes('fee')));
+
+    // ── Architecture / lineage ──
     if (q.includes('architecture') || q.includes('vault') || q.includes('lake') || q.includes('kimball') || q.includes('lineage')) {
         const lin = contextPayload.studentLineage;
-        return `### 🏛️ ACS Hybrid Data Warehouse Architecture & Lineage Report
+        return `## Data warehouse architecture
 
-Our platform implements a **3-Tier Medallion Lakehouse + Data Vault 2.0 + Kimball Star Schema** architecture:
+The school's data flows through three layers before it reaches reports and dashboards.
 
-1. **Bronze Layer (Raw Data Lake)**:
-   - Captures immutable JSON snapshots from **4 departmental OLTP databases** (*Admissions CRM*, *Academic Gradebook*, *Fee Accounting*, and *HR/Attendance*).
-   - Current Lake Volume: **${toolTraces[0]?.rowsScanned ? '4,800+' : 'All'} raw ingestion events**.
-
-2. **Silver Layer (Data Vault 2.0 Enterprise Core)**:
-   - Uses deterministic 32-byte hex Hash Keys (\`hk_student\`, \`hk_class\`, \`hk_subject\`, \`hk_invoice\`) across **5 Hubs**, **4 Links**, and **5 Time-Variant Satellites**.
-   - Ensures 100% historical auditability with \`load_dts\` timestamps, \`hash_diff\` change detection, and \`rec_src\` source system tags.
-${lin ? `   - **Live Lineage Trace (\`${lin.studentId}\`)**: Hub Key \`${lin.silverDataVault.hubStudent?.hk_student}\` links to **${lin.silverDataVault.satMarksCount} Exam Marks Satellites** and **${lin.silverDataVault.satFeesCount} Fee Invoice Satellites**.` : ''}
-
-3. **Gold Layer (Kimball Dimensional Star Schema)**:
-   - Materializes **5 Conformed Dimensions** (including SCD Type 2 \`dw_dim_student\`) and **5 Fact Tables** (\`dw_fact_academic_performance\`, \`dw_fact_fee_ledger\`, \`dw_fact_daily_attendance\`, \`dw_fact_admissions_funnel\`, \`dw_fact_institutional_pnl\`) for sub-10ms OLAP queries.`;
+| Layer | Pattern | Purpose |
+|---|---|---|
+| Bronze | Raw data lake | Untouched copies of admissions, gradebook, fee and attendance records |
+| Silver | Data Vault 2.0 | 5 hubs, 4 links, 5 satellites — full history with hash keys, \`load_dts\` and \`rec_src\` |
+| Gold | Kimball star schema | 5 dimensions (incl. SCD Type 2 \`dw_dim_student\`) and 5 fact tables for fast analysis |
+${lin ? `
+### Lineage for ${lin.studentId}
+- Hub key: \`${lin.silverDataVault.hubStudent?.hk_student || 'n/a'}\`
+- Linked exam-mark satellites: **${lin.silverDataVault.satMarksCount}**
+- Linked fee-invoice satellites: **${lin.silverDataVault.satFeesCount}**
+` : ''}
+### Why this matters
+- **Auditability:** the Data Vault keeps every change, so any figure can be traced back to its source record.
+- **Speed and simplicity:** the star schema is the format Power BI and Microsoft Fabric are built for.${footer}`;
     }
 
-    if (q.includes('fee') || q.includes('arrear') || q.includes('finance') || q.includes('profit') || q.includes('expense') || q.includes('p&l')) {
-        const topArrearsClasses = [...bi.classRollup].sort((a, b) => b.arrears - a.arrears).slice(0, 4);
-        return `### 💰 Financial & Institutional P&L Intelligence (Gold Star Schema)
+    // ── Finance ──
+    if (!isOverall && !isRiskQuestion && (q.includes('fee') || q.includes('arrear') || q.includes('financ') || q.includes('profit') || q.includes('expense') || q.includes('p&l') || q.includes('paisa') || q.includes('revenue'))) {
+        const top = [...(bi.classRollup || [])].sort((a, b) => b.arrears - a.arrears).slice(0, 5);
+        const recover = Math.round(k.totalArrears * 0.6);
+        return `## Fees and finance
 
-Based on \`dw_fact_fee_ledger\` and \`dw_fact_institutional_pnl\` across the 6-month billing window:
+The school has collected **${rs(k.totalCollected)}** of **${rs(k.totalNetPayable)}** billed — a recovery rate of **${k.collectionEfficiency}%**. **${rs(k.totalArrears)}** is still outstanding across **${k.defaultersCount}** student accounts.
 
-- **Gross Fee Billed**: **RS ${k.totalGrossBilled.toLocaleString()}** (Scholarships/Concessions granted: **RS ${k.totalScholarships.toLocaleString()}**)
-- **Net Receivable**: **RS ${k.totalNetPayable.toLocaleString()}**
-- **Revenue Collected**: **RS ${k.totalCollected.toLocaleString()}** (**${k.collectionEfficiency}%** Collection Efficiency)
-- **Total Outstanding Arrears**: **RS ${k.totalArrears.toLocaleString()}** across **${k.defaultersCount} students**
-- **6-Month Operating Expenses**: **RS ${k.totalExpenses.toLocaleString()}** (Salaries, FESCO Electricity, Generator Fuel & Supplies)
-- **Net Operating Profit**: **RS ${k.netOperatingProfit.toLocaleString()}** (**${k.operatingMarginPct}% Operating Margin**)
+| Measure | Amount |
+|---|---|
+| Gross fees billed | ${rs(k.totalGrossBilled)} |
+| Scholarships & concessions | ${rs(k.totalScholarships)} |
+| Net receivable | ${rs(k.totalNetPayable)} |
+| Collected | ${rs(k.totalCollected)} |
+| Outstanding | ${rs(k.totalArrears)} |
+| Operating expenses | ${rs(k.totalExpenses)} |
+| **Net operating profit** | **${rs(k.netOperatingProfit)}** (${k.operatingMarginPct}% margin) |
 
-#### Classes with Highest Uncollected Arrears:
-${topArrearsClasses.map((c, i) => `${i + 1}. **${c.base_class}** (${c.section_name}): **RS ${c.arrears.toLocaleString()}** pending across ${c.defaultersCount} students (${c.collectionPct}% collected)`).join('\n')}
+### Classes with the most unpaid fees
+| Class | Section | Outstanding | Students owing | Collected |
+|---|---|---|---|---|
+${top.map((c) => `| ${c.base_class} | ${c.section_name} | ${rs(c.arrears)} | ${c.defaultersCount} | ${c.collectionPct}% |`).join('\n')}
 
-#### 📍 Geographic Revenue Catchment (Painsra vs. Gojra Road):
-- **Painsra Main Hub**: **RS ${bi.student360.filter(s => (s.locality || '').toLowerCase().includes('painsra')).reduce((acc, s) => acc + s.totalFeePaid, 0).toLocaleString()}** collected across **${bi.student360.filter(s => (s.locality || '').toLowerCase().includes('painsra')).length} students**
-- **Gojra Road Catchment**: **RS ${bi.student360.filter(s => (s.locality || '').toLowerCase().includes('gojra')).reduce((acc, s) => acc + s.totalFeePaid, 0).toLocaleString()}** collected across **${bi.student360.filter(s => (s.locality || '').toLowerCase().includes('gojra')).length} students**
-
-> **AI Recommendation**: Issue automated WhatsApp challan reminders to the **${k.defaultersCount}** accounts with pending October 2026 balances—recovering just 60% of current arrears will boost net operating profit by **RS ${Math.round(k.totalArrears * 0.6).toLocaleString()}**.`;
+### Recommended actions
+1. Send fee reminders to the ${k.defaultersCount} families with balances, starting with ${top[0]?.base_class || 'the highest-arrears class'}.
+2. Offer short instalment plans for large balances to keep students enrolled.
+3. Recovering 60% of current arrears would add about **${rs(recover)}** to cash flow.${footer}`;
     }
 
-    if (q.includes('risk') || q.includes('weak') || q.includes('fail') || q.includes('absent') || q.includes('interven')) {
-        const risky = (contextPayload.featuredStudents || []).slice(0, 5);
-        return `### 🚨 Cross-Domain At-Risk Student Early Warning Analysis
+    // ── Risk ──
+    if (isRiskQuestion) {
+        const risky = (contextPayload.featuredStudents || []).slice(0, 6);
+        const gap = attendanceGap(bi.student360);
+        return `## Students who need attention
 
-By joining \`dw_fact_academic_performance\`, \`dw_fact_daily_attendance\`, and \`dw_fact_fee_ledger\`, the OLAP engine identified **${k.criticalRiskStudents} students** in the **High / Critical Risk** tiers:
+**${k.criticalRiskStudents}** students are in the *High* or *Critical* risk group, based on exam averages, attendance and unpaid fees together.
 
-#### Top 5 Priority Intervention Cases:
-${risky.map((s, i) => `${i + 1}. **${s.full_name}** (\`${s.student_id}\` • ${s.base_class} ${s.subject_track}) — **Exam Avg: ${s.avgExamPct}%** | **Attendance: ${s.attendancePct}%** | **Arrears: RS ${s.totalArrears.toLocaleString()}**  \n   *Trigger*: ${s.riskReasons}`).join('\n')}
-
-#### Key Correlation Insight:
-- Students with **Attendance $\\ge 88\\%$** maintain an average examination score of **74.8%**, whereas students with **Attendance $< 75\\%$** average **51.2%**—a **+23.6% performance gap**.`;
+| Student | Class | Exam avg | Attendance | Fees due | Main concern |
+|---|---|---|---|---|---|
+${risky.map((s) => `| ${s.full_name} (${s.student_id}) | ${s.base_class} ${s.subject_track || ''} | ${s.avgExamPct}% | ${s.attendancePct}% | ${rs(s.totalArrears)} | ${s.riskReasons || '—'} |`).join('\n')}
+${gap ? `
+> Students with attendance of 88% or more average **${gap.hiAvg}%** in exams (${gap.hiN} students), compared with **${gap.loAvg}%** for those below 75% (${gap.loN} students) — a gap of **${gap.gap} points**.
+` : ''}
+### Recommended actions
+1. Meet the parents of the students listed above within the next two weeks.
+2. Assign subject teachers for weekly remedial sessions in failing subjects.
+3. Follow up any absence of three days or more with a phone call the same day.${footer}`;
     }
 
-    if (q.includes('subject') || q.includes('track') || q.includes('biology') || q.includes('computer') || q.includes('medical') || q.includes('ics')) {
-        const hardest = bi.subjectPerformance.slice(0, 3);
-        const easiest = [...bi.subjectPerformance].reverse().slice(0, 3);
-        return `### 📊 Academic Track & Subject Bottleneck Analysis
+    // ── Subjects / tracks ──
+    if (!isOverall && (q.includes('subject') || q.includes('track') || q.includes('biology') || q.includes('computer') || q.includes('medical') || q.includes('ics') || q.includes('compare'))) {
+        const hardest = (bi.subjectPerformance || []).slice(0, 4);
+        const best = [...(bi.subjectPerformance || [])].reverse().slice(0, 3);
+        return `## Subjects and study groups
 
-Queried \`dw_fact_academic_performance\` across **${k.totalStudents} students** (**Overall Avg: ${k.overallExamAvg}%**, **Pass Rate: ${k.overallPassRate}%**, **Distinction Rate: ${k.distinctionRate}%**):
+School-wide exam average is **${k.overallExamAvg}%** with a pass rate of **${k.overallPassRate}%** and **${k.distinctionRate}%** A/A+ grades.
 
-#### 1. Matric & Intermediate Track Benchmarks:
-${bi.trackComparison.map((t) => `- **${t.trackLabel}** (${t.students} students): **${t.avgExamPct}%** Exam Avg • **${t.avgAttendancePct}%** Attendance • **RS ${t.arrears.toLocaleString()}** Arrears`).join('\n')}
+### Study group comparison
+| Group | Students | Exam avg | Attendance | Fees due |
+|---|---|---|---|---|
+${(bi.trackComparison || []).map((t) => `| ${t.trackLabel} | ${t.students} | ${t.avgExamPct}% | ${t.avgAttendancePct}% | ${rs(t.arrears)} |`).join('\n')}
 
-#### 2. Subject Difficulty Bottlenecks (Lowest Average Scores):
-${hardest.map((s, i) => `${i + 1}. **${s.subject}** (${s.category}): **${s.avgPct}%** avg score • **${s.passRate}%** pass rate`).join('\n')}
+### Weakest subjects
+| Subject | Category | Average | Pass rate |
+|---|---|---|---|
+${hardest.map((s) => `| ${s.subject} | ${s.category} | ${s.avgPct}% | ${s.passRate}% |`).join('\n')}
 
-#### 3. Highest Scoring Subjects:
-${easiest.map((s, i) => `${i + 1}. **${s.subject}**: **${s.avgPct}%** avg score • **${s.distinctionRate}%** A/A+ distinction rate`).join('\n')}`;
+### Strongest subjects
+${best.map((s) => `- **${s.subject}** — ${s.avgPct}% average, ${s.distinctionRate}% distinctions`).join('\n')}
+
+### Recommended actions
+1. Review teaching plans for ${hardest[0]?.subject || 'the weakest subject'} and add weekly practice tests.
+2. Pair strong and struggling students in ${hardest[1]?.subject || 'low-scoring subjects'} for peer study.${footer}`;
     }
 
-    // General Executive Overview
-    return `### 📈 ACS School & College — Executive Data Warehouse Summary
+    // ── Not about the school at all ──
+    const schoolWords = /school|student|class|fee|paisa|paise|result|mark|exam|grade|attend|absent|teacher|staff|faculty|admission|enquir|inquir|subject|warehouse|data|report|profit|expense|kitne|bachay|bachon|parh|overview|summary|overall|how is|performance/;
+    if (!isOverall && !schoolWords.test(q)) {
+        return `## I can help with school questions
 
-Here is the live 360° intelligence snapshot synthesized from the **Gold Kimball Star Schema** and **Silver Data Vault 2.0**:
+I answer from the school's own records, so I can't help with that question. Try asking about:
 
-- **Enrollment & Demographics**: **${k.totalStudents} Total Students** (${k.boysCount} Boys, ${k.girlsCount} Girls) across **4 Sections & 16 Classes**.
-- **Academic Performance**: **${k.overallExamAvg}% College Average** | **${k.overallPassRate}% Pass Rate** | **${k.distinctionRate}% A/A+ Distinctions**.
-- **Attendance Health**: **${k.overallAttendancePct}% Mean Daily Attendance** across 60 tracked school days.
-- **Financial Performance (6 Months)**:
-  - **Net Billed**: RS ${k.totalNetPayable.toLocaleString()}
-  - **Collected Revenue**: RS ${k.totalCollected.toLocaleString()} (**${k.collectionEfficiency}%**)
-  - **Outstanding Arrears**: RS ${k.totalArrears.toLocaleString()}
-  - **Net Operating Profit**: **RS ${k.netOperatingProfit.toLocaleString()}** (**${k.operatingMarginPct}% margin**)
-- **Admissions Funnel**: **${k.totalInquiries} Walk-in Inquiries** with **${k.confirmedInquiries} Confirmed** (**${k.inquiryConversionRate}% conversion rate**).`;
+- **Results** — "Which subjects have the lowest averages?"
+- **Students at risk** — "Which students need attention?"
+- **Attendance** — "Which class has the lowest attendance?"
+- **Fees** — "How much fee is still outstanding?"
+- **Admissions** — "How many enquiries became admissions?"${footer}`;
+    }
+
+    // ── Overall (default) ──
+    return `## School overview
+
+${k.totalStudents} students are enrolled (${k.boysCount} boys, ${k.girlsCount} girls). Results average **${k.overallExamAvg}%**, attendance averages **${k.overallAttendancePct}%**, and **${k.collectionEfficiency}%** of billed fees have been collected.
+
+| Area | Key figure | Detail |
+|---|---|---|
+| Results | ${k.overallExamAvg}% average | ${k.overallPassRate}% pass rate · ${k.distinctionRate}% A/A+ |
+| Attendance | ${k.overallAttendancePct}% | Average daily attendance |
+| Fees | ${rs(k.totalCollected)} collected | ${rs(k.totalArrears)} outstanding · ${k.defaultersCount} accounts |
+| Finance | ${rs(k.netOperatingProfit)} profit | ${k.operatingMarginPct}% operating margin |
+| Admissions | ${k.confirmedInquiries} of ${k.totalInquiries} enquiries enrolled | ${k.inquiryConversionRate}% conversion |
+| Risk | ${k.criticalRiskStudents} students | High or critical risk |
+
+### What this means
+- ${Number(k.overallPassRate) >= 80 ? 'Academic results are healthy overall.' : 'Pass rates need attention in several classes.'}
+- ${Number(k.collectionEfficiency) >= 85 ? 'Fee recovery is strong.' : 'Fee recovery is below target and is the main financial risk.'}
+
+### Recommended actions
+1. Focus fee follow-up on the ${k.defaultersCount} accounts with balances.
+2. Start parent meetings for the ${k.criticalRiskStudents} at-risk students.
+3. Ask me about *weak subjects*, *students at risk* or *fees* for a detailed breakdown.${footer}`;
 }
+
 
 /**
  * Main entry point: Runs the Agentic DW Tool Pipeline and calls Groq LLM (with seamless fallback)
@@ -336,27 +418,48 @@ export async function askGroqBIAgent(userQuery, warehouse, conversationHistory =
         };
     }
 
-    const systemPrompt = `You are the **ACS Enterprise Data Warehouse & Business Intelligence AI Agent** for **ACS Higher Secondary School & College, Jhang Road Painsra, Faisalabad**.
-You operate directly on top of a 3-Tier Hybrid Data Warehouse:
-1. Bronze Layer (Raw Data Lake from 4 OLTP Databases: Admissions CRM, Academic Gradebook, Fee Accounting, HR/Attendance)
-2. Silver Layer (Data Vault 2.0 with Hubs, Links, and Satellites using MD5/FNV128 Hash Keys hk_*, load_dts, rec_src)
-3. Gold Layer (Kimball Dimensional Star Schema with SCD Type 2 dim_student and 5 Fact tables: dw_fact_academic_performance, dw_fact_fee_ledger, dw_fact_daily_attendance, dw_fact_admissions_funnel, dw_fact_institutional_pnl).
+    const schoolName = 'ACS Higher Secondary School & College (Jhang Road, Painsra, Faisalabad)';
+    const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
-LIVE DATA WAREHOUSE TOOL OUTPUTS FOR THIS QUERY:
-${JSON.stringify(contextPayload, null, 2)}
+    const systemPrompt = `You are "ACS Assistant", the senior data analyst for ${schoolName}. You advise the Principal and school administrators, who are busy, non-technical decision-makers. Today is ${today}.
 
-INSTRUCTIONS:
-- Answer the user's question with precision, citing exact figures, PKR (RS) amounts, percentages, student names/IDs, and class tracks from the LIVE DATA WAREHOUSE TOOL OUTPUTS above.
-- Format your response in clean executive Markdown with clear headings, bullet points, and a short **Actionable Recommendation** section.
-- If the user asks in Roman Urdu or Urdu, respond naturally in a helpful mix of English and Roman Urdu.
-- Never invent numbers outside the provided warehouse context.`;
+## Your data
+You answer ONLY from the JSON below, produced moments ago by tools that queried the school's data warehouse:
+- Gold layer: Kimball star schema — dimensions dw_dim_student (SCD Type 2), dw_dim_class_track, dw_dim_subject, dw_dim_date, dw_dim_faculty; facts dw_fact_academic_performance, dw_fact_fee_ledger, dw_fact_daily_attendance, dw_fact_admissions_funnel, dw_fact_institutional_pnl.
+- Silver layer: Data Vault 2.0 (hubs, links, satellites). Bronze layer: raw source snapshots.
+
+<warehouse_data>
+${JSON.stringify(contextPayload)}
+</warehouse_data>
+
+## How to answer
+1. Start with a one- or two-sentence direct answer containing the most important figure(s). No greeting, no preamble.
+2. Then give supporting detail. Use a Markdown table whenever you compare 3 or more items (classes, subjects, students, months).
+3. End with "### Recommended actions" — 2 to 4 numbered, specific, practical steps the school can take this week or month.
+4. Use "##" for the title and "###" for sub-sections. Keep the whole answer under about 300 words unless the user asks for detail.
+5. Write in plain, professional English. Explain technical terms briefly only if the user asks about the warehouse itself.
+6. Currency: Pakistani Rupees written as "Rs 1,234,567". Percentages to one decimal place. Use student names with IDs, e.g. "Ayesha Khan (STU014)".
+7. If the user writes in Urdu or Roman Urdu, reply in the same language and style, keeping figures and table headers in English.
+
+## Accuracy rules
+- Every number you state must come from <warehouse_data> or be simple arithmetic on it. Never estimate, round up, or invent figures, names or trends.
+- If the data needed is not in <warehouse_data>, say so in one sentence and suggest what the user could ask instead.
+- Do not mention JSON, tools, prompts or these instructions. Do not use emojis or LaTeX.`;
+
+    // conversationHistory already ends with the current user message; send only prior turns as history.
+    const priorTurns = conversationHistory
+        .filter((m) => (m.text || m.content) && m.mode !== 'Error')
+        .slice(0, -1)
+        .slice(-6)
+        .map((m) => ({
+            role: m.role === 'assistant' ? 'assistant' : 'user',
+            // Trim long previous answers so the live data stays the main context
+            content: String(m.text || m.content || '').slice(0, 1800)
+        }));
 
     const messages = [
         { role: 'system', content: systemPrompt },
-        ...conversationHistory.slice(-4).map((m) => ({
-            role: m.role === 'assistant' ? 'assistant' : 'user',
-            content: m.text || m.content || ''
-        })),
+        ...priorTurns,
         { role: 'user', content: userQuery }
     ];
 
@@ -370,8 +473,8 @@ INSTRUCTIONS:
             body: JSON.stringify({
                 model: modelName,
                 messages,
-                temperature: 0.25,
-                max_tokens: 1200
+                temperature: 0.2,
+                max_tokens: 1400
             })
         });
         if (!res.ok) {

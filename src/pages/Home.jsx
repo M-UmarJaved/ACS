@@ -1,339 +1,200 @@
 import React from 'react';
 import {
     ArrowRight,
-    Users,
-    Award,
     BookOpen,
+    FlaskConical,
     GraduationCap,
-    CheckCircle2,
-    Building2,
-    Calendar,
-    MapPin,
-    Phone,
+    Sprout,
     ShieldCheck,
-    FileSpreadsheet
+    LineChart,
+    Users,
+    CalendarDays,
+    Quote,
+    MapPin,
+    Phone
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
+import useReveal from '../hooks/useReveal';
+
+const DIVISIONS = [
+    {
+        icon: Sprout,
+        level: 'Early Years & Primary',
+        classes: 'Playgroup – Class 5',
+        focus: 'Reading and numeracy in English and Urdu, Nazra Quran, and good habits from day one.'
+    },
+    {
+        icon: BookOpen,
+        level: 'Middle School',
+        classes: 'Class 6 – Class 8',
+        focus: 'General Science, computer skills, Tarjuma-tul-Quran and confident written expression.'
+    },
+    {
+        icon: FlaskConical,
+        level: 'Matriculation',
+        classes: '9th & 10th · BISE Faisalabad',
+        focus: 'Science and Humanities groups with weekly tests and full board preparation.'
+    },
+    {
+        icon: GraduationCap,
+        level: 'Intermediate',
+        classes: 'F.Sc · ICS · FA',
+        focus: 'Pre-Medical, Pre-Engineering, ICS and Humanities with laboratory practicals.'
+    }
+];
+
+const PILLARS = [
+    {
+        icon: ShieldCheck,
+        title: 'Disciplined, caring campus',
+        text: 'Small classes, attentive teachers and a safe environment where every child is known by name.'
+    },
+    {
+        icon: LineChart,
+        title: 'Progress you can see',
+        text: 'Parents follow attendance, results and fee status online through the student portal.'
+    },
+    {
+        icon: Users,
+        title: 'Experienced faculty',
+        text: 'Subject specialists who prepare students for BISE examinations and beyond.'
+    }
+];
+
+// '2026-09-25' or an ISO timestamp → '25 Sep 2026'; anything else is shown as-is
+const formatNoticeDate = (value) => {
+    const s = String(value || '');
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return s;
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+};
 
 const Home = ({ setCurrentPage }) => {
-    const { schoolData, biSummary } = useSchoolData();
+    const { schoolData, biSummary, loading } = useSchoolData();
+    useReveal(schoolData?.announcements?.length);
 
-    const academicDivisions = [
-        {
-            level: 'Early Years & Primary Wing',
-            classes: 'Playgroup to Class 5',
-            focus: 'Foundational literacy in English & Urdu, numeracy, Nazra Quran, and structured character formation.',
-            code: 'PRI-01'
-        },
-        {
-            level: 'Middle School Division',
-            classes: 'Class 6 to Class 8',
-            focus: 'Pre-secondary STEM readiness, General Science, Computer literacy, Tarjuma-tul-Quran, and analytical writing.',
-            code: 'MID-02'
-        },
-        {
-            level: 'Secondary School (Matriculation)',
-            classes: '9th & 10th (BISE Faisalabad)',
-            focus: 'Board-oriented Science (Biology & Computer Science) and Humanities tracks with weekly test series.',
-            code: 'MAT-03'
-        },
-        {
-            level: 'Higher Secondary (Intermediate)',
-            classes: '1st Year & 2nd Year (F.Sc / ICS / FA)',
-            focus: 'Pre-Medical, Pre-Engineering, ICS (Physics/Stats/Econ), and Humanities with dedicated laboratory practicals.',
-            code: 'INT-04'
-        }
+    const totalStudents = biSummary?.kpis?.totalStudents || schoolData?.students?.length || 0;
+    const facultyCount = schoolData?.faculty?.length || 0;
+    const passRate = biSummary?.kpis?.overallPassRate;
+    const attendance = biSummary?.kpis?.overallAttendancePct;
+
+    // Show a dash until real figures have loaded (avoids flashing placeholder numbers)
+    const stats = [
+        { value: !loading && totalStudents ? totalStudents.toLocaleString() : '—', label: 'Students enrolled' },
+        { value: !loading && facultyCount ? facultyCount : '—', label: 'Teaching staff' },
+        { value: !loading && passRate ? `${passRate}%` : '—', label: 'Exam pass rate' },
+        { value: !loading && attendance ? `${attendance}%` : '—', label: 'Average attendance' }
     ];
 
-    const totalStudents = biSummary?.kpis?.totalStudents || schoolData?.students?.length || 360;
+    const go = (page) => {
+        setCurrentPage(page);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const announcements = schoolData?.announcements || [];
+    const testimonials = schoolData?.testimonials || [];
 
     return (
-        <div style={{ background: '#f8fafc', color: '#0f172a' }}>
-            {/* ═══════ INSTITUTIONAL HERO SECTION ═══════ */}
-            <section
-                style={{
-                    background: '#0f172a',
-                    color: '#ffffff',
-                    padding: '4.5rem 0 4rem',
-                    borderBottom: '1px solid #1e293b'
-                }}
-            >
-                <div className="container">
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                            gap: '3rem',
-                            alignItems: 'center'
-                        }}
-                    >
-                        {/* Left Column: Editorial Headline & CTAs */}
-                        <div>
-                            <div
-                                style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '0.5rem',
-                                    padding: '0.35rem 0.75rem',
-                                    borderRadius: '6px',
-                                    background: '#1e293b',
-                                    border: '1px solid #334155',
-                                    color: '#cbd5e1',
-                                    fontSize: '0.75rem',
-                                    fontWeight: 600,
-                                    letterSpacing: '0.04em',
-                                    textTransform: 'uppercase',
-                                    marginBottom: '1.25rem'
-                                }}
-                            >
-                                <span>BISE Faisalabad Affiliated</span>
-                                <span style={{ color: '#475569' }}>•</span>
-                                <span>Admissions Open 2026</span>
-                            </div>
-
-                            <h1
-                                style={{
-                                    fontSize: 'clamp(2rem, 4vw, 3.1rem)',
-                                    fontWeight: 800,
-                                    color: '#f8fafc',
-                                    lineHeight: 1.15,
-                                    letterSpacing: '-0.03em',
-                                    marginBottom: '1.15rem'
-                                }}
-                            >
-                                Rigorous Academics &amp; Character Formation from Playgroup to Intermediate.
-                            </h1>
-
-                            <p
-                                style={{
-                                    fontSize: '1.02rem',
-                                    color: '#94a3b8',
-                                    lineHeight: 1.7,
-                                    marginBottom: '2rem',
-                                    maxWidth: '580px'
-                                }}
-                            >
-                                {schoolData?.description ||
-                                    'ACS Higher Secondary School & College serves the Painsra and Faisalabad community with structured board preparation, dedicated science & computer laboratories, and transparent academic tracking.'}
-                            </p>
-
-                            <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap' }}>
-                                <button
-                                    onClick={() => setCurrentPage('contact')}
-                                    style={{
-                                        background: '#ffffff',
-                                        color: '#0f172a',
-                                        fontWeight: 600,
-                                        borderRadius: '7px',
-                                        padding: '0.75rem 1.4rem',
-                                        fontSize: '0.9rem',
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: '0.5rem',
-                                        border: '1px solid #ffffff',
-                                        cursor: 'pointer'
-                                    }}
-                                >
-                                    <span>Inquire for Admission</span>
-                                    <ArrowRight size={16} />
-                                </button>
-                                <button
-                                    onClick={() => setCurrentPage('login')}
-                                    style={{
-                                        background: '#1e293b',
-                                        color: '#f8fafc',
-                                        fontWeight: 600,
-                                        borderRadius: '7px',
-                                        padding: '0.75rem 1.4rem',
-                                        fontSize: '0.9rem',
-                                        border: '1px solid #334155',
-                                        cursor: 'pointer'
-                                    }}
-                                >
-                                    Student &amp; Staff Portal
-                                </button>
-                            </div>
+        <div className="home">
+            {/* ─── Hero ─── */}
+            <section className="hero">
+                <div className="container hero__grid">
+                    <div className="hero__copy">
+                        <span className="eyebrow animate-fade-up">Admissions open · Session 2026</span>
+                        <h1 className="hero__title animate-fade-up delay-1">
+                            Where every student is <em>known</em>, guided and prepared to lead.
+                        </h1>
+                        <p className="hero__lead animate-fade-up delay-2">
+                            {schoolData?.description ||
+                                'ACS Higher Secondary School & College serves Painsra and Faisalabad with strong board preparation, modern laboratories and clear, transparent progress tracking for every family.'}
+                        </p>
+                        <div className="hero__actions animate-fade-up delay-3">
+                            <button className="btn btn-primary btn-lg" onClick={() => go('contact')}>
+                                Apply for admission <ArrowRight size={18} />
+                            </button>
+                            <button className="btn btn-outline btn-lg" onClick={() => go('login')}>
+                                Parent & student portal
+                            </button>
                         </div>
+                        <div className="hero__meta animate-fade-up delay-4">
+                            <span><MapPin size={15} /> Jhang Road, Painsra</span>
+                            <span><Phone size={15} /> {schoolData?.contact?.phone || '0300 1333275'}</span>
+                        </div>
+                    </div>
 
-                        {/* Right Column: Institutional Fact Sheet Card */}
-                        <div
-                            style={{
-                                background: '#1e293b',
-                                border: '1px solid #334155',
-                                borderRadius: '10px',
-                                padding: '1.75rem'
-                            }}
-                        >
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    paddingBottom: '1rem',
-                                    marginBottom: '1.25rem',
-                                    borderBottom: '1px solid #334155'
-                                }}
-                            >
-                                <div>
-                                    <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                                        Institutional Fact Sheet
-                                    </div>
-                                    <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', marginTop: '2px' }}>
-                                        Academic Session 2025–2026
-                                    </div>
-                                </div>
-                                <GraduationCap size={22} color="#94a3b8" />
+                    <div className="hero__visual animate-fade-in delay-2" aria-hidden="true">
+                        <div className="hero__card">
+                            <div className="hero__crest">
+                                <img src="/logo.png" alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                             </div>
-
-                            <div
-                                style={{
-                                    display: 'grid',
-                                    gridTemplateColumns: '1fr 1fr',
-                                    gap: '1rem',
-                                    marginBottom: '1.25rem'
-                                }}
-                            >
-                                <div style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px', border: '1px solid #334155' }}>
-                                    <div style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>
-                                        Active Enrollment
-                                    </div>
-                                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#f8fafc', marginTop: '4px', fontVariantNumeric: 'tabular-nums' }}>
-                                        {totalStudents}
-                                    </div>
-                                    <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
-                                        Playgroup to 2nd Year
-                                    </div>
-                                </div>
-
-                                <div style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px', border: '1px solid #334155' }}>
-                                    <div style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>
-                                        Board Pass Rate
-                                    </div>
-                                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#f8fafc', marginTop: '4px', fontVariantNumeric: 'tabular-nums' }}>
-                                        98.2%
-                                    </div>
-                                    <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
-                                        BISE Faisalabad
-                                    </div>
-                                </div>
-
-                                <div style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px', border: '1px solid #334155' }}>
-                                    <div style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>
-                                        Academic Divisions
-                                    </div>
-                                    <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#f8fafc', marginTop: '4px', fontVariantNumeric: 'tabular-nums' }}>
-                                        4 Wings
-                                    </div>
-                                    <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
-                                        Primary, Middle, Matric, Inter
-                                    </div>
-                                </div>
-
-                                <div style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px', border: '1px solid #334155' }}>
-                                    <div style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>
-                                        Campus Location
-                                    </div>
-                                    <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#f8fafc', marginTop: '6px' }}>
-                                        Painsra
-                                    </div>
-                                    <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px' }}>
-                                        Main Jhang Road, FSD
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    fontSize: '0.78rem',
-                                    color: '#94a3b8',
-                                    paddingTop: '0.75rem',
-                                    borderTop: '1px solid #334155'
-                                }}
-                            >
-                                <span>Separate Boys &amp; Girls Sections</span>
-                                <span>Mon – Sat: 7:30 AM – 2:30 PM</span>
-                            </div>
+                            <div className="hero__motto">Ready to Lead.<br />Ready to Inspire.</div>
+                            <div className="hero__rule" />
+                            <div className="hero__affil">Affiliated with BISE Faisalabad</div>
+                        </div>
+                        <div className="hero__badge">
+                            <span className="hero__badge-num">Playgroup → Intermediate</span>
+                            <span className="hero__badge-label">One campus, one standard</span>
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* ═══════ ACADEMIC DIVISIONS & PROGRAMS ═══════ */}
-            <section style={{ padding: '4rem 0', background: '#ffffff', borderBottom: '1px solid #e2e8f0' }}>
-                <div className="container">
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'flex-end',
-                            flexWrap: 'wrap',
-                            gap: '1rem',
-                            marginBottom: '2rem'
-                        }}
-                    >
-                        <div>
-                            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.35rem' }}>
-                                Academic Structure
-                            </div>
-                            <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em', margin: 0 }}>
-                                Four-Tier Educational Pathway
-                            </h2>
+            {/* ─── Stats ─── */}
+            <section className="stats-band">
+                <div className="container stats-band__grid">
+                    {stats.map((s, i) => (
+                        <div key={s.label} className={`stat reveal delay-${i + 1}`}>
+                            <div className="stat__value">{s.value}</div>
+                            <div className="stat__label">{s.label}</div>
                         </div>
-                        <button
-                            onClick={() => setCurrentPage('about')}
-                            className="btn btn-outline btn-sm"
-                        >
-                            View Curriculum &amp; Affiliation
+                    ))}
+                </div>
+            </section>
+
+            {/* ─── Programmes ─── */}
+            <section className="section-block">
+                <div className="container">
+                    <div className="section-head reveal">
+                        <span className="eyebrow">Academic programmes</span>
+                        <h2 className="section-title">A clear path from the first day of school to university.</h2>
+                    </div>
+                    <div className="programme-grid">
+                        {DIVISIONS.map((d, i) => (
+                            <article key={d.level} className={`programme reveal delay-${i + 1}`}>
+                                <div className="programme__icon"><d.icon size={22} strokeWidth={1.6} /></div>
+                                <div className="programme__classes">{d.classes}</div>
+                                <h3 className="programme__title">{d.level}</h3>
+                                <p className="programme__text">{d.focus}</p>
+                            </article>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ─── Why ACS ─── */}
+            <section className="section-block section-block--tinted">
+                <div className="container split">
+                    <div className="reveal">
+                        <span className="eyebrow">Why families choose ACS</span>
+                        <h2 className="section-title" style={{ marginTop: '0.9rem' }}>
+                            High standards, delivered with warmth.
+                        </h2>
+                        <p className="section-lead" style={{ marginTop: '1rem' }}>
+                            We combine traditional discipline with modern tools, so parents always know how their
+                            child is doing and teachers can act early when support is needed.
+                        </p>
+                        <button className="btn btn-outline" style={{ marginTop: '1.75rem' }} onClick={() => go('about')}>
+                            Learn about our school <ArrowRight size={16} />
                         </button>
                     </div>
-
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                            gap: '1.25rem'
-                        }}
-                    >
-                        {academicDivisions.map((div) => (
-                            <div
-                                key={div.code}
-                                className="card"
-                                style={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    justifyContent: 'space-between',
-                                    gap: '1rem',
-                                    background: '#ffffff'
-                                }}
-                            >
+                    <div className="pillars">
+                        {PILLARS.map((p, i) => (
+                            <div key={p.title} className={`pillar reveal delay-${i + 1}`}>
+                                <div className="pillar__icon"><p.icon size={20} strokeWidth={1.7} /></div>
                                 <div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                                        <span
-                                            style={{
-                                                fontSize: '0.72rem',
-                                                fontWeight: 600,
-                                                padding: '3px 8px',
-                                                borderRadius: '5px',
-                                                background: '#f1f5f9',
-                                                color: '#334155',
-                                                border: '1px solid #e2e8f0'
-                                            }}
-                                        >
-                                            {div.classes}
-                                        </span>
-                                        <span style={{ fontSize: '0.72rem', fontFamily: 'JetBrains Mono, monospace', color: '#94a3b8' }}>
-                                            {div.code}
-                                        </span>
-                                    </div>
-                                    <h3 style={{ fontSize: '1.08rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.5rem' }}>
-                                        {div.level}
-                                    </h3>
-                                    <p style={{ fontSize: '0.88rem', color: '#475569', lineHeight: 1.6, margin: 0 }}>
-                                        {div.focus}
-                                    </p>
+                                    <h3 className="pillar__title">{p.title}</h3>
+                                    <p className="pillar__text">{p.text}</p>
                                 </div>
                             </div>
                         ))}
@@ -341,284 +202,72 @@ const Home = ({ setCurrentPage }) => {
                 </div>
             </section>
 
-            {/* ═══════ OFFICIAL ANNOUNCEMENTS & NOTICE BOARD ═══════ */}
-            {schoolData.announcements && schoolData.announcements.length > 0 && (
-                <section style={{ padding: '4rem 0', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+            {/* ─── Notices ─── */}
+            {announcements.length > 0 && (
+                <section className="section-block">
                     <div className="container">
-                        <div
-                            style={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'flex-end',
-                                flexWrap: 'wrap',
-                                gap: '1rem',
-                                marginBottom: '2rem'
-                            }}
-                        >
+                        <div className="section-head section-head--row reveal">
                             <div>
-                                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.35rem' }}>
-                                    Campus Circulars
-                                </div>
-                                <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em', margin: 0 }}>
-                                    Official Notice Board
-                                </h2>
+                                <span className="eyebrow">Noticeboard</span>
+                                <h2 className="section-title">Latest from campus</h2>
                             </div>
-                            <button onClick={() => setCurrentPage('blog')} className="btn btn-outline btn-sm">
-                                All Campus News
+                            <button className="btn btn-ghost" onClick={() => go('blog')}>
+                                All news <ArrowRight size={16} />
                             </button>
                         </div>
-
-                        <div
-                            style={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                                gap: '1.25rem'
-                            }}
-                        >
-                            {schoolData.announcements.slice(0, 3).map((ann) => (
-                                <div
-                                    key={ann.id}
-                                    className="card"
-                                    style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        justifyContent: 'space-between',
-                                        background: '#ffffff'
-                                    }}
-                                >
-                                    <div>
-                                        <div
-                                            style={{
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                gap: '0.4rem',
-                                                fontSize: '0.75rem',
-                                                fontWeight: 600,
-                                                color: '#64748b',
-                                                marginBottom: '0.65rem'
-                                            }}
-                                        >
-                                            <Calendar size={13} />
-                                            <span>{ann.date}</span>
-                                        </div>
-                                        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.5rem', lineHeight: 1.4 }}>
-                                            {ann.title}
-                                        </h3>
-                                        <p style={{ color: '#475569', fontSize: '0.88rem', lineHeight: 1.6, margin: 0 }}>
-                                            {ann.content}
-                                        </p>
-                                    </div>
-                                </div>
+                        <div className="notice-grid">
+                            {announcements.slice(0, 3).map((ann, i) => (
+                                <article key={ann.id ?? i} className={`notice reveal delay-${i + 1}`}>
+                                    <div className="notice__date"><CalendarDays size={14} /> {formatNoticeDate(ann.date)}</div>
+                                    <h3 className="notice__title">{ann.title}</h3>
+                                    <p className="notice__text">{ann.content}</p>
+                                </article>
                             ))}
                         </div>
                     </div>
                 </section>
             )}
 
-            {/* ═══════ WHY FAMILIES CHOOSE ACS ═══════ */}
-            <section style={{ padding: '4rem 0', background: '#ffffff', borderBottom: '1px solid #e2e8f0' }}>
-                <div className="container">
-                    <div style={{ marginBottom: '2.25rem', maxWidth: '640px' }}>
-                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.35rem' }}>
-                            Institutional Standards
-                        </div>
-                        <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>
-                            Built for Academic Discipline &amp; Measurable Outcomes
-                        </h2>
-                        <p style={{ color: '#475569', fontSize: '0.95rem', margin: 0 }}>
-                            Every classroom, laboratory, and assessment cycle is structured to prepare students for BISE board examinations and university entrance.
-                        </p>
-                    </div>
-
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                            gap: '1.25rem'
-                        }}
-                    >
-                        {[
-                            {
-                                icon: BookOpen,
-                                title: 'BISE Board Test Series',
-                                description: 'Structured monthly and terminal examination cycles modeled on BISE Faisalabad marking rubrics.'
-                            },
-                            {
-                                icon: Users,
-                                title: 'Subject-Specialist Faculty',
-                                description: 'Experienced M.Phil and M.Sc subject specialists in Physics, Chemistry, Biology, Mathematics, and Computer Science.'
-                            },
-                            {
-                                icon: Building2,
-                                title: 'Science & Computer Labs',
-                                description: 'Dedicated practical laboratories for Matric and F.Sc / ICS cohorts alongside a quiet reference library.'
-                            },
-                            {
-                                icon: FileSpreadsheet,
-                                title: 'Digital Gradebook & Attendance',
-                                description: 'Real-time student attendance tracking, term-wise transcript generation, and transparent fee ledgers.'
-                            },
-                            {
-                                icon: Award,
-                                title: 'Merit & Need Scholarships',
-                                description: 'Tuition fee concessions for board position holders, high achievers, and deserving families.'
-                            },
-                            {
-                                icon: ShieldCheck,
-                                title: 'Safe & Disciplined Campus',
-                                description: 'Dedicated wings for boys and girls with daily attendance verification and parent communication.'
-                            }
-                        ].map((feature, idx) => (
-                            <div key={idx} className="card" style={{ background: '#f8fafc' }}>
-                                <div
-                                    style={{
-                                        width: '38px',
-                                        height: '38px',
-                                        borderRadius: '8px',
-                                        background: '#ffffff',
-                                        border: '1px solid #e2e8f0',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        color: '#0f172a',
-                                        marginBottom: '1rem'
-                                    }}
-                                >
-                                    <feature.icon size={18} />
-                                </div>
-                                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.4rem' }}>
-                                    {feature.title}
-                                </h3>
-                                <p style={{ color: '#475569', fontSize: '0.88rem', lineHeight: 1.6, margin: 0 }}>
-                                    {feature.description}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* ═══════ COMMUNITY FEEDBACK ═══════ */}
-            {schoolData.testimonials && schoolData.testimonials.length > 0 && (
-                <section style={{ padding: '4rem 0', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+            {/* ─── Testimonials ─── */}
+            {testimonials.length > 0 && (
+                <section className="section-block section-block--tinted">
                     <div className="container">
-                        <div style={{ marginBottom: '2rem' }}>
-                            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.35rem' }}>
-                                Parent &amp; Alumni Perspectives
-                            </div>
-                            <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em', margin: 0 }}>
-                                Trusted Across Painsra &amp; Faisalabad
-                            </h2>
+                        <div className="section-head reveal" style={{ textAlign: 'center', marginInline: 'auto' }}>
+                            <span className="eyebrow">Parents & alumni</span>
+                            <h2 className="section-title">In their words</h2>
                         </div>
-
-                        <div
-                            style={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                                gap: '1.25rem'
-                            }}
-                        >
-                            {schoolData.testimonials.map((testimonial) => (
-                                <div
-                                    key={testimonial.id}
-                                    className="card"
-                                    style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        justifyContent: 'space-between',
-                                        gap: '1.25rem',
-                                        background: '#ffffff'
-                                    }}
-                                >
-                                    <p style={{ fontSize: '0.92rem', lineHeight: 1.7, color: '#334155', margin: 0 }}>
-                                        &ldquo;{testimonial?.text || ''}&rdquo;
-                                    </p>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', paddingTop: '0.85rem', borderTop: '1px solid #f1f5f9' }}>
-                                        <div
-                                            style={{
-                                                width: '36px',
-                                                height: '36px',
-                                                background: '#0f172a',
-                                                borderRadius: '6px',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                color: '#ffffff',
-                                                fontWeight: 700,
-                                                fontSize: '0.85rem'
-                                            }}
-                                        >
-                                            {String(testimonial?.name || 'A').charAt(0).toUpperCase()}
-                                        </div>
-                                        <div>
-                                            <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#0f172a' }}>
-                                                {testimonial?.name || 'Parent'}
-                                            </div>
-                                            <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                                                {testimonial?.role || 'Community Member'}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                        <div className="quote-grid">
+                            {testimonials.slice(0, 3).map((t, i) => (
+                                <figure key={t.id ?? i} className={`quote reveal delay-${i + 1}`}>
+                                    <Quote size={22} className="quote__mark" />
+                                    <blockquote>{t?.text || ''}</blockquote>
+                                    <figcaption>
+                                        <span className="quote__avatar">{String(t?.name || 'A').charAt(0).toUpperCase()}</span>
+                                        <span>
+                                            <strong>{t?.name || 'Parent'}</strong>
+                                            <small>{t?.role || 'Community member'}</small>
+                                        </span>
+                                    </figcaption>
+                                </figure>
                             ))}
                         </div>
                     </div>
                 </section>
             )}
 
-            {/* ═══════ ADMISSIONS & CAMPUS VISIT CTA ═══════ */}
-            <section style={{ padding: '4rem 0', background: '#ffffff' }}>
+            {/* ─── CTA ─── */}
+            <section className="section-block">
                 <div className="container">
-                    <div
-                        style={{
-                            background: '#0f172a',
-                            color: '#ffffff',
-                            borderRadius: '12px',
-                            padding: '2.75rem 2.5rem',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            flexWrap: 'wrap',
-                            gap: '2rem'
-                        }}
-                    >
-                        <div style={{ maxWidth: '580px' }}>
-                            <h2 style={{ fontSize: '1.65rem', fontWeight: 700, color: '#f8fafc', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
-                                Admissions &amp; Campus Visits
-                            </h2>
-                            <p style={{ color: '#94a3b8', fontSize: '0.95rem', lineHeight: 1.6, margin: 0 }}>
-                                Visit the Admissions Office on Main Jhang Road, Painsra between 7:30 AM and 2:30 PM (Monday–Saturday) or submit an online admission inquiry.
+                    <div className="cta-panel reveal">
+                        <div>
+                            <h2 className="cta-panel__title">Visit the campus or start an application today.</h2>
+                            <p className="cta-panel__text">
+                                Our admissions office is open {schoolData?.contact?.hours || 'Monday – Saturday, 7:30 AM – 2:30 PM'}.
                             </p>
                         </div>
-                        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                            <button
-                                onClick={() => setCurrentPage('contact')}
-                                style={{
-                                    background: '#ffffff',
-                                    color: '#0f172a',
-                                    fontWeight: 600,
-                                    borderRadius: '7px',
-                                    padding: '0.75rem 1.35rem',
-                                    fontSize: '0.88rem',
-                                    cursor: 'pointer'
-                                }}
-                            >
-                                Contact Admissions Office
-                            </button>
-                            <button
-                                onClick={() => setCurrentPage('login')}
-                                style={{
-                                    background: '#1e293b',
-                                    color: '#f8fafc',
-                                    border: '1px solid #334155',
-                                    fontWeight: 600,
-                                    borderRadius: '7px',
-                                    padding: '0.75rem 1.35rem',
-                                    fontSize: '0.88rem',
-                                    cursor: 'pointer'
-                                }}
-                            >
-                                Staff &amp; Student Login
+                        <div className="cta-panel__actions">
+                            <button className="btn btn-gold btn-lg" onClick={() => go('contact')}>
+                                Contact admissions <ArrowRight size={18} />
                             </button>
                         </div>
                     </div>

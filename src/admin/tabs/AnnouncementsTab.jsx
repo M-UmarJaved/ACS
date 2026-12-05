@@ -49,7 +49,7 @@ const AnnouncementsTab = ({ schoolData, newAnnouncement, setNewAnnouncement, add
                                         <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.4rem' }}>{ann.title}</div>
                                         <p style={{ fontSize: '0.85rem', color: 'var(--color-gray-600)', lineHeight: 1.5, margin: 0 }}>{ann.content}</p>
                                     </div>
-                                    <button onClick={() => deleteAnnouncement(ann.id)} style={{ padding: '0.4rem', background: '#fee2e2', color: '#ef4444', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>
+                                    <button onClick={() => deleteAnnouncement(ann.id)} style={{ padding: '0.4rem', background: '#FBF1EF', color: '#C96C5F', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>
                                         <Trash2 size={16} />
                                     </button>
                                 </div>
